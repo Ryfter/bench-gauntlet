@@ -78,6 +78,31 @@ def report(
 
 
 @app.command()
+def dashboard(
+    scorecard_json: str = typer.Argument(..., help="Path to a scorecard JSON file"),
+    out: str = typer.Option(None, "--out", help="Write HTML here (default: same stem as JSON)"),
+    share: bool = typer.Option(False, "--share", help="Drop hostname labels for sharing"),
+    no_open: bool = typer.Option(False, "--no-open", help="Do not open the HTML in a browser"),
+) -> None:
+    """Render a browser dashboard from a scorecard JSON (self-contained HTML, no network)."""
+    import json as _json
+    import webbrowser
+    from pathlib import Path
+
+    from gauntlet.dashboard import write_html
+    from gauntlet.models import Scorecard
+
+    src = Path(scorecard_json)
+    data = _json.loads(src.read_text(encoding="utf-8"))
+    sc = Scorecard.model_validate(data)
+    dest = Path(out) if out else src.with_suffix(".html")
+    write_html(sc, dest, share=share)
+    typer.echo(str(dest))
+    if not no_open:
+        webbrowser.open(dest.resolve().as_uri())
+
+
+@app.command()
 def status() -> None:
     """Is Gauntlet using the GPU right now? Also shows what is resident in VRAM.
 
