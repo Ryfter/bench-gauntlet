@@ -9,7 +9,9 @@ import re
 from pathlib import Path
 
 from gauntlet import errors
-from gauntlet.models import BaselineGap, CaseResult, Cell, ContextDepth, Scorecard
+from gauntlet.models import (
+    BaselineGap, CaseResult, Cell, ContextDepth, InstructionDelta, Scorecard,
+)
 from gauntlet.pricing import DEFAULT_COMPARE, savings_summary
 
 # IPv4 (with optional :port) or any URL scheme — a scorecard must contain neither.
@@ -41,8 +43,12 @@ def aggregate_cell(
         cases=len(results), errors=errors,
         quality_by_tier=quality_by_tier(results),
         quality_by_dimension=quality_by_dimension(results),
+        quality_by_arm=quality_by_arm(results),
         failure_modes=failure_mode_counts(results),
         integrity=integrity_counts(results),
+        instruction_deltas=compute_instruction_deltas(
+            results, model=model, capability=capability,
+        ),
     )
 
 
@@ -96,6 +102,85 @@ def quality_by_dimension(results: list[CaseResult]) -> dict[str, float] | None:
     if not buckets:
         return None
     return {dim: sum(v) / len(v) for dim, v in sorted(buckets.items())}
+
+
+def quality_by_arm(results: list[CaseResult]) -> dict[str, float] | None:
+    """Mean quality per instruction wrapper. Unscored cases are excluded."""
+    buckets: dict[str, list[float]] = {}
+    for r in results:
+        if r.score is not None:
+            buckets.setdefault(r.arm, []).append(r.score)
+    if not buckets:
+        return None
+    return {arm: sum(v) / len(v) for arm, v in sorted(buckets.items())}
+
+
+# Confirmed in the v2 contract open-questions; used here so a scorecard can
+# say "the extra instruction helped" vs "this model never learned the pattern"
+# vs "the extra instruction hurt a model that was already fine."
+_INSTRUCTION_FLOOR = 0.10
+_INSTRUCTION_EPS = 0.05
+_COMPARED_ARMS = ("prompt_scaffolded", "few_shot", "multi_turn")
+
+
+def classify_instruction_read(
+    baseline: float | None,
+    arm: float | None,
+    delta: float | None,
+) -> str:
+    if baseline is None or arm is None or delta is None:
+        return "insufficient_pairs"
+    if delta < -_INSTRUCTION_EPS:
+        return "over_prescriptive"
+    if baseline <= _INSTRUCTION_FLOOR and abs(delta) <= _INSTRUCTION_EPS:
+        return "not_offload_candidate"
+    if delta > _INSTRUCTION_EPS:
+        return "scaffolding_recovers"
+    if baseline >= 1.0 - _INSTRUCTION_EPS:
+        return "flat_already_capable"
+    if baseline > 0.5:
+        return "flat_already_capable"
+    return "not_offload_candidate"
+
+
+def compute_instruction_deltas(
+    results: list[CaseResult],
+    *,
+    model: str,
+    capability: str,
+) -> list[InstructionDelta]:
+    """Pair raw vs each other arm, per task (`dimension`).
+
+    Tasks with only one arm (every battery except prompt-lab) yield nothing,
+    so ordinary cells stay empty. `quality` on the cell is untouched.
+    """
+    by_task_arm: dict[tuple[str, str], list[float]] = {}
+    for r in results:
+        if not r.dimension or r.score is None:
+            continue
+        by_task_arm.setdefault((r.dimension, r.arm), []).append(r.score)
+    tasks = sorted({task for task, _arm in by_task_arm})
+    out: list[InstructionDelta] = []
+    for task in tasks:
+        arms = {arm for (t, arm) in by_task_arm if t == task}
+        if "raw" not in arms or len(arms) < 2:
+            continue
+        raw_scores = by_task_arm[(task, "raw")]
+        baseline = sum(raw_scores) / len(raw_scores)
+        for compared in _COMPARED_ARMS:
+            if compared not in arms:
+                continue
+            other = by_task_arm[(task, compared)]
+            arm_q = sum(other) / len(other)
+            delta = arm_q - baseline
+            out.append(InstructionDelta(
+                model=model, capability=capability, task=task,
+                baseline_arm="raw", compared_arm=compared,
+                baseline_quality=baseline, arm_quality=arm_q, delta=delta,
+                n_paired=min(len(raw_scores), len(other)),
+                read=classify_instruction_read(baseline, arm_q, delta),
+            ))
+    return out
 
 
 def failure_mode_counts(results: list[CaseResult]) -> dict[str, int] | None:
@@ -169,6 +254,31 @@ def render_markdown(scorecard: Scorecard, share: bool = False,
     savings = savings_summary(scorecard.cells, compare=compare or DEFAULT_COMPARE)
     if savings:
         lines.append(savings)
+
+    delta_cells = [c for c in scorecard.cells if c.instruction_deltas]
+    if delta_cells:
+        lines += [
+            "",
+            "## Instruction styles",
+            "",
+            "Same task, three wrappers: raw / format-locked (`prompt_scaffolded`) / worked example (`few_shot`). "
+            "Delta is compared minus raw. A negative delta means the extra instruction **hurt** "
+            "(over-prescriptive prompts can degrade a model that already knew the pattern).",
+            "",
+            "| model | task | raw | compared | compared quality | delta | read |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for c in delta_cells:
+            for d in c.instruction_deltas:
+                lines.append(
+                    "| "
+                    + " | ".join([
+                        c.model, d.task, _fmt(d.baseline_quality),
+                        d.compared_arm, _fmt(d.arm_quality),
+                        _fmt(d.delta), d.read,
+                    ])
+                    + " |"
+                )
 
     return "\n".join(lines) + "\n"
 

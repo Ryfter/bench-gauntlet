@@ -143,7 +143,7 @@ def append_case_rows(
             fh.write(json.dumps({
                 "model": model, "target": target, "context": context,
                 "capability": capability, "case_id": r.case_id,
-                "tier": r.tier, "dimension": r.dimension,
+                "tier": r.tier, "dimension": r.dimension, "arm": r.arm,
                 "score": r.score, "passed": r.passed,
                 "failure_mode": r.failure_mode,
             }) + "\n")
@@ -207,7 +207,8 @@ def run_cell(
             # unscored failure so it still counts toward `cases` (never silently 0).
             error_count += 1
             results.append(CaseResult(case_id=case.id, method=case.scoring, score=None,
-                                      passed=False, detail=f"errored: {exc}"))
+                                      passed=False, detail=f"errored: {exc}",
+                                      tier=case.tier, dimension=case.dimension, arm=case.arm))
             continue
         latencies.append(reply.latency_s)
         if reply.ttft_s is not None:
@@ -227,12 +228,16 @@ def run_cell(
             judge = select_judge(judge_pool or [], target_family=_model_family(model))
             if judge is None:
                 results.append(CaseResult(case_id=case.id, method="judge", score=None,
-                                          passed=False, detail="unscored: no eligible judge"))
+                                          passed=False, detail="unscored: no eligible judge",
+                                          tier=case.tier, dimension=case.dimension, arm=case.arm))
                 continue
             judge_used = judge
-            results.append(score_with_judge(client, judge_model=judge,
-                                             rubric=case.rubric or "", output=scored_text,
-                                             case_id=case.id))
+            judged = score_with_judge(client, judge_model=judge,
+                                      rubric=case.rubric or "", output=scored_text,
+                                      case_id=case.id)
+            results.append(judged.model_copy(update={
+                "tier": case.tier, "dimension": case.dimension, "arm": case.arm,
+            }))
         else:
             result.case_id = case.id
             results.append(attribute_truncation(result, truncated=reply.truncated))

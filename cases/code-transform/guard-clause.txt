@@ -1,0 +1,13 @@
+Flatten the nested ifs with guard clauses. Same return values. Output ONLY the function.
+
+def access(user, flag):
+    if user is not None:
+        if flag:
+            if user.get("active"):
+                return "ok"
+            else:
+                return "inactive"
+        else:
+            return "denied"
+    else:
+        return "missing"

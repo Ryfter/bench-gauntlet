@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Prompt lab + job batteries
+- **`prompt-lab`** — 8 tasks × 3 instruction wrappers (`raw` / `prompt_scaffolded` / `few_shot`), identical scorers. Scorecard grows `Case.arm`, `quality_by_arm`, and `instruction_deltas` with reads `scaffolding_recovers` / `over_prescriptive` / `not_offload_candidate` / `flat_already_capable`. Markdown section **Instruction styles**. Deltas never mutate `Cell.quality`.
+- **New jobs:** `summarize-long` (6), `synthesize` (5), `write-formal` / `write-personal` / `write-scientific` (4 each), `code-transform` (10, hidden tests have teeth), `ocr-repair` (8). All original prompts; no IPs.
+- Few-shot examples are a different item than the scored one (contact `const` schema rejects copying the example).
+
 ### Discriminative scoring v2, item 5 (partial): ToC planner opt-in
 - **`gauntlet/toc_adapter.py`** — maps `Box` → `TocBox` and `PlannedCell` → `TocCell` (`capability` → `battery`), then `plan_placement` back to `SequencePlan`/`LoadGroup`. Cells keep configured-box affinity so a model is not sent to a target that does not host it.
 - **`--planner toc`** on `gauntlet run` — opt-in ToC placement. Default remains `sequencer`. Unknown planner values exit 1. Repeatable `--critical-model` marks ToC critical-path ids; otherwise `code-gen` at the run's highest context is critical.

@@ -12,6 +12,15 @@ def test_dispatch_exact():
     assert res.method == "exact"
     assert res.passed is True
     assert res.score == 1.0
+    assert res.arm == "raw"
+
+
+def test_dispatch_copies_arm_from_case():
+    case = Case(id="c1", scoring="exact", expect="hello", arm="few_shot",
+                dimension="greeting")
+    res = score_case(case, "hello")
+    assert res.arm == "few_shot"
+    assert res.dimension == "greeting"
 
 
 def test_dispatch_regex_fail_scores_zero():

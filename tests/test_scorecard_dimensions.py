@@ -66,7 +66,7 @@ def test_append_case_rows_persists_one_line_per_case(tmp_path):
     assert [r["case_id"] for r in rows] == ["a", "b"]
     assert rows[0] == {
         "model": "m", "target": "t", "context": 8192, "capability": "code-gen",
-        "case_id": "a", "tier": "T1", "dimension": "bug-fix",
+        "case_id": "a", "tier": "T1", "dimension": "bug-fix", "arm": "raw",
         "score": 1.0, "passed": True, "failure_mode": "none",
     }
     # Unscored stays null on the way to disk — it must never round-trip as 0.0.

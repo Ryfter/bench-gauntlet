@@ -1,0 +1,4 @@
+An invoice and a follow-up email disagree. Write 4-6 sentences that (a) state both numbers, (b) say which document is later, and (c) say what still has to be confirmed. Do not pick a winner unless a document says it supersedes the other.
+
+Invoice 7701 dated 2 August: total due $2,440.00 for 80 hours at $30.50.
+Email dated 5 August from the vendor: "Invoice 7701 should have been 80 hours at $28.00, total $2,240.00. We will send a credit once you confirm the rate in the SOW."

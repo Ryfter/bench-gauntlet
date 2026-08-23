@@ -13,7 +13,10 @@ def test_seeded_batteries_load_clean():
     bats = {b.capability: b for b in load_batteries(ROOT / "batteries")}
     # every seeded capability parses
     assert {"commit-msg", "extract-json", "code-gen", "summarize-short",
-            "code-debug", "reasoning", "classify"} <= set(bats)
+            "code-debug", "reasoning", "classify",
+            "prompt-lab", "ocr-repair", "summarize-long", "synthesize",
+            "write-formal", "write-personal", "write-scientific",
+            "code-transform"} <= set(bats)
     # each battery has at least one case
     assert all(b.cases for b in bats.values())
 

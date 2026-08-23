@@ -35,6 +35,10 @@ class Case(BaseModel):
     pattern: str | None = None    # regex scoring: the pattern to find
     tests_file: str | None = None   # code-exec scoring: hidden asserts (see scoring/execute.py)
     timeout_s: float | None = None  # code-exec scoring: sandbox wall-clock timeout (default 5.0)
+    # Instruction wrapper. Default "raw" = the prompt as written. prompt-lab
+    # pairs the same task (`dimension`) across arms so the scorecard can say
+    # which instruction style actually helped (D-2026-06-30c).
+    arm: str = "raw"  # raw | prompt_scaffolded | few_shot | multi_turn
 
 
 class Battery(BaseModel):

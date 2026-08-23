@@ -1,0 +1,8 @@
+Rewrite so the string is built with str.join, not repeated +=. Same behavior. Output ONLY the function.
+
+def take_digits(text):
+    out = ""
+    for ch in text:
+        if ch.isdigit():
+            out += ch
+    return out

@@ -1,0 +1,29 @@
+capability: write-formal
+context_floor: 0
+max_tokens: 1024
+cases:
+  - id: meeting-request
+    prompt_file: cases/write-formal/meeting-request.txt
+    scoring: judge
+    rubric: 'Score 0-1: has a Subject: line; names Alex Chen and Dr. Priya Raman; asks for 30 minutes the week of 12 October; offers Tuesday 10:00 and Thursday 14:00; mentions west-pump vibration / night shift; formal tone with no slang or exclamation marks; roughly 120-180 words.'
+    tier: T2
+    dimension: formal-register
+  - id: policy-notice
+    prompt_file: cases/write-formal/policy-notice.txt
+    scoring: judge
+    rubric: 'Score 0-1: states 1 November 2026 start, 15 October registration, lockout if missed, and the 21-day director leave exception. Readable as a notice, not a joke or a chat message. Does not invent extra penalties.'
+    tier: T2
+    dimension: formal-register
+  - id: complaint
+    prompt_file: cases/write-formal/complaint.txt
+    scoring: judge
+    rubric: 'Score 0-1: names invoice 7701, both rates/totals, asks for a corrected invoice by 20 August, remains formal, does not threaten legal action, does not invent purchase-order numbers.'
+    tier: T2
+    dimension: formal-register
+  - id: apology
+    prompt_file: cases/write-formal/apology.txt
+    scoring: judge
+    rubric: 'Score 0-1: apologizes; includes 9 August and the 14:12-16:48 UTC window; says no double charges; mentions rollback and a future canary; does not name or blame an employee; formal register.'
+    tier: T2
+    dimension: formal-register
+weights: { quality: 1.0 }

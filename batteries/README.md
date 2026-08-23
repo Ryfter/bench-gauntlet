@@ -178,9 +178,50 @@ fills its own scorecard section:
   has keys `corpus[]`, `queries[]`, and `relevant[]` (the index of each query's
   correct doc).
 
-## Seeded starter set
+## Prompt lab (instruction-style deltas)
 
-`commit-msg`, `extract-json`, `code-gen`, `summarize-short`, and the `embed`
-corpus ship as worked examples covering every deterministic scorer plus a judge
-case. Add the rest of the taxonomy (summarize-long, synthesize, write-personal /
--scientific / -formal, code-transform, ocr) by following the same pattern.
+`batteries/prompt-lab.yaml` is eight tiny jobs (sentiment, routing, contact JSON,
+amount, commit line, arithmetic, third-token, key=value) each run **three times**
+with different wrappers and **identical scorers**:
+
+| `arm` | Wrapper | What it tests |
+|---|---|---|
+| `raw` | Bare task | Can the model do the job with a normal ask? |
+| `prompt_scaffolded` | Format lock ("Output ONLY …") | Does extra instruction help or hurt? |
+| `few_shot` | One worked example, then the real item | Does a demonstration recover a missing pattern? |
+
+`dimension` is the *task*, `arm` is the *wrapper*. The scorecard pairs them and
+prints an **Instruction styles** table with a `read`:
+
+- `scaffolding_recovers` — format lock or example lifted a weak raw score
+- `over_prescriptive` — extra instruction **hurt** a model that already could do it (D-2026-06-30c)
+- `not_offload_candidate` — raw was already on the floor and the wrapper did nothing
+- `flat_already_capable` — raw was already high; wrapper was noise
+
+The few-shot example is a *different* item than the scored one. Copying the
+example fails (contact JSON uses `const` fields so Jonah Hale does not satisfy
+Priya Raman). `Cell.quality` is still the mean — the delta never mutates it.
+
+Regenerate the files with `python scripts/gen_prompt_jobs.py`.
+
+## Seeded set
+
+`gauntlet run` loads every `batteries/*.yaml`. The job mix:
+
+| Battery | What it measures | Scoring |
+|---|---|---|
+| `code-gen` | Original Python specs, T1–T4 × 12 dimensions | `code-exec` |
+| `code-debug` | Planted bugs | regex / parse |
+| `code-transform` | Rewrite existing code (comprehension, `is None`, types, `enumerate`, …) | `code-exec` + regex |
+| `classify` | One-word labels | exact |
+| `extract-json` | Structured fields from messy text | json-schema |
+| `commit-msg` | Conventional Commits subject | format |
+| `reasoning` | Word problems | exact |
+| `summarize-short` | One sentence / three bullets | judge |
+| `summarize-long` | 5–7 sentences over a long note | judge |
+| `synthesize` | Merge 2–3 sources; grounded numbers stay exact | exact + judge |
+| `write-formal` / `write-personal` / `write-scientific` | Register and required facts | judge |
+| `ocr-repair` | Garbled OCR → clean text | exact |
+| `prompt-lab` | Same task, three instruction wrappers | exact / json-schema / conventional-commit |
+
+Special commands (not `gauntlet run`): **context-depth**, **embed**.

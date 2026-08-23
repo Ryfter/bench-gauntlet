@@ -1,0 +1,3 @@
+Route this support ticket to one lowercase queue: billing, technical, or general.
+
+Ticket: I was charged twice for the same reserved seat on order 4419. Please refund the duplicate.

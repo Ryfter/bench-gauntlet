@@ -1,0 +1,5 @@
+You are given three supplier quotes. Output ONLY the lowest price as a number with two decimals, no currency symbol.
+
+Quote A: Harborlane Steel will deliver the beams for 18400.00 including freight.
+Quote B: Red Pier Metals quotes 17950.00 plus 400.00 delivery (18400.00 all-in).
+Quote C: Inland Spar offers 17225.50 delivered.

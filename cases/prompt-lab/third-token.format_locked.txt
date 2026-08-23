@@ -1,0 +1,7 @@
+Print the third whitespace-separated word of this sentence, lowercase, nothing else.
+
+The old bridge sagged under snow.
+
+Output ONLY the required answer.
+Do not add a preamble, markdown fences, labels, quotation marks, or explanation.
+The entire reply must be exactly the required form and nothing else.

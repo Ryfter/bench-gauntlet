@@ -1,0 +1,5 @@
+A crate starts with 40 jars. A clerk removes 9, then another clerk adds 5. How many jars are in the crate now? Output ONLY the number.
+
+Output ONLY the required answer.
+Do not add a preamble, markdown fences, labels, quotation marks, or explanation.
+The entire reply must be exactly the required form and nothing else.

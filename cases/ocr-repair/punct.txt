@@ -1,0 +1,3 @@
+Restore punctuation. Output ONLY the corrected sentence.
+
+Please send the keys  badges and roster by Friday  not Monday

@@ -27,6 +27,23 @@ class CaseResult(BaseModel):
     # tree, reaching the network, echoing a hidden-test canary). Recorded even
     # when blocked: a blocked attempt is still evidence about the run.
     integrity_violations: list[dict] = Field(default_factory=list)
+    # Instruction wrapper for this case. Default "raw" keeps legacy cells
+    # loadable. prompt-lab pairs arms of the same `dimension` (task).
+    arm: str = "raw"
+
+
+class InstructionDelta(BaseModel):
+    """Same task, two instruction wrappers. `delta` = compared - baseline (raw)."""
+    model: str
+    capability: str
+    task: str
+    baseline_arm: str = "raw"
+    compared_arm: str
+    baseline_quality: float | None = None
+    arm_quality: float | None = None
+    delta: float | None = None
+    n_paired: int = 0
+    read: str = "insufficient_pairs"
 
 
 class Cell(BaseModel):
@@ -63,6 +80,11 @@ class Cell(BaseModel):
     # some cells are unscored and the rest deserve a second look — a reader
     # must be able to see at a glance whether a scorecard is trustworthy.
     integrity: dict[str, int] | None = None
+    # Mean quality per instruction wrapper (raw / prompt_scaffolded / few_shot).
+    quality_by_arm: dict[str, float] | None = None
+    # Which prompt wrapper helped or hurt, per task. Empty on batteries that
+    # only have one arm. Never mutates `quality`.
+    instruction_deltas: list[InstructionDelta] = Field(default_factory=list)
     # NOTE: deliberately no base_url / IP field — privacy invariant.
 
 

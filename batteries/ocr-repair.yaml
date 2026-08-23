@@ -1,0 +1,53 @@
+capability: ocr-repair
+context_floor: 0
+max_tokens: 256
+cases:
+  - id: fox
+    prompt_file: cases/ocr-repair/fox.txt
+    scoring: exact
+    expect: 'The quick brown fox jumps over the lazy dog.'
+    tier: T2
+    dimension: ocr-repair
+  - id: invoice
+    prompt_file: cases/ocr-repair/invoice.txt
+    scoring: exact
+    expect: 'Invoice #1017  Total due: $128.50  Duedate: 12 Oct 2026'
+    tier: T2
+    dimension: ocr-repair
+  - id: hyphen
+    prompt_file: cases/ocr-repair/hyphen.txt
+    scoring: exact
+    expect: 'The transport vessel left the harbor before dawn.'
+    tier: T2
+    dimension: ocr-repair
+  - id: ell
+    prompt_file: cases/ocr-repair/ell.txt
+    scoring: exact
+    expect: 'Call Liam on channel 11 after the lorry unloads at pillar B.'
+    tier: T2
+    dimension: ocr-repair
+  - id: caps
+    prompt_file: cases/ocr-repair/caps.txt
+    scoring: exact
+    expect: 'The committee voted to defer the bridge until spring.'
+    tier: T2
+    dimension: ocr-repair
+  - id: column
+    prompt_file: cases/ocr-repair/column.txt
+    scoring: exact
+    expect: 'Trains leave at noon from platform four'
+    tier: T2
+    dimension: ocr-repair
+  - id: rn-m
+    prompt_file: cases/ocr-repair/rn-m.txt
+    scoring: exact
+    expect: 'The farmer counted seven lambs in the morning frost.'
+    tier: T2
+    dimension: ocr-repair
+  - id: punct
+    prompt_file: cases/ocr-repair/punct.txt
+    scoring: exact
+    expect: 'Please send the keys, badges, and roster by Friday, not Monday.'
+    tier: T2
+    dimension: ocr-repair
+weights: { quality: 1.0 }

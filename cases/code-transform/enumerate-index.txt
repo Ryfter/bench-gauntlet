@@ -1,0 +1,7 @@
+Rewrite the loop to use enumerate instead of range(len(...)). Same return value. Output ONLY the function.
+
+def first_space(text):
+    for i in range(len(text)):
+        if text[i] == " ":
+            return i
+    return -1

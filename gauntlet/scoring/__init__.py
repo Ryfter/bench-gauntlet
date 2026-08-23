@@ -52,7 +52,7 @@ NEEDS_JUDGE = CaseResult(case_id="", method="judge", score=None, passed=False,
 def _result(case: Case, method: str, ok: bool, detail: str = "") -> CaseResult:
     return CaseResult(case_id=case.id, method=method, score=1.0 if ok else 0.0,
                       passed=ok, detail=detail,
-                      tier=case.tier, dimension=case.dimension)
+                      tier=case.tier, dimension=case.dimension, arm=case.arm)
 
 
 def score_case(case: Case, output: str, base_dir: Path | str | None = None) -> CaseResult:
@@ -86,7 +86,7 @@ def score_case(case: Case, output: str, base_dir: Path | str | None = None) -> C
         return CaseResult(case_id=case.id, method=method, score=result.score,
                           passed=result.passed, detail=result.detail,
                           failure_mode=result.failure_mode,
-                          tier=case.tier, dimension=case.dimension,
+                          tier=case.tier, dimension=case.dimension, arm=case.arm,
                           integrity_violations=result.integrity_violations)
     if method == "judge":
         return NEEDS_JUDGE

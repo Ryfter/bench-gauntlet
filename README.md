@@ -11,10 +11,10 @@ reputation or vibes.
 
 **Version:** 0.6.0 — full-spec build (phases 0–10) plus post-release additions:
 think-tag stripping for thinking models, parallel `orchestrate` command, SSE streaming
-with TTFT measurement, token-usage and cost-savings metrics, 7 capability batteries
-covering code-gen, code-debug, commit messages, JSON extraction, reasoning,
-classification, and summarization, and `gauntlet add-case` for interactive battery
-authoring (127 tests).
+with TTFT measurement, token-usage and cost-savings metrics, 15 capability batteries
+(code, classify, extract, reason, summarize, synthesize, write in three registers,
+OCR repair, and a prompt-lab that scores instruction wrappers), and `gauntlet add-case`
+for interactive battery authoring.
 
 ---
 
