@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Readable scorecard (at a glance)
+- Markdown report opens with per-model bars for **quality, finishes, completeness, speed, errors**, a plain-English legend (missing ≠ 0), and rankings when two or more models ran. Detail tables stay below.
+
 ### Themed benchmark suites
 - **`gauntlet run --theme coding`** (repeatable; aliases `code`, `write`, `summarize`, `quick`/`smoke`, …). Default is `all`. `--model` still picks models. Unknown theme exits 1. `gauntlet themes` lists suites.
 - Scorecard **Theme champions** table plus per-theme sections. Champion is mean quality across that suite's cells; unscored cells are skipped. `RunMeta.themes` records what was asked.

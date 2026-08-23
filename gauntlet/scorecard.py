@@ -12,6 +12,7 @@ from gauntlet import errors
 from gauntlet.models import (
     BaselineGap, CaseResult, Cell, ContextDepth, InstructionDelta, Scorecard,
 )
+from pydantic import BaseModel
 from gauntlet.pricing import DEFAULT_COMPARE, savings_summary
 
 # IPv4 (with optional :port) or any URL scheme — a scorecard must contain neither.
@@ -227,6 +228,117 @@ def _fmt(value: float | None, places: int = 2) -> str:
     return "—" if value is None else f"{value:.{places}f}"
 
 
+class ModelGlance(BaseModel):
+    """One model's roll-up across every cell in the run."""
+    model: str
+    quality: float | None
+    pass_rate: float | None      # finishes correctly
+    completeness: float | None   # produced a result (not a dead call)
+    tokens_per_s: float | None
+    ttft_p50_s: float | None
+    cases: int
+    errors: int
+    n_cells: int
+
+
+def glance_models(cells: list[Cell]) -> list[ModelGlance]:
+    """Case-weighted means. Null quality is excluded, never treated as 0."""
+    groups: dict[str, list[Cell]] = {}
+    for cell in cells:
+        groups.setdefault(cell.model, []).append(cell)
+    out: list[ModelGlance] = []
+    for model, group in groups.items():
+        cases = sum(c.cases for c in group)
+        errors = sum(c.errors for c in group)
+        q_w = [(c.quality, c.cases) for c in group if c.quality is not None and c.cases]
+        p_w = [(c.pass_rate, c.cases) for c in group if c.pass_rate is not None and c.cases]
+        s_w = [(c.tokens_per_s, c.cases) for c in group if c.tokens_per_s is not None and c.cases]
+        t_w = [(c.ttft_p50_s, c.cases) for c in group if c.ttft_p50_s is not None and c.cases]
+
+        def _wmean(pairs: list[tuple[float, int]]) -> float | None:
+            if not pairs:
+                return None
+            num = sum(v * n for v, n in pairs)
+            den = sum(n for _, n in pairs)
+            return num / den if den else None
+
+        out.append(ModelGlance(
+            model=model,
+            quality=_wmean(q_w),
+            pass_rate=_wmean(p_w),
+            completeness=(None if not cases else (cases - errors) / cases),
+            tokens_per_s=_wmean(s_w),
+            ttft_p50_s=_wmean(t_w),
+            cases=cases, errors=errors, n_cells=len(group),
+        ))
+    out.sort(key=lambda g: (-1 if g.quality is None else -g.quality, g.model))
+    return out
+
+
+def _bar(fraction: float | None, width: int = 10) -> str:
+    if fraction is None:
+        return "—"
+    filled = int(round(max(0.0, min(1.0, fraction)) * width))
+    return "█" * filled + "░" * (width - filled)
+
+
+def _render_glance(cells: list[Cell]) -> list[str]:
+    cards = glance_models(cells)
+    if not cards:
+        return []
+    speeds = [g.tokens_per_s for g in cards if g.tokens_per_s]
+    speed_cap = max(speeds) if speeds else 1.0
+    lines = [
+        "",
+        "## At a glance",
+        "",
+        "**How to read**",
+        "",
+        "- **Quality** — mean score on cases that actually scored. A missing score is *not* a zero.",
+        "- **Finishes** — fraction of cases the model got right (pass rate).",
+        "- **Completeness** — fraction of cases that produced a result (the endpoint answered).",
+        "- **Speed** — tokens per second. First-token wait is in the detail table.",
+        "- **Errors** — cases that never got an answer (dead target, crash). Not the same as a wrong answer.",
+        "",
+    ]
+    for g in cards:
+        speed_frac = None if g.tokens_per_s is None or not speed_cap else g.tokens_per_s / speed_cap
+        lines += [
+            f"### {g.model}",
+            "",
+            f"- Quality      `{_bar(g.quality)}`  {_fmt(g.quality)}",
+            f"- Finishes     `{_bar(g.pass_rate)}`  {_fmt(g.pass_rate)}",
+            f"- Completeness `{_bar(g.completeness)}`  {_fmt(g.completeness)}",
+            f"- Speed        `{_bar(speed_frac)}`  {_fmt(g.tokens_per_s, 0)} tok/s",
+            f"- Errors       {g.errors} of {g.cases} cases ({g.n_cells} cells)",
+            "",
+        ]
+    # Rankings only mean something with two or more models that have a number.
+    def _best(attr: str, *, higher: bool = True, fmt_places: int = 2):
+        ranked = [g for g in cards if getattr(g, attr) is not None]
+        if len(ranked) < 2:
+            return None
+        ranked.sort(key=lambda g: getattr(g, attr), reverse=higher)
+        winner = ranked[0]
+        return winner.model, _fmt(getattr(winner, attr), fmt_places)
+
+    rows = [
+        ("highest quality", _best("quality")),
+        ("best finisher", _best("pass_rate")),
+        ("most complete", _best("completeness")),
+        ("fastest", _best("tokens_per_s", fmt_places=0)),
+        ("fewest errors", _best("errors", higher=False, fmt_places=0)),
+    ]
+    if any(v is not None for _, v in rows):
+        lines += ["**Rankings**", "", "| axis | winner | value |", "|---|---|---|"]
+        for label, pair in rows:
+            if pair is None:
+                continue
+            lines.append(f"| {label} | {pair[0]} | {pair[1]} |")
+        lines.append("")
+    return lines
+
+
 def _render_theme_report(scorecard: Scorecard) -> list[str]:
     """Champions + per-theme breakdown. Skip when no cell maps to a named suite."""
     from gauntlet.themes import THEMES, theme_champions, theme_for_capability
@@ -239,8 +351,9 @@ def _render_theme_report(scorecard: Scorecard) -> list[str]:
     if not by_theme:
         return []
 
-    requested = [t for t in (scorecard.run.themes or []) if t in by_theme]
-    order = requested or [t for t in THEMES if t in by_theme]
+    # Always show every concrete theme that has cells. `quick`/`all` are
+    # suite aliases, not headings — the suites line records what was asked.
+    order = [t for t in THEMES if t in by_theme]
     champs = {c.theme: c for c in theme_champions(scorecard.cells) if c.theme in order}
     if not champs and not order:
         return []
@@ -292,8 +405,9 @@ def render_markdown(scorecard: Scorecard, share: bool = False,
         "# Gauntlet scorecard",
         "",
         f"- **run:** {run.id}  **date:** {run.date}  **gauntlet:** {run.gauntlet_version}",
-        "",
     ]
+    lines.extend(_render_glance(scorecard.cells))
+    lines += ["", "## By cell", ""]
     header = ["model", "box", "ctx", "capability", "quality", "pass", "tok/s", "ttft", "cases", "err"]
     if not share:
         header.insert(2, "target")
