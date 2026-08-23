@@ -251,6 +251,16 @@ def run(
     exclusive_vram: bool = typer.Option(True, "--exclusive-vram/--shared-vram",
                                         help="Clear the GPU first and keep one model resident at a time "
                                              "(--shared-vram leaves other models loaded)"),
+    planner: str = typer.Option(
+        "sequencer",
+        "--planner",
+        help="Work-matrix planner: sequencer (default) or toc (ToC placement; opt-in)",
+    ),
+    critical_models: list[str] = typer.Option(
+        None,
+        "--critical-model",
+        help="Mark these model ids as ToC critical-path (repeatable; --planner toc)",
+    ),
 ) -> None:
     """Run the gauntlet: sequence the work matrix and execute it against live targets."""
     from datetime import datetime, timezone
@@ -264,6 +274,12 @@ def run(
     from gauntlet.runner import RunPaths, assemble_scorecard, execute_plan, write_meta
     from gauntlet.runstatus import DEFAULT_STATUS_PATH
     from gauntlet.scorecard import render_markdown, write_json
+
+    if planner not in ("sequencer", "toc"):
+        typer.echo(
+            f"Unknown planner {planner!r}. Choose 'sequencer' (default) or 'toc'."
+        )
+        raise typer.Exit(code=1)
 
     cfg = load_config(config)
     bats = load_batteries(batteries)
@@ -290,7 +306,9 @@ def run(
                              only_models=list(models) if models else None,
                              resume=bool(resume_id),
                              status_path=DEFAULT_STATUS_PATH,
-                             exclusive_vram=exclusive_vram)
+                             exclusive_vram=exclusive_vram,
+                             planner=planner,
+                             critical_models=list(critical_models) if critical_models else None)
     except BaseException:
         # Close the lamp on Ctrl-C or a crash too, not just on the happy path.
         # Every interrupted run today orphaned its overlay, and they stack

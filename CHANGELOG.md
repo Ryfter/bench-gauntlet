@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Discriminative scoring v2, item 5 (partial): ToC planner opt-in
+- **`gauntlet/toc_adapter.py`** — maps `Box` → `TocBox` and `PlannedCell` → `TocCell` (`capability` → `battery`), then `plan_placement` back to `SequencePlan`/`LoadGroup`. Cells keep configured-box affinity so a model is not sent to a target that does not host it.
+- **`--planner toc`** on `gauntlet run` — opt-in ToC placement. Default remains `sequencer`. Unknown planner values exit 1. Repeatable `--critical-model` marks ToC critical-path ids; otherwise `code-gen` at the run's highest context is critical.
+- Adapter tests + `execute_plan` smoke with two mock boxes (busy deferral, tight co-pack). No live inference. `Cell.quality` is not mutated.
+
 ### Post-v0.6.0 additions — session 1
 
 ### Discriminative scoring v2, item 1: execution-based code-gen scorer

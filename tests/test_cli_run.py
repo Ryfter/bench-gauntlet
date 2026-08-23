@@ -51,3 +51,66 @@ def test_run_unreachable_target_writes_scorecard_and_does_not_crash(tmp_path, mo
     assert data["run"]["id"] == "test-run"
     assert len(data["cells"]) == 1
     assert data["cells"][0]["errors"] == 1
+
+
+def test_run_help_lists_planner_option():
+    result = runner.invoke(app, ["run", "--help"])
+    assert result.exit_code == 0, result.output
+    assert "--planner" in result.output
+    assert "sequencer" in result.output
+    assert "toc" in result.output
+
+
+def test_run_unknown_planner_exits_nonzero(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    result = runner.invoke(app, [
+        "run", "--planner", "nope", "--no-overlay", "--run-id", "bad-planner",
+    ])
+    assert result.exit_code != 0
+    assert "no such option" not in result.output.lower()
+    assert "unknown planner" in result.output.lower()
+    assert "sequencer" in result.output
+
+
+def test_run_planner_defaults_to_sequencer(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cfg = _write_config(tmp_path)
+    bdir = _write_battery(tmp_path)
+    captured: dict = {}
+
+    def fake_execute_plan(config, batteries, paths, **kwargs):
+        captured.update(kwargs)
+        paths.ensure()
+        return []
+
+    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    result = runner.invoke(app, [
+        "run", "--config", str(cfg), "--batteries", str(bdir),
+        "--prompts", str(tmp_path), "--run-id", "default-planner",
+        "--no-overlay",
+    ])
+    assert result.exit_code == 0, result.output
+    assert captured.get("planner", "sequencer") == "sequencer"
+
+
+def test_run_planner_toc_is_passed_through(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cfg = _write_config(tmp_path)
+    bdir = _write_battery(tmp_path)
+    captured: dict = {}
+
+    def fake_execute_plan(config, batteries, paths, **kwargs):
+        captured.update(kwargs)
+        paths.ensure()
+        return []
+
+    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    result = runner.invoke(app, [
+        "run", "--config", str(cfg), "--batteries", str(bdir),
+        "--prompts", str(tmp_path), "--run-id", "toc-planner",
+        "--planner", "toc", "--no-overlay",
+        "--critical-model", "gemma3:1b",
+    ])
+    assert result.exit_code == 0, result.output
+    assert captured.get("planner") == "toc"
+    assert captured.get("critical_models") == ["gemma3:1b"]

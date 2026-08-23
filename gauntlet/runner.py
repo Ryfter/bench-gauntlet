@@ -265,6 +265,9 @@ def _judge_pool_for(config: "GauntletConfig", target_name: str) -> list[tuple[st
             if p.target == target_name and p.judge]
 
 
+_PLANNERS = frozenset({"sequencer", "toc"})
+
+
 def execute_plan(
     config: "GauntletConfig",
     batteries,
@@ -277,13 +280,31 @@ def execute_plan(
     status_path: str | Path | None = None,
     release_gpu: bool = True,
     exclusive_vram: bool = True,
+    planner: str = "sequencer",
+    critical_models: list[str] | None = None,
 ) -> list[Cell]:
     """Drive the sequenced plan to completion. Opens one client per target (lazily,
     via client_factory), runs each cell, and appends it to cells.jsonl immediately.
-    Deferred (busy) cells are skipped; nothing aborts the run."""
+    Deferred (busy) cells are skipped; nothing aborts the run.
+
+    `planner` is `sequencer` (default, profile-outer) or `toc` (ToC placement).
+    ToC is opt-in until multi-box wall-clock validation; it does not change
+    Cell.quality.
+    """
+    if planner not in _PLANNERS:
+        raise ValueError(
+            f"Unknown planner {planner!r}. Choose 'sequencer' (default) or 'toc'."
+        )
     paths.ensure()
     done = read_completed(paths) if resume else set()
-    plan = plan_run(config, batteries, footprints=footprints, only_models=only_models)
+    if planner == "toc":
+        from gauntlet.toc_adapter import plan_toc_run
+        plan = plan_toc_run(
+            config, batteries, footprints=footprints, only_models=only_models,
+            critical_models=critical_models,
+        )
+    else:
+        plan = plan_run(config, batteries, footprints=footprints, only_models=only_models)
     battery_by_cap = {b.capability: b for b in batteries}
 
     total_cells = sum(len(g.cells) for g in plan.groups)
