@@ -178,6 +178,24 @@ fills its own scorecard section:
   has keys `corpus[]`, `queries[]`, and `relevant[]` (the index of each query's
   correct doc).
 
+## Themed runs
+
+`gauntlet run --theme coding` runs a named suite instead of every battery.
+Repeat `--theme` to union suites; `--model` still selects models. Default is `all`.
+
+| Theme | Batteries |
+|---|---|
+| `coding` | code-gen, code-debug, code-transform |
+| `summarization` | summarize-short, summarize-long, synthesize |
+| `writing` | write-formal, write-personal, write-scientific |
+| `structured` | classify, extract-json, commit-msg, ocr-repair |
+| `reasoning` | reasoning |
+| `instruction` | prompt-lab |
+| `quick` | classify, commit-msg, reasoning, ocr-repair, extract-json (no 108-case code-gen, no judge writing) |
+| `all` | every `batteries/*.yaml` |
+
+`gauntlet themes` prints the same list. The scorecard names a champion per theme.
+
 ## Prompt lab (instruction-style deltas)
 
 `batteries/prompt-lab.yaml` is eight tiny jobs (sentiment, routing, contact JSON,

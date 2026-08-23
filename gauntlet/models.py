@@ -7,6 +7,9 @@ class RunMeta(BaseModel):
     id: str
     date: str
     gauntlet_version: str
+    # Named suites requested for this run (`coding`, `writing`, …). Empty means
+    # a legacy card / default `all`. Additive — old JSON still loads.
+    themes: list[str] = Field(default_factory=list)
 
 
 class CaseResult(BaseModel):

@@ -18,6 +18,13 @@ def main() -> None:
             pass
 
 
+@app.command("themes")
+def themes_cmd() -> None:
+    """List named benchmark suites (`gauntlet run --theme coding`)."""
+    from gauntlet.themes import format_theme_list
+    typer.echo(format_theme_list())
+
+
 @app.command()
 def version() -> None:
     """Print the Gauntlet version."""
@@ -261,6 +268,12 @@ def run(
         "--critical-model",
         help="Mark these model ids as ToC critical-path (repeatable; --planner toc)",
     ),
+    themes: list[str] = typer.Option(
+        None,
+        "--theme",
+        help="Named suite: coding, summarization, writing, structured, reasoning, "
+             "instruction, quick, all (repeatable; default all)",
+    ),
 ) -> None:
     """Run the gauntlet: sequence the work matrix and execute it against live targets."""
     from datetime import datetime, timezone
@@ -274,6 +287,7 @@ def run(
     from gauntlet.runner import RunPaths, assemble_scorecard, execute_plan, write_meta
     from gauntlet.runstatus import DEFAULT_STATUS_PATH
     from gauntlet.scorecard import render_markdown, write_json
+    from gauntlet.themes import resolve_themes, select_batteries
 
     if planner not in ("sequencer", "toc"):
         typer.echo(
@@ -281,11 +295,19 @@ def run(
         )
         raise typer.Exit(code=1)
 
+    try:
+        theme_ids = resolve_themes(list(themes) if themes else None)
+    except ValueError as exc:
+        typer.echo(str(exc))
+        raise typer.Exit(code=1) from None
+
     cfg = load_config(config)
-    bats = load_batteries(batteries)
+    bats = select_batteries(load_batteries(batteries), theme_ids)
     if not bats:
-        typer.echo(f"No batteries found in {batteries}/ — nothing to run.")
-        raise typer.Exit(code=0)
+        typer.echo(
+            f"No batteries in {batteries}/ match theme(s) {', '.join(theme_ids)}."
+        )
+        raise typer.Exit(code=1)
 
     rid = resume_id or run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     paths = RunPaths(Path("scorecards") / rid)
@@ -296,9 +318,12 @@ def run(
 
     mode = ("clearing the GPU first and keeping one model resident at a time"
             if exclusive_vram else "sharing the GPU with whatever else is loaded")
-    typer.echo(f"Starting run {rid}: {mode}. This holds the GPU at sustained "
-               f"load until it finishes. Check progress from another shell with "
-               f"`gauntlet status`; the card is released at the end.")
+    typer.echo(
+        f"Starting run {rid}: {mode}. Themes: {', '.join(theme_ids)} "
+        f"({', '.join(b.capability for b in bats)}). This holds the GPU at "
+        f"sustained load until it finishes. Check progress from another shell "
+        f"with `gauntlet status`; the card is released at the end."
+    )
 
     lamp = _spawn_overlay() if overlay else None
     try:
@@ -321,7 +346,7 @@ def run(
         _stop_overlay(lamp)
 
     meta = RunMeta(id=rid, date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                   gauntlet_version=__version__)
+                   gauntlet_version=__version__, themes=theme_ids)
     write_meta(paths, meta)
     scorecard = assemble_scorecard(meta, paths)
     typer.echo(render_markdown(scorecard, share=share))
@@ -451,6 +476,10 @@ def orchestrate(
     run_id: str = typer.Option(None, "--run-id", help="Run id (default: timestamp)"),
     out: str = typer.Option(None, "--out", help="Write merged scorecard JSON here"),
     share: bool = typer.Option(False, "--share", help="Drop hostname labels in the scorecard"),
+    themes: list[str] = typer.Option(
+        None, "--theme",
+        help="Named suite (repeatable; default all). See `gauntlet themes`.",
+    ),
 ) -> None:
     """Fan out to ALL configured targets in parallel, then print a compact best-per-capability summary."""
     import os
@@ -463,12 +492,21 @@ def orchestrate(
     from gauntlet.orchestrate import compact_summary
     from gauntlet.orchestrate import orchestrate as _orchestrate
     from gauntlet.scorecard import write_json
+    from gauntlet.themes import resolve_themes, select_batteries
+
+    try:
+        theme_ids = resolve_themes(list(themes) if themes else None)
+    except ValueError as exc:
+        typer.echo(str(exc))
+        raise typer.Exit(code=1) from None
 
     cfg = load_config(config)
-    bats = load_batteries(batteries)
+    bats = select_batteries(load_batteries(batteries), theme_ids)
     if not bats:
-        typer.echo(f"No batteries found in {batteries}/ — nothing to run.")
-        raise typer.Exit(code=0)
+        typer.echo(
+            f"No batteries in {batteries}/ match theme(s) {', '.join(theme_ids)}."
+        )
+        raise typer.Exit(code=1)
 
     rid = run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     api_key = os.environ.get("GAUNTLET_API_KEY")
@@ -478,7 +516,8 @@ def orchestrate(
     n_cells = n_models * len(bats)
     typer.echo(
         f"Orchestrating {n_models} model(s) × {len(bats)} battery/ies"
-        f" across {len(targets)} target(s)  [run: {rid}]"
+        f" across {len(targets)} target(s)  [run: {rid}]  "
+        f"themes: {', '.join(theme_ids)}"
     )
     typer.echo(f"Targets: {', '.join(targets)}\n")
 
@@ -502,6 +541,7 @@ def orchestrate(
             id=rid,
             date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             gauntlet_version=__version__,
+            themes=theme_ids,
         )
         sc = Scorecard(run=meta, cells=cells)
         write_json(sc, out, share=share)

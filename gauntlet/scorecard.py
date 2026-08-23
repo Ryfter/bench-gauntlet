@@ -227,6 +227,64 @@ def _fmt(value: float | None, places: int = 2) -> str:
     return "—" if value is None else f"{value:.{places}f}"
 
 
+def _render_theme_report(scorecard: Scorecard) -> list[str]:
+    """Champions + per-theme breakdown. Skip when no cell maps to a named suite."""
+    from gauntlet.themes import THEMES, theme_champions, theme_for_capability
+
+    by_theme: dict[str, list] = {}
+    for cell in scorecard.cells:
+        tid = theme_for_capability(cell.capability)
+        if tid:
+            by_theme.setdefault(tid, []).append(cell)
+    if not by_theme:
+        return []
+
+    requested = [t for t in (scorecard.run.themes or []) if t in by_theme]
+    order = requested or [t for t in THEMES if t in by_theme]
+    champs = {c.theme: c for c in theme_champions(scorecard.cells) if c.theme in order}
+    if not champs and not order:
+        return []
+
+    lines = ["", "## Theme champions", ""]
+    if scorecard.run.themes:
+        lines.append(f"- **suites:** {', '.join(scorecard.run.themes)}")
+        lines.append("")
+    lines += [
+        "| theme | champion | quality | cells |",
+        "|---|---|---|---|",
+    ]
+    for tid in order:
+        ch = champs.get(tid)
+        title = THEMES[tid].title if tid in THEMES else tid
+        if ch is None:
+            lines.append(f"| {title} | — | — | 0 |")
+        else:
+            lines.append(
+                f"| {title} | {ch.model} | {_fmt(ch.quality)} | {ch.n_cells} |"
+            )
+    for tid in order:
+        spec = THEMES.get(tid)
+        title = spec.title if spec else tid
+        lines += ["", f"### {title}", ""]
+        if spec:
+            lines.append(spec.blurb)
+            lines.append("")
+        lines += [
+            "| model | capability | quality | pass | tok/s | cases |",
+            "|---|---|---|---|---|---|",
+        ]
+        for c in by_theme.get(tid, []):
+            lines.append(
+                "| "
+                + " | ".join([
+                    c.model, c.capability, _fmt(c.quality), _fmt(c.pass_rate),
+                    _fmt(c.tokens_per_s, 0), str(c.cases),
+                ])
+                + " |"
+            )
+    return lines
+
+
 def render_markdown(scorecard: Scorecard, share: bool = False,
                     compare: list[str] | None = None) -> str:
     run = scorecard.run
@@ -254,6 +312,8 @@ def render_markdown(scorecard: Scorecard, share: bool = False,
     savings = savings_summary(scorecard.cells, compare=compare or DEFAULT_COMPARE)
     if savings:
         lines.append(savings)
+
+    lines.extend(_render_theme_report(scorecard))
 
     delta_cells = [c for c in scorecard.cells if c.instruction_deltas]
     if delta_cells:

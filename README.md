@@ -180,7 +180,8 @@ variables only** — never in YAML.
 | command | what it does |
 |---|---|
 | `gauntlet targets` | list configured targets + models (metadata only, no model loads) |
-| `gauntlet run` | sequence the work matrix and run batteries against live targets; resumable (`--resume <run-id>`); `--planner toc` opt-in (default `sequencer`) |
+| `gauntlet run` | sequence the work matrix and run batteries against live targets; `--theme coding` (repeatable; default all); `--model` to pick models; resumable; `--planner toc` opt-in |
+| `gauntlet themes` | list named suites (coding, writing, summarization, …) |
 | `gauntlet orchestrate` | run batteries across multiple targets in parallel; prints a compact summary table |
 | `gauntlet depth` | measure effective context via needle-at-depth retrieval (special battery) |
 | `gauntlet embed` | evaluate an embedding model by retrieval recall@k |

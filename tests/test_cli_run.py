@@ -114,3 +114,61 @@ def test_run_planner_toc_is_passed_through(tmp_path, monkeypatch):
     assert result.exit_code == 0, result.output
     assert captured.get("planner") == "toc"
     assert captured.get("critical_models") == ["gemma3:1b"]
+
+
+def test_themes_command_lists_suites():
+    result = runner.invoke(app, ["themes"])
+    assert result.exit_code == 0, result.output
+    assert "coding" in result.output
+    assert "writing" in result.output
+    assert "summarization" in result.output
+    assert "instruction" in result.output
+    assert "quick" in result.output
+
+
+def test_run_help_lists_theme_option():
+    result = runner.invoke(app, ["run", "--help"])
+    assert result.exit_code == 0, result.output
+    assert "--theme" in result.output
+
+
+def test_run_unknown_theme_exits_nonzero():
+    result = runner.invoke(app, ["run", "--theme", "fishing", "--no-overlay"])
+    assert result.exit_code != 0
+    assert "unknown theme" in result.output.lower()
+    assert "coding" in result.output
+
+
+def test_run_theme_coding_filters_batteries(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cfg = _write_config(tmp_path)
+    bdir = tmp_path / "batteries"
+    bdir.mkdir()
+    (tmp_path / "p.txt").write_text("x", encoding="utf-8")
+    (bdir / "code-debug.yaml").write_text(
+        "capability: code-debug\ncontext_floor: 0\n"
+        "cases:\n  - {id: c1, scoring: exact, expect: x, prompt_file: p.txt}\n",
+        encoding="utf-8",
+    )
+    (bdir / "write-formal.yaml").write_text(
+        "capability: write-formal\ncontext_floor: 0\n"
+        "cases:\n  - {id: c1, scoring: exact, expect: x, prompt_file: p.txt}\n",
+        encoding="utf-8",
+    )
+    captured: dict = {}
+
+    def fake_execute_plan(config, batteries, paths, **kwargs):
+        captured["caps"] = [b.capability for b in batteries]
+        paths.ensure()
+        return []
+
+    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    result = runner.invoke(app, [
+        "run", "--config", str(cfg), "--batteries", str(bdir),
+        "--prompts", str(tmp_path), "--run-id", "theme-coding",
+        "--theme", "coding", "--no-overlay",
+    ])
+    assert result.exit_code == 0, result.output
+    assert captured["caps"] == ["code-debug"]
+    assert "write-formal" not in captured["caps"]
+    assert "coding" in result.output.lower() or "Themes: coding" in result.output

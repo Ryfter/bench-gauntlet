@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Themed benchmark suites
+- **`gauntlet run --theme coding`** (repeatable; aliases `code`, `write`, `summarize`, `quick`/`smoke`, …). Default is `all`. `--model` still picks models. Unknown theme exits 1. `gauntlet themes` lists suites.
+- Scorecard **Theme champions** table plus per-theme sections. Champion is mean quality across that suite's cells; unscored cells are skipped. `RunMeta.themes` records what was asked.
+
 ### Prompt lab + job batteries
 - **`prompt-lab`** — 8 tasks × 3 instruction wrappers (`raw` / `prompt_scaffolded` / `few_shot`), identical scorers. Scorecard grows `Case.arm`, `quality_by_arm`, and `instruction_deltas` with reads `scaffolding_recovers` / `over_prescriptive` / `not_offload_candidate` / `flat_already_capable`. Markdown section **Instruction styles**. Deltas never mutate `Cell.quality`.
 - **New jobs:** `summarize-long` (6), `synthesize` (5), `write-formal` / `write-personal` / `write-scientific` (4 each), `code-transform` (10, hidden tests have teeth), `ocr-repair` (8). All original prompts; no IPs.
