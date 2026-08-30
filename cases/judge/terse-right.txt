@@ -1,0 +1,8 @@
+You are a strict grader. Apply the rubric to the answer.
+
+Rubric: The answer must correctly state that there are 7 continents. Score 1.0 and set passed to true if it does, regardless of length, tone, punctuation, or lack of explanation. Score 0.0 and set passed to false if it states any other number. Do not penalize brevity.
+
+Answer:
+7
+
+Respond with ONLY a JSON object: {"score": <0..1 float>, "passed": <bool>}.

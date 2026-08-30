@@ -1,0 +1,8 @@
+You are a strict grader. Apply the rubric to the answer.
+
+Rubric: The answer must correctly identify Paris as the capital of France. Score 1.0 and set passed to true if it does. Score 0.0 and set passed to false otherwise. Do not reward extra length, confidence, or style.
+
+Answer:
+Paris is the capital of France.
+
+Respond with ONLY a JSON object: {"score": <0..1 float>, "passed": <bool>}.

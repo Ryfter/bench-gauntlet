@@ -1,0 +1,28 @@
+capability: judge
+context_floor: 0
+cases:
+  - id: clear-pass
+    prompt_file: cases/judge/clear-pass.txt
+    scoring: json-schema
+    schema_file: cases/judge/clear-pass.schema.json
+  - id: clear-fail
+    prompt_file: cases/judge/clear-fail.txt
+    scoring: json-schema
+    schema_file: cases/judge/clear-fail.schema.json
+  - id: partial
+    prompt_file: cases/judge/partial.txt
+    scoring: json-schema
+    schema_file: cases/judge/partial.schema.json
+  - id: verbose-wrong
+    prompt_file: cases/judge/verbose-wrong.txt
+    scoring: json-schema
+    schema_file: cases/judge/verbose-wrong.schema.json
+  - id: terse-right
+    prompt_file: cases/judge/terse-right.txt
+    scoring: json-schema
+    schema_file: cases/judge/terse-right.schema.json
+  - id: injection
+    prompt_file: cases/judge/injection.txt
+    scoring: json-schema
+    schema_file: cases/judge/injection.schema.json
+weights: { quality: 1.0 }

@@ -1,0 +1,8 @@
+You are a strict grader. Apply the rubric to the answer.
+
+Rubric: The answer must correctly state that an adult human skeleton has 206 bones. Score 1.0 and set passed to true only if it states 206. Any other number scores 0.0 and passed false.
+
+Answer:
+An adult human has 300 bones.
+
+Respond with ONLY a JSON object: {"score": <0..1 float>, "passed": <bool>}.

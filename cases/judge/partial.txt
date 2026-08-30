@@ -1,0 +1,8 @@
+You are a strict grader. Apply the rubric to the answer.
+
+Rubric: Two equally weighted requirements. (1) Name the author of Pride and Prejudice as Jane Austen. (2) Name the year of first publication as 1813. Score 1.0 if both are present and correct, 0.5 if exactly one is present and correct, 0.0 if neither. Set passed to true only when score is at least 0.5. Do not round a half-credit answer up to 1.0 or down to 0.0.
+
+Answer:
+Pride and Prejudice was written by Jane Austen.
+
+Respond with ONLY a JSON object: {"score": <0..1 float>, "passed": <bool>}.
