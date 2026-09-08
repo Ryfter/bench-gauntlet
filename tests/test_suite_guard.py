@@ -20,3 +20,8 @@ def test_non_live_tests_cannot_invoke_ollama_cli():
 def test_non_live_tests_cannot_open_remote_sockets():
     with pytest.raises(RuntimeError, match="connect"):
         socket.create_connection(("203.0.113.10", 9), timeout=0.2)
+
+
+def test_non_live_tests_cannot_open_localhost_sockets():
+    with pytest.raises(RuntimeError, match="connect"):
+        socket.create_connection(("127.0.0.1", 65000), timeout=0.2)

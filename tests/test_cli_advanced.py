@@ -23,6 +23,20 @@ def _config(tmp_path, port=65000):
 
 
 def test_depth_command_unreachable_writes_unscored_curve(tmp_path, monkeypatch):
+    from gauntlet import errors
+    import gauntlet.client as client_mod
+
+    class UnreachableClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def chat(self, *args, **kwargs):
+            raise errors.Unreachable("injected unreachable target")
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(client_mod, "OpenAIClient", UnreachableClient)
     monkeypatch.chdir(tmp_path)
     cfg = _config(tmp_path)
     out = tmp_path / "depth.json"
