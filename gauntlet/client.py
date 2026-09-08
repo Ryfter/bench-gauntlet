@@ -81,25 +81,56 @@ class OpenAIClient:
                         break
                     try:
                         obj = json.loads(data_str)
-                    except json.JSONDecodeError:
-                        continue
-                    if obj.get("usage"):
-                        usage = obj["usage"]
-                    choices = obj.get("choices") or []
+                    except json.JSONDecodeError as exc:
+                        raise errors.Unreachable(
+                            "target returned a malformed chat stream"
+                        ) from exc
+                    if not isinstance(obj, dict):
+                        raise errors.Unreachable("target returned a malformed chat stream")
+                    if "usage" in obj and obj["usage"] is not None:
+                        candidate_usage = obj["usage"]
+                        if not isinstance(candidate_usage, dict):
+                            raise errors.Unreachable(
+                                "target returned a malformed chat stream"
+                            )
+                        for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+                            value = candidate_usage.get(key)
+                            if value is not None and (type(value) is not int or value < 0):
+                                raise errors.Unreachable(
+                                    "target returned a malformed chat stream"
+                                )
+                        usage = candidate_usage
+                    choices = obj.get("choices")
+                    if not isinstance(choices, list):
+                        raise errors.Unreachable("target returned a malformed chat stream")
                     if not choices:
+                        # With include_usage enabled, the final usage chunk has
+                        # an empty choices list. An otherwise empty event is not
+                        # a chat completion chunk.
+                        if "usage" not in obj:
+                            raise errors.Unreachable(
+                                "target returned a malformed chat stream"
+                            )
                         continue
                     choice = choices[0]
                     if not isinstance(choice, dict):
-                        continue
-                    saw_valid_choice = True
+                        raise errors.Unreachable("target returned a malformed chat stream")
+                    delta = choice.get("delta")
+                    if not isinstance(delta, dict):
+                        raise errors.Unreachable("target returned a malformed chat stream")
+                    finish = choice.get("finish_reason")
+                    if finish is not None and not isinstance(finish, str):
+                        raise errors.Unreachable("target returned a malformed chat stream")
+                    content = delta.get("content")
+                    if content is not None and not isinstance(content, str):
+                        raise errors.Unreachable("target returned a malformed chat stream")
                     if integrity.response_used_tools(choice):
                         raise integrity.IntegrityError(
                             "response integrity violation: server-injected tool use"
                         )
-                    if choice.get("finish_reason"):
-                        finish_reason = choice["finish_reason"]
-                    delta = choice.get("delta") or {}
-                    content = delta.get("content")
+                    saw_valid_choice = True
+                    if finish:
+                        finish_reason = finish
                     if content:
                         if ttft_s is None:
                             ttft_s = time.monotonic() - start
