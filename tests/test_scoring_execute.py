@@ -252,6 +252,7 @@ def test_sandbox_memory_bomb_does_not_score_as_success(tmp_path):
     tests_path = _write_tests(tmp_path, "tests.py", ADD_TESTS)
     code = (
         "x = bytearray(300 * 1024 * 1024)\n"
+        "x[::4096] = b'x' * ((len(x) + 4095) // 4096)\n"
         "import time\n"
         "time.sleep(0.5)\n"
         "def add(a, b):\n"

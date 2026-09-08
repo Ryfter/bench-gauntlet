@@ -367,8 +367,10 @@ def _rss_bytes(pid: int) -> int | None:
     """Resident set size of ``pid``, or None when unreadable.
 
     Parent-side sampling is the portable memory cap: macOS rejects RLIMIT_AS
-    from this Python, and Windows rlimits do not exist. This is still
-    best-effort host stability, not a security boundary.
+    from this Python, and Windows rlimits do not exist. macOS uses libproc
+    directly because sandboxed test and service environments may forbid
+    spawning ``ps``. This is still best-effort host stability, not a security
+    boundary.
     """
     if sys.platform.startswith("linux"):
         try:
@@ -379,13 +381,43 @@ def _rss_bytes(pid: int) -> int | None:
             return None
     if sys.platform == "darwin":
         try:
-            out = subprocess.check_output(
-                ["ps", "-o", "rss=", "-p", str(pid)],
-                text=True, timeout=1,
-            )
-            kb = int(out.strip().split()[0])
-            return kb * 1024
-        except (OSError, subprocess.SubprocessError, IndexError, ValueError):
+            import ctypes
+
+            class ProcTaskInfo(ctypes.Structure):
+                _fields_ = [
+                    ("virtual_size", ctypes.c_uint64),
+                    ("resident_size", ctypes.c_uint64),
+                    ("total_user", ctypes.c_uint64),
+                    ("total_system", ctypes.c_uint64),
+                    ("threads_user", ctypes.c_uint64),
+                    ("threads_system", ctypes.c_uint64),
+                    ("policy", ctypes.c_int32),
+                    ("faults", ctypes.c_int32),
+                    ("pageins", ctypes.c_int32),
+                    ("cow_faults", ctypes.c_int32),
+                    ("messages_sent", ctypes.c_int32),
+                    ("messages_received", ctypes.c_int32),
+                    ("syscalls_mach", ctypes.c_int32),
+                    ("syscalls_unix", ctypes.c_int32),
+                    ("csw", ctypes.c_int32),
+                    ("threadnum", ctypes.c_int32),
+                    ("numrunning", ctypes.c_int32),
+                    ("priority", ctypes.c_int32),
+                ]
+
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            libproc.proc_pidinfo.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_uint64,
+                ctypes.c_void_p, ctypes.c_int,
+            ]
+            libproc.proc_pidinfo.restype = ctypes.c_int
+            info = ProcTaskInfo()
+            size = ctypes.sizeof(info)
+            # PROC_PIDTASKINFO from <sys/proc_info.h>.
+            if libproc.proc_pidinfo(pid, 4, 0, ctypes.byref(info), size) != size:
+                return None
+            return int(info.resident_size)
+        except (AttributeError, OSError, ValueError, TypeError):
             return None
     if os.name == "nt":
         try:
