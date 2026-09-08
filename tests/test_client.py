@@ -90,6 +90,8 @@ def test_chat_rejects_non_sse_or_malformed_200(body):
 @pytest.mark.parametrize("body", [
     'data: {"choices":[{"delta":{"role":"assistant"},"finish_reason":null}]}\n',
     'data: {"choices":[{"delta":{},"finish_reason":null}]}\n',
+    'data: {"choices":[{"delta":{},"finish_reason":""}]}\n',
+    'data: {"choices":[{"delta":{},"finish_reason":"not-a-real-reason"}]}\n',
 ])
 def test_chat_rejects_stream_that_ends_before_terminal_event(body):
     def handler(request: httpx.Request) -> httpx.Response:

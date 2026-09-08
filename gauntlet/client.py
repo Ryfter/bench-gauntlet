@@ -9,6 +9,11 @@ from pydantic import BaseModel
 from gauntlet import errors, integrity
 
 
+_VALID_FINISH_REASONS = frozenset({
+    "content_filter", "function_call", "length", "stop", "tool_calls",
+})
+
+
 class ChatResult(BaseModel):
     text: str
     prompt_tokens: int | None = None
@@ -122,6 +127,8 @@ class OpenAIClient:
                         raise errors.Unreachable("target returned a malformed chat stream")
                     finish = choice.get("finish_reason")
                     if finish is not None and not isinstance(finish, str):
+                        raise errors.Unreachable("target returned a malformed chat stream")
+                    if finish is not None and finish not in _VALID_FINISH_REASONS:
                         raise errors.Unreachable("target returned a malformed chat stream")
                     content = delta.get("content")
                     if content is not None and not isinstance(content, str):
