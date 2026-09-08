@@ -28,10 +28,10 @@ Disposition: defects only
 ### C-1 — Personal host/device identifiers are already committed, and raw run files rely on gitignore rather than structural exclusion
 
 - **Status:** CONFIRMED
-- **Evidence:** `CLAUDE.md:21-27`; `gauntlet/vram.py:37-53`; `tests/test_vram_lms_ps.py:21-25,36-61,77-80`; `BATON.md:15-19`; `docs/decisions/D-2026-06-30a-firefly-vram-contention.md:1-7`; `.gitignore:4-8`; `gauntlet/runner.py:47-50,124-149`.
-- **Failure scenario:** The public tree contains a named workstation/device and a specific work-PC hostname (`ITSCM-KRANK2`), plus operational target names. Separately, each run writes the private `target` directly into `scorecards/<run>/cells.jsonl` and `cases.jsonl`. Those files are merely ignored. `git add -f`, an archive of the working tree, or a misconfigured publishing job can publish them unchanged. This directly contradicts the hard rule that personal network details be physically incapable of entering the public tree and that docs use placeholders.
+- **Evidence:** `CLAUDE.md:21-27`; `gauntlet/vram.py:37-53`; `tests/test_vram_lms_ps.py:21-25,36-61,77-80`; `BATON.md:15-19`; `docs/decisions/D-2026-06-30a-shared-gpu-contention.md:1-7`; `.gitignore:4-8`; `gauntlet/runner.py:47-50,124-149`.
+- **Failure scenario:** The public tree contained a named workstation/device and a specific work-PC hostname (`<box-b-host>`), plus operational target names. Separately, each run wrote the private `target` directly into `scorecards/<run>/cells.jsonl` and `cases.jsonl`. Those files were merely ignored. `git add -f`, an archive of the working tree, or a misconfigured publishing job could publish them unchanged. This directly contradicted the hard rule that personal network details be physically incapable of entering the public tree and that docs use placeholders.
 - **Why tests miss it:** `tests/test_models.py:4-7` only proves `Cell` lacks a `base_url` field. `tests/test_runstatus.py:55-67` only checks the status marker. `tests/test_vram_lms_ps.py:21-61` actively pins the private identifiers as expected fixtures. There is no tracked-tree privacy scan and no assertion that checkpoint writers reject or redact private targets.
-- **How to reproduce:** Run `git ls-files -z | xargs -0 rg -n -i 'firefly|wraith2|itscm|hostname'`. Then inspect a local `scorecards/*/{cells,cases}.jsonl`; `append_cell` and `append_case_rows` serialize `target` without a guard.
+- **How to reproduce:** Run the hashed tracked-tree privacy check in `tests/test_tracked_privacy.py`. Then inspect the pre-fix checkpoint writers: `append_cell` and `append_case_rows` serialized `target` without a guard.
 
 ### C-2 — Candidate code can forge the sandbox verdict and return an arbitrary score outside `[0,1]`
 
@@ -86,7 +86,7 @@ Disposition: defects only
 ### H-6 — Parallel orchestration races destructive global VRAM operations across workers
 
 - **Status:** PLAUSIBLE
-- **Evidence:** `gauntlet/orchestrate.py:21-48,63-81`; `gauntlet/runner.py:301-308,332-382,383-389`; `gauntlet/vram.py:128-137,214-251`; `docs/decisions/D-2026-06-30a-firefly-vram-contention.md:5-16`.
+- **Evidence:** `gauntlet/orchestrate.py:21-48,63-81`; `gauntlet/runner.py:301-308,332-382,383-389`; `gauntlet/vram.py:128-137,214-251`; `docs/decisions/D-2026-06-30a-shared-gpu-contention.md:5-16`.
 - **Failure scenario:** Every target worker calls `execute_plan(..., exclusive_vram=True)` against the same process/machine. Each worker independently clears all local models, loads/unloads profiles, and snapshots/releases VRAM. Worker B can unload a model Worker A just loaded or is actively benchmarking. On two serving stacks sharing one GPU, this causes request failures, wrong latency/throughput, or OOM; the decision note’s claim that box splitting plus `busy` makes orchestration safe is undermined by H-5 because even the busy worker clears VRAM.
 - **Why tests miss it:** `tests/test_orchestrate.py` tests only `compact_summary`; no test executes two `_run_target` workers with synchronized VRAM mocks. Runner tests are single-threaded.
 
