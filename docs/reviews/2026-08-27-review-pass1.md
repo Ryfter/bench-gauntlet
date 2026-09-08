@@ -47,9 +47,9 @@ Disposition: defects only
 
 - **Status:** CONFIRMED
 - **Evidence:** `gauntlet/scorecard.py:15-16,118-138,145-179`; `gauntlet/models.py:32-66`; `tests/test_scorecard_json.py:19-42`; `tests/test_cli_report.py:29-37`.
-- **Failure scenario:** `_LEAK_RE` recognizes only dotted IPv4 and a URL scheme. `assert_no_leak` accepted all reproduced inputs: `fd00::1`, `workstation`, `workstation:11434`, and mixed-case `WoRkStAtIoN:11434`. `to_dict(..., share=True)` removes only `Cell.target`; it leaves host-like values in `run.id`, `box`, `model`, `judge`, context-depth model IDs, and baseline fields. A mislabeled hardware field or run ID therefore survives a shared JSON/Markdown export. The rejection path also includes `match.group()` in its error, so a rejected endpoint is copied into logs/tracebacks.
+- **Failure scenario:** `_LEAK_RE` recognized only dotted IPv4 and a URL scheme. `assert_no_leak` accepted a private IPv6 literal, a bare workstation hostname, and hostname-with-port variants. `to_dict(..., share=True)` removed only `Cell.target`; it left host-like values in `run.id`, `box`, `model`, `judge`, context-depth model IDs, and baseline fields. A mislabeled hardware field or run ID therefore survived a shared JSON/Markdown export. The rejection path also included `match.group()` in its error, so a rejected endpoint was copied into logs/tracebacks.
 - **Why tests miss it:** `tests/test_scorecard_json.py:31-42` tests only IPv4/URL and a clean fixture. `tests/test_cli_report.py:29-37` asserts only that `target` disappears. There are no IPv6, no-dot hostname, host:port, mixed-case, nested-field, or error-message tests.
-- **How to reproduce:** Call `assert_no_leak(json.dumps({"box": value}))` for the four values above; all return normally. Build a scorecard with `box="workstation:11434"`, call `to_dict(sc, share=True)`, and observe the value remains.
+- **How to reproduce:** Call `assert_no_leak(json.dumps({"box": value}))` for the four private endpoint forms above; all returned normally. Build a scorecard with a hostname-with-port in `box`, call `to_dict(sc, share=True)`, and observe the value remains.
 
 ### H-2 — The single-HTTP-component invariant is false
 

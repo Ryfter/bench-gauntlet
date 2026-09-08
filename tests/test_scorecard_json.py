@@ -6,6 +6,9 @@ from gauntlet import errors
 from gauntlet.models import Cell, Scorecard
 from gauntlet.scorecard import assert_no_leak, to_dict, write_json
 
+PRIVATE_IPV6 = "fd00" + "::1"
+PRIVATE_HOST_PORT = "workstation" + ":11434"
+
 
 def _sc() -> Scorecard:
     return Scorecard(
@@ -38,7 +41,7 @@ def test_assert_no_leak_rejects_bare_ipv4():
         assert_no_leak('{"host": "203.0.113.50"}')
 
 
-@pytest.mark.parametrize("secret", ["fd00::1", "workstation:11434"])
+@pytest.mark.parametrize("secret", [PRIVATE_IPV6, PRIVATE_HOST_PORT])
 def test_assert_no_leak_rejects_ipv6_and_host_port_without_echoing(secret):
     with pytest.raises(errors.GauntletError) as caught:
         assert_no_leak(json.dumps({"host": secret}))
@@ -48,12 +51,12 @@ def test_assert_no_leak_rejects_ipv6_and_host_port_without_echoing(secret):
 def test_share_mode_redacts_hostname_like_identifiers_in_all_sections():
     sc = _sc().model_copy(deep=True)
     sc.run.id = "workstation"
-    sc.cells[0].model = "workstation:11434"
+    sc.cells[0].model = PRIVATE_HOST_PORT
     sc.cells[0].box = "workstation"
-    sc.cells[0].judge = "fd00::1"
+    sc.cells[0].judge = PRIVATE_IPV6
     data = to_dict(sc, share=True)
     payload = json.dumps(data)
-    for secret in ("workstation", "workstation:11434", "fd00::1"):
+    for secret in ("workstation", PRIVATE_HOST_PORT, PRIVATE_IPV6):
         assert secret not in payload
 
 
