@@ -12,7 +12,6 @@ from pathlib import Path
 import pytest
 
 _BLOCKED_CLIS = frozenset({"lms", "ollama"})
-_LOCAL_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 
 
 def _blocked_cli(args) -> str | None:
@@ -43,9 +42,6 @@ def _block_lms_and_remote_network(request, monkeypatch):
 
     real_popen = subprocess.Popen
     real_run = subprocess.run
-    real_connect = socket.socket.connect
-    real_create_connection = socket.create_connection
-
     def guarded_popen(args=None, **kwargs):
         blocked = _blocked_cli(args if args is not None else kwargs.get("args"))
         if blocked is None:
@@ -69,19 +65,11 @@ def _block_lms_and_remote_network(request, monkeypatch):
 
     def guarded_connect(self, address):
         host = _connect_host(address)
-        if host not in _LOCAL_HOSTS:
-            raise RuntimeError(
-                f"non-live test must not connect to {host}"
-            )
-        return real_connect(self, address)
+        raise RuntimeError(f"non-live test must not connect to {host}")
 
     def guarded_create_connection(address, *args, **kwargs):
         host = _connect_host(address)
-        if host not in _LOCAL_HOSTS:
-            raise RuntimeError(
-                f"non-live test must not connect to {host}"
-            )
-        return real_create_connection(address, *args, **kwargs)
+        raise RuntimeError(f"non-live test must not connect to {host}")
 
     monkeypatch.setattr(subprocess, "Popen", guarded_popen)
     monkeypatch.setattr(subprocess, "run", guarded_run)
