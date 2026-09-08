@@ -315,3 +315,48 @@ def test_kill_tree_bounds_windows_taskkill(monkeypatch):
     ex._kill_tree(FakeProc())
     assert seen["kwargs"].get("timeout") is not None
     assert seen["kwargs"]["timeout"] > 0
+
+
+def test_windows_rss_query_declares_64bit_handle_signatures(monkeypatch):
+    import ctypes
+    from ctypes import wintypes
+
+    import gauntlet.scoring.execute as ex
+
+    class FakeFunction:
+        def __init__(self, result):
+            self.result = result
+            self.argtypes = None
+            self.restype = None
+            self.calls = []
+
+        def __call__(self, *args):
+            self.calls.append(args)
+            return self.result
+
+    open_process = FakeFunction(0x1_0000_1234)
+    get_memory = FakeFunction(0)
+    close_handle = FakeFunction(1)
+
+    class Kernel32:
+        OpenProcess = open_process
+        CloseHandle = close_handle
+
+    class Psapi:
+        GetProcessMemoryInfo = get_memory
+
+    def fake_windll(name, **kwargs):
+        return Psapi() if name == "psapi" else Kernel32()
+
+    monkeypatch.setattr(ex.sys, "platform", "win32")
+    monkeypatch.setattr(ex.os, "name", "nt")
+    monkeypatch.setattr(ctypes, "WinDLL", fake_windll, raising=False)
+
+    assert ex._rss_bytes(4242) is None
+    assert open_process.restype is wintypes.HANDLE
+    assert open_process.argtypes == [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    assert get_memory.restype is wintypes.BOOL
+    assert get_memory.argtypes[0] is wintypes.HANDLE
+    assert close_handle.restype is wintypes.BOOL
+    assert close_handle.argtypes == [wintypes.HANDLE]
+    assert close_handle.calls == [(0x1_0000_1234,)]
