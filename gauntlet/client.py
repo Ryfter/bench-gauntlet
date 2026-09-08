@@ -73,11 +73,13 @@ class OpenAIClient:
                 usage: dict = {}
                 finish_reason: str | None = None
                 saw_valid_choice = False
+                saw_terminal_event = False
                 for line in resp.iter_lines():
                     if not line.startswith("data: "):
                         continue
                     data_str = line[6:]
                     if data_str == "[DONE]":
+                        saw_terminal_event = True
                         break
                     try:
                         obj = json.loads(data_str)
@@ -129,13 +131,14 @@ class OpenAIClient:
                             "response integrity violation: server-injected tool use"
                         )
                     saw_valid_choice = True
-                    if finish:
+                    if finish is not None:
                         finish_reason = finish
+                        saw_terminal_event = True
                     if content:
                         if ttft_s is None:
                             ttft_s = time.monotonic() - start
                         chunks.append(content)
-                if not saw_valid_choice:
+                if not saw_valid_choice or not saw_terminal_event:
                     raise errors.Unreachable("target returned a malformed chat stream")
         except httpx.ConnectError as exc:
             raise errors.Unreachable("target connection failed") from exc

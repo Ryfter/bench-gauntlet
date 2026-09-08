@@ -87,6 +87,18 @@ def test_chat_rejects_non_sse_or_malformed_200(body):
         _client(handler).chat(model="m1", prompt="hi")
 
 
+@pytest.mark.parametrize("body", [
+    'data: {"choices":[{"delta":{"role":"assistant"},"finish_reason":null}]}\n',
+    'data: {"choices":[{"delta":{},"finish_reason":null}]}\n',
+])
+def test_chat_rejects_stream_that_ends_before_terminal_event(body):
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=body)
+
+    with pytest.raises(errors.Unreachable, match="malformed chat stream"):
+        _client(handler).chat(model="m1", prompt="hi")
+
+
 def test_unreachable_raises_typed_error():
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("refused", request=request)
