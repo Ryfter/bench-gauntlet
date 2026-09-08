@@ -73,6 +73,12 @@ def test_chat_rejects_server_injected_tool_use():
 @pytest.mark.parametrize("body", [
     '{"choices":[{"message":{"content":"hello"}}]}',
     'data: not-json\ndata: [DONE]\n',
+    'data: []\ndata: [DONE]\n',
+    'data: {"choices":[{}]}\ndata: [DONE]\n',
+    'data: {"choices":"bad"}\ndata: [DONE]\n',
+    'data: {"choices":[{"delta":"bad","finish_reason":null}]}\ndata: [DONE]\n',
+    'data: {"choices":[{"delta":{"content":7},"finish_reason":null}]}\ndata: [DONE]\n',
+    'data: {"choices":[],"usage":"bad"}\ndata: [DONE]\n',
 ])
 def test_chat_rejects_non_sse_or_malformed_200(body):
     def handler(request: httpx.Request) -> httpx.Response:
