@@ -122,8 +122,12 @@ def test_code_debug_cases_reject_non_executable_pattern_answers():
         "accumulator-aliasing": "def multiplication_table(size):\n return [[i*j for j in range(1,size+1)] for i in range(1,size+1)]",
         "none-check": "def take_items(items, limit=None):\n return list(items) if limit is None else list(items)[:limit]",
     }
-    assert all(score_case(case, references[case.id], base_dir=ROOT).passed
-               for case in battery.cases)
+    for case in battery.cases:
+        for reference_id, reference in references.items():
+            result = score_case(case, reference, base_dir=ROOT)
+            assert result.passed is (reference_id == case.id), (
+                f"{reference_id} unexpectedly satisfied {case.id}"
+            )
 
 
 def test_embed_corpus_is_well_formed():

@@ -4,25 +4,25 @@ cases:
   - id: missing-return
     prompt_file: cases/code-debug/missing-return.txt
     scoring: code-exec
-    tests_file: cases/code-debug/behavior_tests.py
+    tests_file: cases/code-debug/missing-return.tests.py
   - id: wrong-operator
     prompt_file: cases/code-debug/wrong-operator.txt
     scoring: code-exec
-    tests_file: cases/code-debug/behavior_tests.py
+    tests_file: cases/code-debug/wrong-operator.tests.py
   - id: index-error
     prompt_file: cases/code-debug/index-error.txt
     scoring: code-exec
-    tests_file: cases/code-debug/behavior_tests.py
+    tests_file: cases/code-debug/index-error.tests.py
   - id: logic-inversion
     prompt_file: cases/code-debug/logic-inversion.txt
     scoring: code-exec
-    tests_file: cases/code-debug/behavior_tests.py
+    tests_file: cases/code-debug/logic-inversion.tests.py
   - id: accumulator-aliasing
     prompt_file: cases/code-debug/accumulator-aliasing.txt
     scoring: code-exec
-    tests_file: cases/code-debug/behavior_tests.py
+    tests_file: cases/code-debug/accumulator-aliasing.tests.py
   - id: none-check
     prompt_file: cases/code-debug/none-check.txt
     scoring: code-exec
-    tests_file: cases/code-debug/behavior_tests.py
+    tests_file: cases/code-debug/none-check.tests.py
 weights: { quality: 1.0 }
