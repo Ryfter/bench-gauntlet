@@ -139,3 +139,26 @@ def test_execute_plan_load_failure_never_pings_or_infers(tmp_path, monkeypatch):
     assert cells[0].quality is None
     assert cells[0].errors == 1
     assert cells[0].failure_modes == {"load_error": 1}
+
+
+def test_execute_plan_loads_each_target_model_context_profile(tmp_path, monkeypatch):
+    cfg = _cfg()
+    cfg.models.append(ModelProfile(target="box-b", id="gemma3:1b", context=8192))
+    attempts = []
+
+    def fail_load(model, *, context):
+        attempts.append((model, context))
+        return False
+
+    monkeypatch.setattr(vram, "load", fail_load)
+
+    def exploding_factory(*args, **kwargs):
+        raise AssertionError("client must not be created after either load failure")
+
+    cells = execute_plan(
+        cfg, _batteries(tmp_path), RunPaths(tmp_path / "profile-load-fail"),
+        base_dir=tmp_path, client_factory=exploding_factory,
+    )
+    assert attempts == [("gemma3:1b", 4096), ("gemma3:1b", 8192)]
+    assert [cell.context for cell in cells] == [4096, 8192]
+    assert all(cell.failure_modes == {"load_error": 1} for cell in cells)

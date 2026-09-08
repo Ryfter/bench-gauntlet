@@ -453,6 +453,7 @@ def execute_plan(
 
     clients: dict[str, object] = {}
     dead_targets: set[str] = set()
+    attempted_profiles: set[tuple[str, str, int]] = set()
     failed_profiles: set[tuple[str, str, int]] = set()
     produced: list[Cell] = []
     try:
@@ -468,18 +469,21 @@ def execute_plan(
                         status.model = model
                         status.capability = cell_plan.capability
                         write_status(status_path, status)
-                    if model not in ran_models:
-                        ran_models.append(model)
+                    profile = (target, model, context)
+                    if profile not in attempted_profiles:
+                        attempted_profiles.add(profile)
+                        if model not in ran_models:
+                            ran_models.append(model)
                         # Load explicitly at the context we actually use.
                         # Otherwise LM Studio JIT-loads at its own defaults and
                         # sizes the KV cache for many times the work in hand.
                         if exclusive_vram:
                             if not vram.load(model, context=context):
-                                failed_profiles.add((target, model, context))
+                                failed_profiles.add(profile)
                         if status_path:
                             status.models_ran = list(ran_models)
                             write_status(status_path, status)
-                    if (target, model, context) in failed_profiles:
+                    if profile in failed_profiles:
                         battery = battery_by_cap[cell_plan.capability]
                         cell = _load_failed_cell(
                             model=model, target=target, box=cell_plan.box_hardware,
