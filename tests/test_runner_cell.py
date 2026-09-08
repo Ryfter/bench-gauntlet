@@ -142,6 +142,29 @@ def test_run_cell_judge_transport_failure_is_unscored_not_raised(tmp_path):
     assert cell.errors == 1
 
 
+def test_run_cell_judge_tool_use_is_integrity_unscored_not_raised(tmp_path):
+    (tmp_path / "p.txt").write_text("summarize", encoding="utf-8")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "strict grader" in request.content.decode():
+            body = ('data: {"choices":[{"delta":{"content":"{}",'
+                    '"tool_calls":[{"id":"1"}]},"finish_reason":"tool_calls"}]}\n')
+            return httpx.Response(200, text=body)
+        return httpx.Response(200, text=sse("summary"))
+
+    client = OpenAIClient(base_url="http://w:1", transport=httpx.MockTransport(handler))
+    battery = Battery(capability="summarize", cases=[
+        Case(id="c1", scoring="judge", rubric="grade", prompt_file="p.txt",
+             tier="T2", dimension="faithfulness")])
+    cell = run_cell(client, model="subject", target="t", box="b", context=4096,
+                    battery=battery, base_dir=tmp_path,
+                    judge_pool=[("judge:1", "judge")])
+    assert cell.quality is None
+    assert cell.scored_coverage == 0.0
+    assert cell.errors == 0
+    assert cell.integrity == {"tool_use": 1}
+
+
 def test_run_cell_no_eligible_judge_marks_unscored(tmp_path):
     (tmp_path / "p.txt").write_text("summarize", encoding="utf-8")
     battery = Battery(capability="summarize",

@@ -352,6 +352,14 @@ def run_cell(
                 judged = score_with_judge(client, judge_model=judge,
                                           rubric=case.rubric or "", output=scored_text,
                                           case_id=case.id)
+            except integrity.IntegrityError:
+                judged = CaseResult(
+                    case_id=case.id, method="judge", score=None, passed=False,
+                    detail="unscored: judge response used server-side tools",
+                    failure_mode="integrity_violation", tier=case.tier,
+                    dimension=case.dimension,
+                    integrity_violations=[{"kind": "tool_use", "detail": "judge response"}],
+                )
             except errors.GauntletError:
                 error_count += 1
                 judged = CaseResult(
