@@ -1,7 +1,7 @@
 # Critical/high remediation report
 
 Date: 2026-08-28  
-Last updated/verified: 2026-10-03
+Last updated/verified: 2026-10-14
 Branch: `fix/review-critical-high`  
 Scope: consolidated findings 1-26 only (3 CRITICAL, 23 HIGH)
 
