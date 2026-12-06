@@ -141,7 +141,7 @@ is ever used to rank models with something at stake, revisit this first.
 
 If a control cannot be enabled, affected cells are marked **unscored** with the
 reason recorded — never silently scored as though the control were active. This
-follows from the scoring-honesty invariant in `CLAUDE.md`: a benchmark must not
+follows from the scoring-honesty invariant in `AGENTS.md`: a benchmark must not
 report numbers it cannot vouch for.
 
 A violation likewise yields `unscored`, not `0.0`. Zero is a claim about the

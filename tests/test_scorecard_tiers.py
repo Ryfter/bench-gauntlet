@@ -25,7 +25,7 @@ def test_quality_by_tier_averages_within_each_tier():
 
 def test_quality_by_tier_excludes_unscored_rather_than_counting_them_zero():
     # An unscored case is our failure, not the model's. Averaging it in as 0
-    # would understate the model — the scoring-honesty invariant in CLAUDE.md.
+    # would understate the model — the scoring-honesty invariant in AGENTS.md.
     results = [_r("a", 1.0, tier="T2"), _r("b", None, tier="T2", mode="harness_error")]
     assert quality_by_tier(results) == {"T2": 1.0}
 
