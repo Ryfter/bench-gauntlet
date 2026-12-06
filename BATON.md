@@ -4,7 +4,7 @@
 Baton *consumes* scorecards; Gauntlet stays standalone (no Grimdex/Grimlore writes required).
 
 ## Read first
-- `AGENTS.md` · `CLAUDE.md`
+- `AGENTS.md`
 - `docs/superpowers/plans/2026-07-04-discriminative-scoring-v2-plan.md`
 - Draft PR **#1** — `feat/codegen-execution-scorer` (item #1 shipped; awaiting review)
 

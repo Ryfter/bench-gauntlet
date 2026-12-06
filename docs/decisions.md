@@ -123,7 +123,7 @@ though the IP was a non-routable tailnet address in private CGNAT space in a pri
 repo — so real exposure was negligible — the repo is intended to go public, and the
 clean-slate fix is cheap on a young repo with no stars/forks.
 
-**Consequences:** Reinforced in `CLAUDE.md`: never commit a real IP/host — use
+**Consequences:** Reinforced in `AGENTS.md`: never commit a real IP/host — use
 `<box-b-host>` placeholders in docs and TEST-NET (`203.0.113.0/24`) in test
 fixtures. The leak guard (`scorecard.assert_no_leak`) remains the automated backstop
 on emitted scorecards.
