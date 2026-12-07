@@ -9,6 +9,8 @@ The core (approx_tokens/build_haystack/score_retrieval/effective_context) is pur
 and unit-tested; `run_context_depth` is the only part that touches the network."""
 from __future__ import annotations
 
+import re
+
 from gauntlet import errors
 from gauntlet.models import ContextDepth
 
@@ -21,6 +23,7 @@ _FILLER = ("The archivists catalogued another uneventful afternoon in the great 
 
 # ~4 characters per token is the standard coarse heuristic for English text.
 _CHARS_PER_TOKEN = 4
+_THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 
 
 def approx_tokens(text: str) -> int:
@@ -46,7 +49,8 @@ def build_haystack(
 
 
 def score_retrieval(output: str, answer: str = DEFAULT_ANSWER) -> bool:
-    return answer.lower() in output.lower()
+    visible = _THINK_RE.sub("", output)
+    return answer.lower() in visible.lower()
 
 
 def effective_context(samples: list[tuple[int, float]], threshold: float = 0.9) -> int:
