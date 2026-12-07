@@ -16,7 +16,55 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-PyYAML>=6.0",
+    "types-jsonschema>=4.23",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B008", "B905", "BLE", "ISC", "RUF", "TID"]
+# E501 is not part of this baseline. Existing modules are not wrapped to 100 columns.
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# An open pull request owns these modules. Do not edit them in this change.
+"gauntlet/cli.py" = ["B008", "BLE001", "F841", "I001", "RUF001", "UP017"]
+"gauntlet/runner.py" = ["UP037"]
+# Worker isolation catches Exception on purpose. Quoted annotations and UTC
+# aliases in this module are left for the orchestration change.
+"gauntlet/orchestrate.py" = ["BLE001", "UP017", "UP037"]
+# zip() without strict= is fixed by the embed/context change. B905 stays on
+# for every other file: its message says to pass strict.
+"gauntlet/batteries/embed.py" = ["B905"]
+# These adapters import httpx directly (c87f288, e234511). Routing them through
+# OpenAIClient requires gauntlet/client.py, which an open pull request owns.
+"gauntlet/client.py" = ["TID251"]
+"gauntlet/enrich/lmstudio.py" = ["TID251"]
+"gauntlet/enrich/ollama.py" = ["TID251"]
+"tests/**" = ["TID251"]
+# The unused unpack is removed by the scoring-honesty change.
+"tests/test_scoring_judge.py" = ["RUF059"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"httpx".msg = "HTTP is restricted to gauntlet/client.py (OpenAIClient). Route this call through OpenAIClient instead of importing httpx."
+
+[tool.mypy]
+python_version = "3.12"
+pretty = true
+warn_unused_ignores = true
+
+# An open pull request owns these modules. Remaining errors are ignored so CI
+# can start green; drop the override when that pull request lands.
+[[tool.mypy.overrides]]
+module = ["gauntlet.cli", "gauntlet.runner"]
+ignore_errors = true
 
 [project.scripts]
 gauntlet = "gauntlet.cli:app"

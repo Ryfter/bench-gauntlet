@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import httpx
 
-from gauntlet.enrich import ModelMeta
+from gauntlet.enrich.types import ModelMeta
 
 
 def parse_ollama(payload: dict) -> list[ModelMeta]:

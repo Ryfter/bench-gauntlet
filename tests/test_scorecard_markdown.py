@@ -1,10 +1,10 @@
-from gauntlet.models import Cell, Scorecard
+from gauntlet.models import Cell, RunMeta, Scorecard
 from gauntlet.scorecard import render_markdown
 
 
 def _sc() -> Scorecard:
     return Scorecard(
-        run={"id": "r1", "date": "2026-06-13", "gauntlet_version": "0.1.0"},
+        run=RunMeta(id="r1", date="2026-06-13", gauntlet_version="0.1.0"),
         cells=[
             Cell(model="gemma3:1b", target="box-b-ollama", box="RTX 2070 Super laptop",
                  context=8192, capability="extract-json", quality=0.91, pass_rate=0.86,

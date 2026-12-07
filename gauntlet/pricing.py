@@ -66,8 +66,10 @@ def savings_summary(cells: list, compare: list[str] | None = None) -> str | None
         "",
         "## Cost savings (local inference vs frontier API)",
         "",
-        f"- **Tokens used:** {total_prompt:,} prompt / {total_completion:,} completion"
-        f" ({total_prompt + total_completion:,} total)",
+        (
+            f"- **Tokens used:** {total_prompt:,} prompt / {total_completion:,} completion"
+            f" ({total_prompt + total_completion:,} total)"
+        ),
         "",
         "| Frontier | Equivalent cost | You saved |",
         "|---|---|---|",
