@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from gauntlet import errors
 
@@ -58,6 +58,37 @@ class GauntletConfig(BaseModel):
         """True if a keep_list glob matches (case-insensitive)."""
         mid = model_id.lower()
         return any(fnmatch.fnmatch(mid, pat.lower()) for pat in self.keep_list)
+
+    @model_validator(mode="after")
+    def _references_resolve(self) -> GauntletConfig:
+        """Reject dangling box/target names. A typo used to skip `busy: true`."""
+        box_ids = [box.id for box in self.boxes]
+        if len(box_ids) != len(set(box_ids)):
+            dupes = sorted({box_id for box_id in box_ids if box_ids.count(box_id) > 1})
+            raise ValueError(
+                f"duplicate box id(s) {dupes}; box ids must be unique so busy/VRAM rules bind once"
+            )
+        target_names = [target.name for target in self.targets]
+        if len(target_names) != len(set(target_names)):
+            dupes = sorted({name for name in target_names if target_names.count(name) > 1})
+            raise ValueError(
+                f"duplicate target name(s) {dupes}; target names must be unique"
+            )
+        known_boxes = set(box_ids)
+        known_targets = set(target_names)
+        for target in self.targets:
+            if target.box is not None and target.box not in known_boxes:
+                raise ValueError(
+                    f"target {target.name!r} references unknown box {target.box!r}; "
+                    "fix the box id (a typo skips busy: true and runs inference on that machine)"
+                )
+        for profile in self.models:
+            if profile.target not in known_targets:
+                raise ValueError(
+                    f"model {profile.id!r} references unknown target {profile.target!r}; "
+                    "fix the target name so the run can open a client"
+                )
+        return self
 
 
 def _user_config_dir() -> Path:

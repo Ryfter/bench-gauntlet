@@ -1,4 +1,7 @@
-from gauntlet.config import GauntletConfig
+import pytest
+from pydantic import ValidationError
+
+from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
 
 
 def _cfg() -> GauntletConfig:
@@ -33,6 +36,40 @@ def test_keep_list_globs_match_case_insensitively():
     assert cfg.is_kept("gemma-3-12b-it-heretic-v2") is True
     assert cfg.is_kept("Some-Swahili-Tutor") is True
     assert cfg.is_kept("google/gemma-4-31b") is False
+
+
+def test_unknown_box_is_rejected_so_busy_cannot_be_skipped():
+    with pytest.raises(ValidationError, match="unknown box"):
+        GauntletConfig(
+            targets=[Target(name="box-a", base_url="http://203.0.113.10:1234", box="typo-box")],
+            boxes=[Box(id="box-a", hardware="RTX 5090 desktop", vram_gb=32, busy=True)],
+            models=[ModelProfile(target="box-a", id="m1", context=4096)],
+        )
+
+
+def test_unknown_model_target_is_rejected():
+    with pytest.raises(ValidationError, match="unknown target"):
+        GauntletConfig(
+            targets=[Target(name="box-a", base_url="http://203.0.113.10:1234")],
+            models=[ModelProfile(target="typo-target", id="m1", context=4096)],
+        )
+
+
+def test_duplicate_box_and_target_names_are_rejected():
+    with pytest.raises(ValidationError, match="duplicate box"):
+        GauntletConfig(
+            boxes=[
+                Box(id="box-a", hardware="RTX 5090 desktop", vram_gb=32),
+                Box(id="box-a", hardware="RTX 5090 desktop", vram_gb=32),
+            ],
+        )
+    with pytest.raises(ValidationError, match="duplicate target"):
+        GauntletConfig(
+            targets=[
+                Target(name="box-a", base_url="http://203.0.113.10:1"),
+                Target(name="box-a", base_url="http://203.0.113.11:1"),
+            ],
+        )
 
 
 def test_defaults_are_safe():

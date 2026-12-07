@@ -1,6 +1,9 @@
-"""Tests for compact_summary — pure logic, no network."""
+"""Tests for orchestration and the compact summary — pure logic, no network."""
+import pytest
+
+from gauntlet.config import GauntletConfig, ModelProfile, Target
 from gauntlet.models import Cell
-from gauntlet.orchestrate import compact_summary
+from gauntlet.orchestrate import compact_summary, orchestrate
 
 
 def _cell(cap, model, quality, pass_rate, tps=None, box="RTX 5090"):
@@ -48,6 +51,54 @@ def test_compact_summary_marks_unscored_caps():
 
 def test_compact_summary_empty():
     assert "no scored" in compact_summary([])
+
+
+def _one_target() -> GauntletConfig:
+    return GauntletConfig(
+        targets=[Target(name="box-a", base_url="http://203.0.113.10:1234")],
+        models=[ModelProfile(target="box-a", id="gemma3:1b", context=4096)],
+    )
+
+
+def test_orchestrate_empty_fleet_returns_no_cells():
+    assert orchestrate(GauntletConfig(), [], "run-1", ".", None) == []
+
+
+def test_orchestrate_without_callback_reraises(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("target failed")
+
+    monkeypatch.setattr("gauntlet.orchestrate.execute_plan", boom)
+    with pytest.raises(RuntimeError, match="target failed"):
+        orchestrate(_one_target(), [], "run-1", ".", None)
+
+
+def test_orchestrate_callback_isolates_target_failure(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("target failed")
+
+    monkeypatch.setattr("gauntlet.orchestrate.execute_plan", boom)
+    seen: dict[str, object] = {}
+
+    def callback(name: str, n: int, exc: BaseException | None) -> None:
+        seen["name"] = name
+        seen["exc"] = exc
+
+    cells = orchestrate(_one_target(), [], "run-1", ".", None, progress_cb=callback)
+    assert cells == []
+    assert seen["name"] == "box-a"
+    assert isinstance(seen["exc"], RuntimeError)
+
+
+def test_compact_summary_tie_breaks_on_model_name():
+    tied = [
+        _cell("code-gen", "model-z", 1.00, 1.00),
+        _cell("code-gen", "model-a", 1.00, 1.00),
+    ]
+    forward = compact_summary(tied)
+    backward = compact_summary(list(reversed(tied)))
+    assert "model-a" in forward and "model-z" not in forward
+    assert "model-a" in backward and "model-z" not in backward
 
 
 def test_compact_summary_truncates_long_model_names():
