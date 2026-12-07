@@ -32,6 +32,11 @@ def test_score_retrieval_is_case_insensitive_containment():
     assert score_retrieval("I don't know.", DEFAULT_ANSWER) is False
 
 
+def test_score_retrieval_ignores_a_needle_mentioned_only_inside_think_tags():
+    hidden = f"<think>Could it be {DEFAULT_ANSWER}? No, that is a guess.</think>\nI don't know."
+    assert score_retrieval(hidden, DEFAULT_ANSWER) is False
+
+
 def test_effective_context_largest_length_at_or_above_threshold():
     # accuracy holds >=0.9 through 8192, collapses after
     samples = [(2048, 1.0), (4096, 0.95), (8192, 0.9), (16384, 0.4), (32768, 0.1)]
