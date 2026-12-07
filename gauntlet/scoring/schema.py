@@ -27,13 +27,17 @@ def json_schema_match(output: str, schema: dict) -> bool:
 
 
 def conventional_commit_match(output: str) -> bool:
-    first_line = _strip_fences(output).splitlines()[0] if output.strip() else ""
-    return _CONVENTIONAL_RE.match(first_line) is not None
+    lines = _strip_fences(output).splitlines()
+    if not lines:
+        return False
+    return _CONVENTIONAL_RE.match(lines[0]) is not None
 
 
 def compilable_code_match(output: str, lang: str = "python") -> bool:
     code = _strip_fences(output)
     if lang == "python":
+        if not code.strip():
+            return False
         try:
             compile(code, "<case>", "exec")
         except SyntaxError:

@@ -34,13 +34,37 @@ def test_parse_verdict_strips_think_tags():
 
 def test_parse_verdict_strips_think_tags_with_inner_braces():
     text = "<think>I'll use {rubric} carefully to decide {score: high}</think>{\"score\": 0.5}"
-    score, passed = parse_verdict(text)
+    score, _passed = parse_verdict(text)
     assert score == 0.5
 
 
 def test_parse_verdict_bad_json_raises():
     with pytest.raises(ValueError):
         parse_verdict("not a verdict")
+
+
+@pytest.mark.parametrize("payload", [
+    '{"score": null}',
+    '{"score": []}',
+    '{"score": true}',
+    '{"score": "nan"}',
+    '{"score": "inf"}',
+    '{"score": "-inf"}',
+])
+def test_parse_verdict_rejects_non_finite_or_coerced_scores(payload):
+    with pytest.raises(ValueError):
+        parse_verdict(payload)
+
+
+def test_score_with_judge_transport_failure_is_unscored():
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused", request=request)
+
+    client = OpenAIClient(base_url="http://203.0.113.10:1", transport=httpx.MockTransport(handler))
+    res = score_with_judge(client, judge_model="dolphin3:8b", rubric="x", output="y", case_id="c3")
+    assert res.score is None
+    assert res.passed is False
+    assert res.detail.startswith("unscored:")
 
 
 def test_select_judge_avoids_same_family():

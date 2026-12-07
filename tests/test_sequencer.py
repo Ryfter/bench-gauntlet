@@ -1,5 +1,6 @@
 from gauntlet.battery import Battery, Case
 from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
+from gauntlet.scoring.judge import select_judge
 from gauntlet.sequencer import (
     build_cells,
     estimate_footprint_gb,
@@ -29,10 +30,14 @@ def _batteries():
     ]
 
 
-def test_model_family_splits_on_colon():
-    assert model_family("gemma3:1b") == "gemma3"
-    assert model_family("dolphin3:8b") == "dolphin3"
+def test_model_family_collapses_tags_orgs_and_sizes():
+    assert model_family("gemma3:1b") == "gemma"
+    assert model_family("dolphin3:8b") == "dolphin"
     assert model_family("plain-model") == "plain-model"
+    assert model_family("google/gemma-4-31b") == model_family("google/gemma-4-12b") == "gemma"
+    assert model_family("qwen/qwen3-coder-30b") == model_family("qwen/qwen3-8b") == "qwen"
+    same = model_family("google/gemma-4-31b")
+    assert select_judge([("google/gemma-4-12b", model_family("google/gemma-4-12b"))], same) is None
 
 
 def test_build_cells_applies_context_floor():
