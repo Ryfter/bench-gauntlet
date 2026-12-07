@@ -3,6 +3,7 @@ import json
 from typer.testing import CliRunner
 
 from gauntlet.cli import app
+from tests.helpers import install_unreachable_client
 
 runner = CliRunner()
 
@@ -40,7 +41,8 @@ def test_run_unreachable_target_writes_scorecard_and_does_not_crash(tmp_path, mo
     cfg = _write_config(tmp_path)
     bdir = _write_battery(tmp_path)
     out = tmp_path / "card.json"
-    # 127.0.0.1:65000 is closed -> Unreachable -> errored cell, run still completes.
+    # MockTransport refuses the connection -> Unreachable -> errored cell, run still completes.
+    install_unreachable_client(monkeypatch)
     result = runner.invoke(app, [
         "run", "--config", str(cfg), "--batteries", str(bdir),
         "--prompts", str(tmp_path), "--out", str(out), "--run-id", "test-run",

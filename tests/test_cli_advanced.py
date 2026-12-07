@@ -1,8 +1,13 @@
 import json
 
+import httpx
+import pytest
 from typer.testing import CliRunner
 
+import gauntlet.cli as cli_mod
 from gauntlet.cli import app
+from gauntlet.client import OpenAIClient
+from tests.helpers import install_unreachable_client, sse
 
 runner = CliRunner()
 
@@ -25,6 +30,7 @@ def test_depth_command_unreachable_writes_zero_curve(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     cfg = _config(tmp_path)
     out = tmp_path / "depth.json"
+    install_unreachable_client(monkeypatch)
     result = runner.invoke(app, ["depth", "--config", str(cfg), "--target", "box-b",
                                  "--model", "gemma3:1b", "--max-context", "2048",
                                  "--out", str(out)])
@@ -82,15 +88,9 @@ def test_baseline_with_key_runs_and_writes_gaps(tmp_path, monkeypatch):
     out = tmp_path / "with_gaps.json"
 
     # Patch the frontier client factory to a MockTransport returning a good commit.
-    import httpx
-
-    import gauntlet.cli as cli_mod
-
     def fake_client(base_url, api_key=None):
         def handler(request):
-            return httpx.Response(200, json={"choices": [{"message": {"content": "feat: add x"}}],
-                                             "usage": {"completion_tokens": 4}})
-        from gauntlet.client import OpenAIClient
+            return httpx.Response(200, text=sse("feat: add x", completion_tokens=4))
         return OpenAIClient(base_url=base_url, transport=httpx.MockTransport(handler))
     monkeypatch.setattr(cli_mod, "_frontier_client", fake_client, raising=False)
 
@@ -102,3 +102,5 @@ def test_baseline_with_key_runs_and_writes_gaps(tmp_path, monkeypatch):
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["baseline_gaps"][0]["capability"] == "commit-msg"
     assert data["baseline_gaps"][0]["local_champion"] == "small-a"
+    assert data["cells"][-1]["quality"] == 1.0
+    assert data["baseline_gaps"][0]["gap"] == pytest.approx(0.3)
