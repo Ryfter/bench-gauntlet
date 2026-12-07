@@ -20,9 +20,9 @@ def test_compact_summary_picks_best_per_capability():
     lines = out.splitlines()
     # header + sep + 2 data rows
     assert len(lines) == 4
-    code_row = next(l for l in lines if "code-gen" in l)
+    code_row = next(line for line in lines if "code-gen" in line)
     assert "gemma3:27b" in code_row
-    commit_row = next(l for l in lines if "commit-msg" in l)
+    commit_row = next(line for line in lines if "commit-msg" in line)
     assert "devstral" in commit_row
 
 

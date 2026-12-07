@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from gauntlet import errors
-from gauntlet.battery import Battery, load_battery, load_batteries
+from gauntlet.battery import Battery, load_batteries, load_battery
 
 FIX = Path(__file__).parent / "fixtures" / "batteries"
 
