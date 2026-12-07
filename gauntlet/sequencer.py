@@ -35,7 +35,7 @@ def build_cells(
     batteries: list[Battery],
     only_models: list[str] | None = None,
 ) -> list[PlannedCell]:
-    """The work matrix: profile × applicable batteries. keep_list models are
+    """The work matrix: profile x applicable batteries. keep_list models are
     excluded unless explicitly named in `only_models`. Profile order is preserved
     (it drives the outer loop)."""
     cells: list[PlannedCell] = []
@@ -123,9 +123,7 @@ def plan_run(
             continue
 
         footprint = estimate_footprint_gb(footprints.get(model), context)
-        tight = box is not None and box.usage_class == "tight" and footprint is not None
-
-        if not tight:
+        if box is None or box.usage_class != "tight" or footprint is None:
             plan.groups.append(LoadGroup(
                 box_id=box.id if box else None,
                 box_hardware=box.hardware if box else "(no box)",

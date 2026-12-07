@@ -1,4 +1,3 @@
-from tests.helpers import sse
 from gauntlet.batteries.context_depth import (
     DEFAULT_ANSWER,
     approx_tokens,
@@ -6,6 +5,7 @@ from gauntlet.batteries.context_depth import (
     effective_context,
     score_retrieval,
 )
+from tests.helpers import sse
 
 
 def test_approx_tokens_scales_with_length():

@@ -62,7 +62,7 @@ def run_context_depth(
     lengths: list[int],
     depths: list[float] | None = None,
 ) -> ContextDepth:
-    """Sweep context lengths × needle depths, retrieve, and reduce to effective_90pct.
+    """Sweep context lengths x needle depths, retrieve, and reduce to effective_90pct.
     A length's accuracy is the mean over depths. Transport failures count as misses
     (accuracy contribution 0) so the run never aborts."""
     depths = depths or [0.1, 0.5, 0.9]
