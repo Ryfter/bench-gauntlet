@@ -31,9 +31,19 @@ def test_conventional_commit_match():
     assert conventional_commit_match("just some text") is False
 
 
+def test_conventional_commit_empty_fence_is_not_a_match():
+    assert conventional_commit_match("```\n```") is False
+    assert conventional_commit_match("") is False
+
+
 def test_compilable_code_match_python():
     assert compilable_code_match("def f(x):\n    return x + 1\n", lang="python") is True
     assert compilable_code_match("def f(x) return x", lang="python") is False  # missing colon
+
+
+def test_compilable_code_rejects_empty_output():
+    assert compilable_code_match("", lang="python") is False
+    assert compilable_code_match("```python\n```", lang="python") is False
 
 
 def test_compilable_code_strips_fences():
