@@ -61,6 +61,8 @@ def orchestrate(
     progress_cb(target_name, n_cells, error) is called as each target finishes.
     """
     target_names = list(dict.fromkeys(m.target for m in config.models))
+    if not target_names:
+        return []
     all_cells: list[Cell] = []
 
     with ThreadPoolExecutor(max_workers=len(target_names)) as pool:
@@ -76,8 +78,11 @@ def orchestrate(
                 if progress_cb:
                     progress_cb(target, len(cells), None)
             except Exception as exc:
-                if progress_cb:
-                    progress_cb(target, 0, exc)
+                # One target must not cancel the others when a callback is reporting.
+                # With no callback the failure has nowhere to go, so it propagates.
+                if progress_cb is None:
+                    raise
+                progress_cb(target, 0, exc)
 
     return all_cells
 
@@ -100,7 +105,15 @@ def compact_summary(cells: list[Cell]) -> str:
     rows = [header, sep]
 
     for cap in sorted(by_cap):
-        best = max(by_cap[cap], key=lambda c: (c.quality or 0, c.pass_rate or 0))
+        best = min(
+            by_cap[cap],
+            key=lambda c: (
+                -(c.quality or 0.0),
+                -(c.pass_rate or 0.0),
+                -(c.tokens_per_s or 0.0),
+                c.model,
+            ),
+        )
         tps = f"{best.tokens_per_s:.0f}" if best.tokens_per_s else "—"
         model = best.model
         if len(model) > col_model:
