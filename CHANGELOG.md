@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Offline HTML report, cost calculator, and smoke runs
+- `gauntlet report --html` / `--html-out` — self-contained interactive HTML (no CDN) with per-capability hardware winners and a monthly local-vs-cloud cost calculator; `--compare` overrides frontier tiers; leak guard covers HTML.
+  `--share` redacts HTML the same way as JSON, frontier baseline cells are left out, and
+  rows with no measured tok/s claim no savings.
+- `gauntlet run --smoke` — runs one case each on fast batteries (`commit-msg`, `extract-json`) for quick endpoint verification.
+
 ### Post-v0.6.0 additions — session 1
 
 ### Discriminative scoring v2, item 1: execution-based code-gen scorer
