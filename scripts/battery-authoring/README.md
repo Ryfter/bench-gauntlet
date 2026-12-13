@@ -2,7 +2,7 @@
 
 How the 108-case `code-gen` battery was built, and how to extend it.
 
-Cases are drafted by a cheap fleet model (Grok via `/baton:fleet`) and then
+Cases are drafted by a cheap fleet model (Grok, when this battery was built) and then
 **machine-validated before they can land**. That is what makes delegating the
 drafting safe: a case only enters the battery if the harness can prove it
 discriminates, so quality never rests on trusting the drafting model.

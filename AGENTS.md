@@ -4,9 +4,11 @@ Claude Code, Codex, Gemini/agy and other agents read this file natively. It is t
 
 Gauntlet is a **standalone** application: it autonomously benchmarks local LLMs
 across many capabilities and emits a scorecard rating *which model is best at which
-job, at what resource cost*. It is **consumed by** [Baton](https://github.com/Ryfter/baton)
-— which feeds the scores back in to guide picking local LLMs as tools — but Gauntlet
-has **no build/runtime dependency on any other repo**, and we keep it that way.
+job, at what resource cost*. Its scorecard is the contract a task router reads to
+pick local LLMs as tools (`docs/scorecard-consumption.md`), but Gauntlet has **no
+build/runtime dependency on any other repo**, and we keep it that way. It was
+first built to feed Baton, which is now archived; mentions of Baton in dated specs,
+plans, reviews and decision records are history.
 
 All design, decisions, and lessons live **in this repo**. Do not reference or write
 to any external knowledge base.
@@ -56,7 +58,7 @@ is in. Analyse a finished fleet run with `scripts/analyze_fleet.py <run_dir>`.
   1B–30B local models, so all-1.0 and all-0.0 are equally non-discriminative;
   the ladder exists to spread scores. See **[batteries/README.md](batteries/README.md)**.
 - Structured `failure_mode` + per-tier scorecard profile, so a scorecard says *why*
-  a model missed — the capability-gap vs working-memory distinction Baton needs.
+  a model missed — the capability-gap vs working-memory distinction a router needs.
 - A benchmark-integrity layer:
   **[threat model](docs/2026-07-25-benchmark-integrity-threat-model.md)**. It blocks
   casual cheating and is **explicitly not a security boundary** — in-process grading

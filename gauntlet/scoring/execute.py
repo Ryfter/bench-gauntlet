@@ -182,7 +182,7 @@ class ExecutionResult:
     passed: bool
     detail: str
     # Structured reason, so the scorecard can aggregate *why* a model failed
-    # rather than parsing `detail` prose. This is what tells Baton whether a
+    # rather than parsing `detail` prose. This is what tells a router whether a
     # miss is a capability gap or a working-memory problem (selective-offload
     # principle, D-2026-06-30c).
     failure_mode: FailureMode = "none"
