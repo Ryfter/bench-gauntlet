@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### One model per machine
+- Fix: Ollama models were loaded with LM Studio's `lms`, which fails, so every Ollama cell in a
+  default run was recorded as a load failure. Ollama now loads on first request.
+- Fix: `orchestrate` ran two servers on one GPU at the same time; they now take turns.
+- Remote LM Studio is loaded and unloaded over its own API, on that machine only. Before this,
+  `lms` acted on the controlling computer. A remote server without `enrich:` is left alone.
+- Ollama models are stopped after their batteries, and cleared before a run.
+- `busy: true` is re-read before each model loads.
+
 ### Run sizes
 - `gauntlet run --suite quick|medium|full` (27 / 91 / 219 cases per model; default `full`), also on
   `orchestrate`. Smaller suites are subsets of larger ones. `RunMeta.suite` records the size and the
