@@ -187,7 +187,7 @@ def tier_shape(tier_map: Mapping[str, Any] | None) -> str:
     # A cliff is "holds up, then falls off and stays down" -- one big step in an
     # otherwise non-increasing curve. A profile that drops hard and climbs back
     # (0.2 / 0.9 / 0.3 / 0.85) is a sawtooth, not a cliff, and calling it one
-    # would tell Baton the model is reliable up to some tier when its scores are
+    # would tell a router the model is reliable up to some tier when its scores are
     # really just noise. Both conditions must hold.
     if non_increasing:
         return "cliff" if big_drops == 1 else "graceful"

@@ -1,6 +1,6 @@
-# Baton scorecard consumption
+# Scorecard consumption
 
-How Baton (and Ox Alpha orchestrators doing local seating) should read Gauntlet
+How a task router or orchestrator seating local models should read Gauntlet
 outputs without re-implementing join logic or leaking private topology.
 
 ## Where data lives
@@ -11,7 +11,7 @@ outputs without re-implementing join logic or leaking private topology.
 - **Metadata:** `meta.json` holds `id`, `date`, `gauntlet_version` only.
 - **Canonical JSON:** legacy `scorecards/<run-id>.json` may exist; prefer the directory layout for resume and analysis tools.
 
-## Cell schema (what Baton routes on)
+## Cell schema (what a router acts on)
 
 Each `cells.jsonl` row:
 
@@ -19,7 +19,7 @@ Each `cells.jsonl` row:
 |---|---|
 | `model` | Model ID at the endpoint |
 | `box` | **Hardware label** only (e.g. `RTX 5090 desktop`) — safe to share |
-| `target` | Private hostname/id — **strip before Ox or external prompts** |
+| `target` | Private hostname/id — **strip before external prompts** |
 | `context` | Load profile context depth |
 | `capability` | Job type (commit-msg, code-gen, …) |
 | `quality` | Mean score; **null = unscored, never treat as 0** |
@@ -38,7 +38,7 @@ There is **no** `base_url` or IP field by design.
 2. Richer runs have more cells (models × capabilities) and optional `cases.jsonl`.
 3. Use `scripts/analyze_fleet.py <run-dir>` for a routing Markdown report (null-safe).
 
-## Seating rules for Ox / local
+## Seating rules for local models
 
 - Match **capability** first, then filter by `box` hardware label for the seat (5090 vs 2070).
 - Apply quality floor + `tokens_per_s` floor; prefer models with graceful tier profiles over erratic cliffs.
@@ -55,5 +55,4 @@ There is **no** `base_url` or IP field by design.
 ## Related
 
 - `README.md` — scorecard contract and privacy boundary
-- `~/.baton/overnight/swarm/out/bg-fleet-analysis.md` — latest fleet routing brief
-- Baton repo consumes the same cell shape for tool selection
+- `gauntlet report <scorecard.json> --html` — offline report with per-capability winners

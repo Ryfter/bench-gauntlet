@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Baton is archived: removed `BATON.md`, renamed `docs/baton-consumption.md` to
+  `docs/scorecard-consumption.md`, and reworded current docs and comments.
+
 ### Offline HTML report, cost calculator, and smoke runs
 - `gauntlet report --html` / `--html-out` — self-contained interactive HTML (no CDN) with per-capability hardware winners and a monthly local-vs-cloud cost calculator; `--compare` overrides frontier tiers; leak guard covers HTML.
   `--share` redacts HTML the same way as JSON, frontier baseline cells are left out, and
