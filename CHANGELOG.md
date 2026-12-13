@@ -4,7 +4,8 @@
 
 - Judge same-family exclusion now ignores publisher, version, size and role in model ids,
   so fewer models qualify to judge each other; `compilable-code` rejects empty output.
-
+- Baton is archived: removed `BATON.md`, renamed `docs/baton-consumption.md` to
+  `docs/scorecard-consumption.md`, and reworded current docs and comments.
 - Config loading rejects duplicate box ids and target names; `orchestrate()` without a
   progress callback now raises a target's failure instead of dropping it.
 
