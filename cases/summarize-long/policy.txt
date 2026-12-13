@@ -1,0 +1,7 @@
+Summarize this policy change in 5-7 sentences for staff who will have to follow it. Include what changed, who is affected, dates, and the exception path.
+
+Starting 1 November 2026, Harborlane Labs will require hardware keys for all production SSH. Passwords and TOTP alone will be rejected at the bastion. The rule applies to full-time staff, contractors with production access, and the two vendor accounts used by overnight paging.
+
+Keys must be registered in the identity portal by 15 October. People on leave that week get a written exception from their director, filed with security, lasting no more than 21 days after their return. Emergency break-glass remains the sealed laptop in the NOC; using it still requires a ticket within one hour.
+
+Laptop fleet team will ship keys in the second week of September. Training is a 20-minute recording plus a five-question quiz. Accounts that miss the 15 October registration will be locked from the bastion until a key is enrolled — there is no weekend grace period.

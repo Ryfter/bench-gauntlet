@@ -80,3 +80,176 @@ def test_run_unreachable_target_writes_scorecard_and_does_not_crash(tmp_path, mo
     assert data["cells"][0]["errors"] == 1
     assert (private_root / "test-run" / "cells.jsonl").exists()
     assert not (tmp_path / "scorecards" / "test-run").exists()
+
+
+def test_run_help_lists_planner_option():
+    result = runner.invoke(app, ["run", "--help"])
+    assert result.exit_code == 0, result.output
+    assert "--planner" in result.output
+    assert "sequencer" in result.output
+    assert "toc" in result.output
+
+
+def test_run_unknown_planner_exits_nonzero(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    result = runner.invoke(app, [
+        "run", "--planner", "nope", "--no-overlay", "--run-id", "bad-planner",
+    ])
+    assert result.exit_code != 0
+    assert "no such option" not in result.output.lower()
+    assert "unknown planner" in result.output.lower()
+    assert "sequencer" in result.output
+
+
+def test_run_planner_defaults_to_sequencer(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cfg = _write_config(tmp_path)
+    bdir = _write_battery(tmp_path)
+    captured: dict = {}
+
+    def fake_execute_plan(config, batteries, paths, **kwargs):
+        captured.update(kwargs)
+        paths.ensure()
+        return []
+
+    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    result = runner.invoke(app, [
+        "run", "--config", str(cfg), "--batteries", str(bdir),
+        "--prompts", str(tmp_path), "--run-id", "default-planner",
+        "--no-overlay",
+    ])
+    assert result.exit_code == 0, result.output
+    assert captured.get("planner", "sequencer") == "sequencer"
+
+
+def test_run_planner_toc_is_passed_through(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cfg = _write_config(tmp_path)
+    bdir = _write_battery(tmp_path)
+    captured: dict = {}
+
+    def fake_execute_plan(config, batteries, paths, **kwargs):
+        captured.update(kwargs)
+        paths.ensure()
+        return []
+
+    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    result = runner.invoke(app, [
+        "run", "--config", str(cfg), "--batteries", str(bdir),
+        "--prompts", str(tmp_path), "--run-id", "toc-planner",
+        "--planner", "toc", "--no-overlay",
+        "--critical-model", "gemma3:1b",
+    ])
+    assert result.exit_code == 0, result.output
+    assert captured.get("planner") == "toc"
+    assert captured.get("critical_models") == ["gemma3:1b"]
+
+
+def test_themes_command_lists_suites():
+    result = runner.invoke(app, ["themes"])
+    assert result.exit_code == 0, result.output
+    assert "coding" in result.output
+    assert "writing" in result.output
+    assert "summarization" in result.output
+    assert "instruction" in result.output
+    assert "judging" in result.output
+
+
+def test_run_help_lists_theme_option():
+    result = runner.invoke(app, ["run", "--help"])
+    assert result.exit_code == 0, result.output
+    assert "--theme" in result.output
+
+
+def test_run_unknown_theme_exits_nonzero():
+    result = runner.invoke(app, ["run", "--theme", "fishing", "--no-overlay"])
+    assert result.exit_code != 0
+    assert "unknown theme" in result.output.lower()
+    assert "coding" in result.output
+
+
+def test_run_theme_coding_filters_batteries(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cfg = _write_config(tmp_path)
+    bdir = tmp_path / "batteries"
+    bdir.mkdir()
+    (tmp_path / "p.txt").write_text("x", encoding="utf-8")
+    (bdir / "code-debug.yaml").write_text(
+        "capability: code-debug\ncontext_floor: 0\n"
+        "cases:\n  - {id: c1, scoring: exact, expect: x, prompt_file: p.txt}\n",
+        encoding="utf-8",
+    )
+    (bdir / "write-formal.yaml").write_text(
+        "capability: write-formal\ncontext_floor: 0\n"
+        "cases:\n  - {id: c1, scoring: exact, expect: x, prompt_file: p.txt}\n",
+        encoding="utf-8",
+    )
+    captured: dict = {}
+
+    def fake_execute_plan(config, batteries, paths, **kwargs):
+        captured["caps"] = [b.capability for b in batteries]
+        paths.ensure()
+        return []
+
+    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    result = runner.invoke(app, [
+        "run", "--config", str(cfg), "--batteries", str(bdir),
+        "--prompts", str(tmp_path), "--run-id", "theme-coding",
+        "--theme", "coding", "--no-overlay",
+    ])
+    assert result.exit_code == 0, result.output
+    assert captured["caps"] == ["code-debug"]
+    assert "write-formal" not in captured["caps"]
+    assert "coding" in result.output.lower() or "Themes: coding" in result.output
+
+
+def _suite_fixture(tmp_path, monkeypatch):
+    """Config + nine-case battery, with execution replaced by a recorder."""
+    monkeypatch.chdir(tmp_path)
+    cfg = _write_config(tmp_path)
+    bdir = tmp_path / "batteries"
+    bdir.mkdir()
+    (tmp_path / "p.txt").write_text("x", encoding="utf-8")
+    cases = "".join(
+        f"  - {{id: c{i}, scoring: exact, expect: x, prompt_file: p.txt}}\n"
+        for i in range(9)
+    )
+    (bdir / "mine.yaml").write_text(
+        f"capability: mine\ncontext_floor: 0\ncases:\n{cases}", encoding="utf-8")
+    seen: list[int] = []
+
+    def fake_execute_plan(config, batteries, paths, **kwargs):
+        seen.append(sum(len(b.cases) for b in batteries))
+        paths.ensure()
+        return []
+
+    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    args = ["run", "--config", str(cfg), "--batteries", str(bdir),
+            "--prompts", str(tmp_path), "--no-overlay"]
+    return args, seen
+
+
+def test_run_suite_quick_runs_the_sample_and_says_so(tmp_path, monkeypatch):
+    args, seen = _suite_fixture(tmp_path, monkeypatch)
+    result = runner.invoke(app, [*args, "--run-id", "s1", "--suite", "quick"])
+    assert result.exit_code == 0, result.output
+    assert seen == [2]
+    assert "**suite:** quick" in result.output
+
+
+def test_run_defaults_to_the_full_suite(tmp_path, monkeypatch):
+    args, seen = _suite_fixture(tmp_path, monkeypatch)
+    result = runner.invoke(app, [*args, "--run-id", "s2"])
+    assert result.exit_code == 0, result.output
+    assert seen == [9]
+
+
+def test_resume_refuses_a_different_suite(tmp_path, monkeypatch):
+    """Resume skips finished cells by capability, so a bigger suite would keep
+    the small sample's scores and report them as the big run's."""
+    args, seen = _suite_fixture(tmp_path, monkeypatch)
+    assert runner.invoke(app, [*args, "--run-id", "s3", "--suite", "quick"]).exit_code == 0
+    result = runner.invoke(app, [*args, "--resume", "s3"])
+    assert result.exit_code == 1, result.output
+    assert "quick" in result.output
+    assert seen == [2]

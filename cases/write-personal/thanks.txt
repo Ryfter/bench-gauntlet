@@ -1,0 +1,1 @@
+Write a warm personal thank-you note (80-140 words) from Sam to Leila for covering the Friday night shift so Sam could meet a delayed train. Mention the extra key left on the bench. Casual but not sloppy. Output ONLY the note.

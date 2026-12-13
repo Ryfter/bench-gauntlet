@@ -1,0 +1,7 @@
+Write a 5-7 sentence postmortem summary. Include start/end, user impact, root cause, the bad deploy, and the follow-up. Do not invent times.
+
+Incident 4419, 9 August. From 14:12 to 16:48 UTC the checkout API returned HTTP 503 for 38% of requests in region west. Order volume dropped by about a third during the window; no payments were double-charged. On-call (Samir) rolled back deploy `checkout-2026-08-09-b` at 16:31, and error rates fell to baseline by 16:48.
+
+Root cause: the deploy introduced a connection-pool cap of 8 on a service that runs 40 workers. Workers blocked on checkout of a pool slot; health checks started failing; the load balancer pulled healthy-enough nodes and made the remaining pool hotter. The cap was copied from a local-dev config and was not in the review checklist.
+
+Follow-up: add a production-config lint that rejects pool size < workers, and a canary that fails the deploy if 5xx exceeds 2% for two minutes. Postmortem review is Thursday 14:00 with payments and platform.

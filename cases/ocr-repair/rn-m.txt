@@ -1,0 +1,3 @@
+Fix the rn/m OCR swap. Output ONLY the corrected sentence.
+
+The farner counted seven lanbs in the norning frost.

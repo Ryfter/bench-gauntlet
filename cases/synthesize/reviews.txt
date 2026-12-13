@@ -1,0 +1,5 @@
+Synthesize these three reviews into 4-6 sentences. State what all three agree on, where they split, and one thing only a single review mentions. Do not invent features.
+
+Review 1: The mill is quiet at speed 3 and the fence stays square. Dust port is too small. Arrived two days late.
+Review 2: Fence is square out of the box. Quiet enough for an apartment if you keep it at speed 3. The dust port needs an adapter. Packaging was fine.
+Review 3: Quiet at low speed, screams at speed 5. Fence is square. I like the extra push stick they tossed in. Dust collection is weak.

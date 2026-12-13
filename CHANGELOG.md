@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+### Run sizes
+- `gauntlet run --suite quick|medium|full` (27 / 91 / 219 cases per model; default `full`), also on
+  `orchestrate`. Smaller suites are subsets of larger ones. `RunMeta.suite` records the size and the
+  report prints it; `--resume` refuses a different size.
+- `--share` numbers private model names (`<redacted 1>`) in roll-up sections so they are never merged.
+- Tests can no longer write into the real run directory.
+- The work from branch `WT-bg-toc-wire` below is now on `master`, except its `gauntlet dashboard`
+  command: `gauntlet report --html` already does that job.
+
+### Readable scorecard (at a glance)
+- Markdown report opens with per-model bars for **quality, finishes, completeness, speed, errors**, a plain-English legend (missing ≠ 0), and rankings when two or more models ran. Detail tables stay below.
+
+### Themed benchmark suites
+- **`gauntlet run --theme coding`** (repeatable; aliases `code`, `write`, `summarize`, …). Default is `all`. `--model` still picks models. Unknown theme exits 1. `gauntlet themes` lists suites.
+- Scorecard **Theme champions** table plus per-theme sections. Champion is mean quality across that suite's cells; unscored cells are skipped. `RunMeta.themes` records what was asked.
+
+### Prompt lab + job batteries
+- **`prompt-lab`** — 8 tasks × 3 instruction wrappers (`raw` / `prompt_scaffolded` / `few_shot`), identical scorers. Scorecard grows `Case.arm`, `quality_by_arm`, and `instruction_deltas` with reads `scaffolding_recovers` / `over_prescriptive` / `not_offload_candidate` / `flat_already_capable`. Markdown section **Instruction styles**. Deltas never mutate `Cell.quality`.
+- **New jobs:** `summarize-long` (6), `synthesize` (5), `write-formal` / `write-personal` / `write-scientific` (4 each), `code-transform` (10, hidden tests have teeth), `ocr-repair` (8). All original prompts; no IPs.
+- Few-shot examples are a different item than the scored one (contact `const` schema rejects copying the example).
+
+### Discriminative scoring v2, item 5 (partial): ToC planner opt-in
+- **`gauntlet/toc_adapter.py`** — maps `Box` → `TocBox` and `PlannedCell` → `TocCell` (`capability` → `battery`), then `plan_placement` back to `SequencePlan`/`LoadGroup`. Cells keep configured-box affinity so a model is not sent to a target that does not host it.
+- **`--planner toc`** on `gauntlet run` — opt-in ToC placement. Default remains `sequencer`. Unknown planner values exit 1. Repeatable `--critical-model` marks ToC critical-path ids; otherwise `code-gen` at the run's highest context is critical.
+- Adapter tests + `execute_plan` smoke with two mock boxes (busy deferral, tight co-pack). No live inference. `Cell.quality` is not mutated.
+
 - `--share` no longer redacts plain model ids such as `llama-3.2-1b`; names that are
   not clearly models are still redacted.
 

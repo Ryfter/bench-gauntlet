@@ -1,0 +1,65 @@
+capability: code-transform
+context_floor: 0
+max_tokens: 1024
+cases:
+  - id: loop-to-comp
+    prompt_file: cases/code-transform/loop-to-comp.txt
+    scoring: code-exec
+    tests_file: cases/code-transform/tests/loop-to-comp.py
+    tier: T2
+    dimension: behavior-preserving-refactor
+  - id: is-none
+    prompt_file: cases/code-transform/is-none.txt
+    scoring: regex
+    pattern: 'is not None|is None'
+    tier: T1
+    dimension: surface-constraints
+  - id: typed-add
+    prompt_file: cases/code-transform/typed-add.txt
+    scoring: regex
+    pattern: 'def add\(a:\s*int,\s*b:\s*int\)\s*->\s*int'
+    tier: T1
+    dimension: surface-constraints
+  - id: dict-get
+    prompt_file: cases/code-transform/dict-get.txt
+    scoring: regex
+    pattern: '\.get\('
+    tier: T2
+    dimension: stdlib-api-use
+  - id: enumerate-index
+    prompt_file: cases/code-transform/enumerate-index.txt
+    scoring: regex
+    pattern: 'enumerate\('
+    tier: T2
+    dimension: stdlib-api-use
+  - id: join-chars
+    prompt_file: cases/code-transform/join-chars.txt
+    scoring: code-exec
+    tests_file: cases/code-transform/tests/join-chars.py
+    tier: T2
+    dimension: behavior-preserving-refactor
+  - id: guard-clause
+    prompt_file: cases/code-transform/guard-clause.txt
+    scoring: code-exec
+    tests_file: cases/code-transform/tests/guard-clause.py
+    tier: T3
+    dimension: behavior-preserving-refactor
+  - id: unpack-swap
+    prompt_file: cases/code-transform/unpack-swap.txt
+    scoring: regex
+    pattern: 'a,\s*b\s*=\s*b,\s*a|b,\s*a\s*=\s*a,\s*b'
+    tier: T1
+    dimension: surface-constraints
+  - id: f-string
+    prompt_file: cases/code-transform/f-string.txt
+    scoring: regex
+    pattern: 'f"'
+    tier: T1
+    dimension: surface-constraints
+  - id: print-to-return
+    prompt_file: cases/code-transform/print-to-return.txt
+    scoring: code-exec
+    tests_file: cases/code-transform/tests/print-to-return.py
+    tier: T2
+    dimension: bug-fix
+weights: { quality: 1.0 }

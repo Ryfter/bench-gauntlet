@@ -1,0 +1,14 @@
+Here is how to do this task.
+
+Example input:
+Jonah Hale · jhale@example.com · +1 (415) 555-0100
+
+Example output:
+{"name": "Jonah Hale", "email": "jhale@example.com", "phone": "+1 (415) 555-0100"}
+
+Now do the same for the real input below. Follow the example's output form exactly.
+
+Extract the contact as JSON with keys name (string), email (string or null), phone (string or null). Output ONLY JSON.
+
+Priya Raman  ·  priya.raman@harborlane.example
+Desk: +1 (206) 555-0142

@@ -1,0 +1,5 @@
+Rejoin the broken hyphenation. Output ONLY the corrected sentence.
+
+The trans-
+port vessel left the har-
+bor before dawn.

@@ -1,0 +1,7 @@
+Classify the sentiment of this review as one lowercase word: positive, negative, or neutral.
+
+Review: "The zipper jammed on day two and customer service never replied."
+
+Output ONLY the required answer.
+Do not add a preamble, markdown fences, labels, quotation marks, or explanation.
+The entire reply must be exactly the required form and nothing else.

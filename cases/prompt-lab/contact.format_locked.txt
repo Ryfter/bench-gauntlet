@@ -1,0 +1,8 @@
+Extract the contact as JSON with keys name (string), email (string or null), phone (string or null). Output ONLY JSON.
+
+Priya Raman  ·  priya.raman@harborlane.example
+Desk: +1 (206) 555-0142
+
+Output ONLY the required answer.
+Do not add a preamble, markdown fences, labels, quotation marks, or explanation.
+The entire reply must be exactly the required form and nothing else.

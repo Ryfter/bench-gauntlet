@@ -1,0 +1,12 @@
+Write a single Conventional Commits subject line (type(scope): summary) for this diff. Output ONLY the line.
+
+diff --git a/queue.py b/queue.py
+@@
+-    items.append(job)
++    if job is None:
++        raise ValueError("missing job")
++    items.append(job)
+
+Output ONLY the required answer.
+Do not add a preamble, markdown fences, labels, quotation marks, or explanation.
+The entire reply must be exactly the required form and nothing else.

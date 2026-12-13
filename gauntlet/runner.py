@@ -198,7 +198,7 @@ def _load_failed_cell(*, model: str, target: str, box: str, context: int,
     results = [CaseResult(
         case_id=case.id, method=case.scoring, score=None, passed=False,
         detail="unscored: requested model profile failed to load",
-        failure_mode="load_error", tier=case.tier, dimension=case.dimension,
+        failure_mode="load_error", tier=case.tier, dimension=case.dimension, arm=case.arm,
     ) for case in battery.cases]
     return aggregate_cell(model=model, target=target, box=box, context=context,
                           capability=battery.capability, results=results,
@@ -243,7 +243,7 @@ def append_case_rows(
     persist.upsert_jsonl(paths.cases, [{
         "model": model, "target": target, "context": context,
         "capability": capability, "case_id": r.case_id,
-        "tier": r.tier, "dimension": r.dimension,
+        "tier": r.tier, "dimension": r.dimension, "arm": r.arm,
         "score": r.score, "passed": r.passed,
         "failure_mode": r.failure_mode,
     } for r in results], _case_row_key)
@@ -317,7 +317,7 @@ def run_cell(
                 case_id=case.id, method=case.scoring, score=None, passed=False,
                 detail="unscored: response used server-side tools",
                 failure_mode="integrity_violation", tier=case.tier,
-                dimension=case.dimension,
+                dimension=case.dimension, arm=case.arm,
                 integrity_violations=[{"kind": "tool_use", "detail": "response"}],
             ))
             continue
@@ -326,7 +326,8 @@ def run_cell(
             # unscored failure so it still counts toward `cases` (never silently 0).
             error_count += 1
             results.append(CaseResult(case_id=case.id, method=case.scoring, score=None,
-                                      passed=False, detail=f"errored: {exc}"))
+                                      passed=False, detail=f"errored: {exc}",
+                                      tier=case.tier, dimension=case.dimension, arm=case.arm))
             continue
         latencies.append(reply.latency_s)
         if reply.ttft_s is not None:
@@ -346,7 +347,8 @@ def run_cell(
             judge = select_judge(judge_pool or [], target_family=_model_family(model))
             if judge is None:
                 results.append(CaseResult(case_id=case.id, method="judge", score=None,
-                                          passed=False, detail="unscored: no eligible judge"))
+                                          passed=False, detail="unscored: no eligible judge",
+                                          tier=case.tier, dimension=case.dimension, arm=case.arm))
                 continue
             judge_used = judge
             try:
@@ -358,7 +360,7 @@ def run_cell(
                     case_id=case.id, method="judge", score=None, passed=False,
                     detail="unscored: judge response used server-side tools",
                     failure_mode="integrity_violation", tier=case.tier,
-                    dimension=case.dimension,
+                    dimension=case.dimension, arm=case.arm,
                     integrity_violations=[{"kind": "tool_use", "detail": "judge response"}],
                 )
             except errors.GauntletError:
@@ -367,7 +369,7 @@ def run_cell(
                     case_id=case.id, method="judge", score=None, passed=False,
                     detail="unscored: judge transport or load failure",
                     failure_mode="transport_error", tier=case.tier,
-                    dimension=case.dimension,
+                    dimension=case.dimension, arm=case.arm,
                 )
             results.append(judged)
         else:
@@ -402,6 +404,9 @@ def _judge_pool_for(config: GauntletConfig, target_name: str) -> list[tuple[str,
             if p.target == target_name and p.judge]
 
 
+_PLANNERS = frozenset({"sequencer", "toc"})
+
+
 def execute_plan(
     config: GauntletConfig,
     batteries,
@@ -414,13 +419,31 @@ def execute_plan(
     status_path: str | Path | None = None,
     release_gpu: bool = True,
     exclusive_vram: bool = True,
+    planner: str = "sequencer",
+    critical_models: list[str] | None = None,
 ) -> list[Cell]:
     """Drive the sequenced plan to completion. Opens one client per target (lazily,
     via client_factory), runs each cell, and appends it to cells.jsonl immediately.
-    Deferred (busy) cells are skipped; nothing aborts the run."""
+    Deferred (busy) cells are skipped; nothing aborts the run.
+
+    `planner` is `sequencer` (default, profile-outer) or `toc` (ToC placement).
+    ToC is opt-in until multi-box wall-clock validation; it does not change
+    Cell.quality.
+    """
+    if planner not in _PLANNERS:
+        raise ValueError(
+            f"Unknown planner {planner!r}. Choose 'sequencer' (default) or 'toc'."
+        )
     paths.ensure()
     done = read_completed(paths) if resume else set()
-    plan = plan_run(config, batteries, footprints=footprints, only_models=only_models)
+    if planner == "toc":
+        from gauntlet.toc_adapter import plan_toc_run
+        plan = plan_toc_run(
+            config, batteries, footprints=footprints, only_models=only_models,
+            critical_models=critical_models,
+        )
+    else:
+        plan = plan_run(config, batteries, footprints=footprints, only_models=only_models)
     battery_by_cap = {b.capability: b for b in batteries}
 
     total_cells = sum(len(g.cells) for g in plan.groups)

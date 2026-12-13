@@ -1,0 +1,13 @@
+Here is how to do this task.
+
+Example input:
+Invoice 12: items $20.00, shipping $5.00, total $25.00.
+
+Example output:
+25.00
+
+Now do the same for the real input below. Follow the example's output form exactly.
+
+What is the order total in dollars and cents? Output ONLY the number, no currency symbol.
+
+Thanks for your order. Subtotal $110.00, tax $18.50, total due $128.50. Ship date Friday.

@@ -1,0 +1,7 @@
+From the ticket, output the priority as priority=<value> with no other text.
+
+Ticket: status=open priority=high assignee=lee queue=ops
+
+Output ONLY the required answer.
+Do not add a preamble, markdown fences, labels, quotation marks, or explanation.
+The entire reply must be exactly the required form and nothing else.
