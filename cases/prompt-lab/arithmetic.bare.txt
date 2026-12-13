@@ -1,0 +1,1 @@
+A crate starts with 40 jars. A clerk removes 9, then another clerk adds 5. How many jars are in the crate now? Output ONLY the number.

@@ -1,0 +1,1 @@
+Write a personal invitation (90-150 words) to a Saturday 10 October picnic at River Library lawn, noon to 3, bring a side dish, kids welcome, rain moves it under the colonnade. From Jordan to a friend named Mei. Output ONLY the invitation.

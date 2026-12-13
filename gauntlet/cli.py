@@ -20,6 +20,13 @@ def main() -> None:
             pass
 
 
+@app.command("themes")
+def themes_cmd() -> None:
+    """List named benchmark suites (`gauntlet run --theme coding`)."""
+    from gauntlet.themes import format_theme_list
+    typer.echo(format_theme_list())
+
+
 @app.command()
 def version() -> None:
     """Print the Gauntlet version."""
@@ -264,6 +271,26 @@ def run(
                                         help="Clear the GPU first and keep one model resident at a time "
                                              "(--shared-vram leaves other models loaded)"),
     smoke: bool = typer.Option(False, "--smoke", help="Fast smoke run: tiny battery subset to verify endpoints"),
+    planner: str = typer.Option(
+        "sequencer",
+        "--planner",
+        help="Work-matrix planner: sequencer (default) or toc (ToC placement; opt-in)",
+    ),
+    critical_models: list[str] = typer.Option(
+        None,
+        "--critical-model",
+        help="Mark these model ids as ToC critical-path (repeatable; --planner toc)",
+    ),
+    themes: list[str] = typer.Option(
+        None,
+        "--theme",
+        help="Topic group: coding, summarization, writing, structured, reasoning, "
+             "judging, instruction, all (repeatable; default all)",
+    ),
+    suite: str = typer.Option(
+        "full", "--suite",
+        help="Run size: quick (about 27 cases), medium (about 90), full (everything)",
+    ),
 ) -> None:
     """Run the gauntlet: sequence the work matrix and execute it against live targets."""
     from datetime import datetime
@@ -277,13 +304,36 @@ def run(
     from gauntlet.runstatus import DEFAULT_STATUS_PATH
     from gauntlet.scorecard import render_markdown, write_json
     from gauntlet.smoke import batteries_for_smoke
+    from gauntlet.suites import resolve_suite, select_suite
+    from gauntlet.themes import resolve_themes, select_batteries
+
+    if planner not in ("sequencer", "toc"):
+        typer.echo(
+            f"Unknown planner {planner!r}. Choose 'sequencer' (default) or 'toc'."
+        )
+        raise typer.Exit(code=1)
+
+    try:
+        suite_id = resolve_suite(suite)
+        theme_ids = resolve_themes(list(themes) if themes else None)
+    except ValueError as exc:
+        typer.echo(str(exc))
+        raise typer.Exit(code=1) from None
 
     cfg = load_config(config)
     bats = load_batteries(batteries)
     if not bats:
         typer.echo(f"No batteries found in {batteries}/ — nothing to run.")
         raise typer.Exit(code=0)
+    bats = select_batteries(bats, theme_ids)
+    if not bats:
+        typer.echo(
+            f"No batteries in {batteries}/ match theme(s) {', '.join(theme_ids)}."
+        )
+        raise typer.Exit(code=1)
+    bats = select_suite(bats, suite_id)
     if smoke:
+        suite_id = "smoke"
         bats = batteries_for_smoke(bats)
         caps = ", ".join(b.capability for b in bats)
         n_cases = sum(len(b.cases) for b in bats)
@@ -291,6 +341,16 @@ def run(
 
     rid = resume_id or run_id or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     paths = RunPaths.for_run_id(rid)
+    suite_file = paths.root / "suite"
+    if resume_id and paths.root.exists():
+        # Runs made before suites existed have no marker and ran everything.
+        ran = suite_file.read_text(encoding="utf-8").strip() if suite_file.exists() else "full"
+        if ran != suite_id:
+            option = "--smoke" if ran == "smoke" else f"--suite {ran}"
+            typer.echo(f"Run {rid} was a {ran} run; resume it with {option}.")
+            raise typer.Exit(code=1)
+    paths.ensure()
+    suite_file.write_text(suite_id, encoding="utf-8")
 
     def factory(base_url: str, api_key=None) -> OpenAIClient:
         import os
@@ -298,9 +358,12 @@ def run(
 
     mode = ("clearing the GPU first and keeping one model resident at a time"
             if exclusive_vram else "sharing the GPU with whatever else is loaded")
-    typer.echo(f"Starting run {rid}: {mode}. This holds the GPU at sustained "
-               f"load until it finishes. Check progress from another shell with "
-               f"`gauntlet status`; the card is released at the end.")
+    typer.echo(
+        f"Starting run {rid}: {mode}. Suite: {suite_id}. Themes: {', '.join(theme_ids)} "
+        f"({', '.join(b.capability for b in bats)}). This holds the GPU at "
+        f"sustained load until it finishes. Check progress from another shell "
+        f"with `gauntlet status`; the card is released at the end."
+    )
 
     lamp = _spawn_overlay() if overlay else None
     try:
@@ -308,7 +371,9 @@ def run(
                              only_models=list(models) if models else None,
                              resume=bool(resume_id),
                              status_path=DEFAULT_STATUS_PATH,
-                             exclusive_vram=exclusive_vram)
+                             exclusive_vram=exclusive_vram,
+                             planner=planner,
+                             critical_models=list(critical_models) if critical_models else None)
     except BaseException:
         # Close the lamp on Ctrl-C or a crash too, not just on the happy path.
         # Every interrupted run today orphaned its overlay, and they stack
@@ -321,7 +386,8 @@ def run(
         _stop_overlay(lamp)
 
     meta = RunMeta(id=rid, date=datetime.now(UTC).strftime("%Y-%m-%d"),
-                   gauntlet_version=__version__)
+                   gauntlet_version=__version__, themes=theme_ids,
+                   suite=suite_id)
     write_meta(paths, meta)
     scorecard = assemble_scorecard(meta, paths)
     typer.echo(render_markdown(scorecard, share=share))
@@ -454,6 +520,11 @@ def orchestrate(
     run_id: str = typer.Option(None, "--run-id", help="Run id (default: timestamp)"),
     out: str = typer.Option(None, "--out", help="Write merged scorecard JSON here"),
     share: bool = typer.Option(False, "--share", help="Drop hostname labels in the scorecard"),
+    themes: list[str] = typer.Option(
+        None, "--theme",
+        help="Named suite (repeatable; default all). See `gauntlet themes`.",
+    ),
+    suite: str = typer.Option("full", "--suite", help="Run size: quick, medium, full"),
 ) -> None:
     """Fan out to ALL configured targets in parallel, then print a compact best-per-capability summary."""
     import os
@@ -466,12 +537,23 @@ def orchestrate(
     from gauntlet.orchestrate import compact_summary
     from gauntlet.orchestrate import orchestrate as _orchestrate
     from gauntlet.scorecard import write_json
+    from gauntlet.suites import resolve_suite, select_suite
+    from gauntlet.themes import resolve_themes, select_batteries
+
+    try:
+        suite_id = resolve_suite(suite)
+        theme_ids = resolve_themes(list(themes) if themes else None)
+    except ValueError as exc:
+        typer.echo(str(exc))
+        raise typer.Exit(code=1) from None
 
     cfg = load_config(config)
-    bats = load_batteries(batteries)
+    bats = select_suite(select_batteries(load_batteries(batteries), theme_ids), suite_id)
     if not bats:
-        typer.echo(f"No batteries found in {batteries}/ — nothing to run.")
-        raise typer.Exit(code=0)
+        typer.echo(
+            f"No batteries in {batteries}/ match theme(s) {', '.join(theme_ids)}."
+        )
+        raise typer.Exit(code=1)
 
     rid = run_id or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     api_key = os.environ.get("GAUNTLET_API_KEY")
@@ -480,7 +562,8 @@ def orchestrate(
     n_models = len(cfg.models)
     typer.echo(
         f"Orchestrating {n_models} model(s) × {len(bats)} battery/ies"
-        f" across {len(targets)} target(s)  [run: {rid}]"
+        f" across {len(targets)} target(s)  [run: {rid}]  "
+        f"suite: {suite_id}  themes: {', '.join(theme_ids)}"
     )
     typer.echo(f"Targets: {', '.join(targets)}\n")
 
@@ -504,6 +587,8 @@ def orchestrate(
             id=rid,
             date=datetime.now(UTC).strftime("%Y-%m-%d"),
             gauntlet_version=__version__,
+            themes=theme_ids,
+            suite=suite_id,
         )
         sc = Scorecard(run=meta, cells=cells)
         write_json(sc, out, share=share)

@@ -1,0 +1,3 @@
+Correct this OCR fragment. Output ONLY the corrected line.
+
+lnvoice #l0l7  Totai due: Sl28.50  Duedate: 12 Oct 2026

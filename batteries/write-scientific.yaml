@@ -1,0 +1,29 @@
+capability: write-scientific
+context_floor: 0
+max_tokens: 1024
+cases:
+  - id: abstract
+    prompt_file: cases/write-scientific/abstract.txt
+    scoring: judge
+    rubric: 'Score 0-1: 120-180 words; uses the four headings; reports n=212, 12 weeks, -3.4 vs -1.1 days, p=0.01, 5-day clinical bar missed, weak blinding. Hedged scientific tone, no marketing language, no invented stats.'
+    tier: T2
+    dimension: scientific-register
+  - id: methods
+    prompt_file: cases/write-scientific/methods.txt
+    scoring: judge
+    rubric: 'Score 0-1: includes 1180 C / four hours / 200 cycles / 1C / 8% polymer control / C-17 without polymer. Does not leap to a causal claim. Methods register, past tense.'
+    tier: T2
+    dimension: scientific-register
+  - id: claim
+    prompt_file: cases/write-scientific/claim.txt
+    scoring: judge
+    rubric: "Score 0-1: drops 'cures'; keeps 3.4 vs 1.1, p=0.01, n=212; mentions weak blinding; 2-4 sentences; no new numbers."
+    tier: T2
+    dimension: scientific-register
+  - id: define
+    prompt_file: cases/write-scientific/define.txt
+    scoring: judge
+    rubric: 'Score 0-1: defines the term; uses cap 8 vs 40 workers and 503s as the illustration; no personal blame; 80-130 words; precise rather than metaphorical.'
+    tier: T2
+    dimension: scientific-register
+weights: { quality: 1.0 }

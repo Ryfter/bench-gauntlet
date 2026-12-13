@@ -1,0 +1,1 @@
+In 80-130 words, define 'connection-pool cap' for a mixed engineering/science audience using the outage fact that a cap of 8 with 40 workers caused checkout 503s. Do not blame a person. Output ONLY the definition.

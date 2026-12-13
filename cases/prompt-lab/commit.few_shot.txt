@@ -1,0 +1,21 @@
+Here is how to do this task.
+
+Example input:
+diff --git a/readme.md b/readme.md
+@@
+-old docs
++new docs
+
+Example output:
+docs: refresh the getting-started page
+
+Now do the same for the real input below. Follow the example's output form exactly.
+
+Write a single Conventional Commits subject line (type(scope): summary) for this diff. Output ONLY the line.
+
+diff --git a/queue.py b/queue.py
+@@
+-    items.append(job)
++    if job is None:
++        raise ValueError("missing job")
++    items.append(job)

@@ -1,0 +1,3 @@
+Correct this OCR line. Output ONLY the corrected sentence.
+
+Tlie qulck br0wn f0x junips 0ver tlie lazy d0g.

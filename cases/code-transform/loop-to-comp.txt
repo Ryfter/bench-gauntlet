@@ -1,0 +1,9 @@
+Rewrite squares(n) as a list comprehension. Keep the same behavior, including squares(0) -> [] and rejecting negative n with ValueError. Output ONLY the function.
+
+def squares(n):
+    if n < 0:
+        raise ValueError("n")
+    out = []
+    for i in range(n):
+        out.append(i * i)
+    return out

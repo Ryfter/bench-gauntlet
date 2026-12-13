@@ -39,6 +39,10 @@ class Case(BaseModel):
     required_terms: list[str] = Field(default_factory=list)
     require_breaking: bool = False
     constraints: list[str] = Field(default_factory=list)
+    # Instruction wrapper. Default "raw" = the prompt as written. prompt-lab
+    # pairs the same task (`dimension`) across arms so the scorecard can say
+    # which instruction style actually helped (D-2026-06-30c).
+    arm: str = "raw"  # raw | prompt_scaffolded | few_shot | multi_turn
 
 
 class Battery(BaseModel):

@@ -7,6 +7,12 @@ class RunMeta(BaseModel):
     id: str
     date: str
     gauntlet_version: str
+    # Named suites requested for this run (`coding`, `writing`, …). Empty means
+    # a legacy card / default `all`. Additive — old JSON still loads.
+    themes: list[str] = Field(default_factory=list)
+    # quick / medium / full / smoke. Cards written before suites existed ran
+    # everything, hence the default.
+    suite: str = "full"
 
 
 class CaseResult(BaseModel):
@@ -29,6 +35,23 @@ class CaseResult(BaseModel):
     integrity_violations: list[dict] = Field(default_factory=list)
     # Surface-form instruction misses, stored separately from functional score.
     constraint_violations: list[str] = Field(default_factory=list)
+    # Instruction wrapper for this case. Default "raw" keeps legacy cells
+    # loadable. prompt-lab pairs arms of the same `dimension` (task).
+    arm: str = "raw"
+
+
+class InstructionDelta(BaseModel):
+    """Same task, two instruction wrappers. `delta` = compared - baseline (raw)."""
+    model: str
+    capability: str
+    task: str
+    baseline_arm: str = "raw"
+    compared_arm: str
+    baseline_quality: float | None = None
+    arm_quality: float | None = None
+    delta: float | None = None
+    n_paired: int = 0
+    read: str = "insufficient_pairs"
 
 
 class Cell(BaseModel):
@@ -66,6 +89,11 @@ class Cell(BaseModel):
     # some cells are unscored and the rest deserve a second look — a reader
     # must be able to see at a glance whether a scorecard is trustworthy.
     integrity: dict[str, int] | None = None
+    # Mean quality per instruction wrapper (raw / prompt_scaffolded / few_shot).
+    quality_by_arm: dict[str, float] | None = None
+    # Which prompt wrapper helped or hurt, per task. Empty on batteries that
+    # only have one arm. Never mutates `quality`.
+    instruction_deltas: list[InstructionDelta] = Field(default_factory=list)
     # NOTE: deliberately no base_url / IP field — privacy invariant.
 
 

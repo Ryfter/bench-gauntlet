@@ -1,0 +1,6 @@
+Rewrite the lookup to use dict.get. Same behavior, including default 0. Output ONLY the function.
+
+def stock_of(table, sku):
+    if sku in table:
+        return table[sku]
+    return 0

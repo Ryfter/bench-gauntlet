@@ -1,0 +1,4 @@
+This line mixed two columns. Output ONLY the left-column sentence.
+
+Trains leave at noon    Stock down 3%
+from platform four       on the morning bell

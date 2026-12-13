@@ -1,0 +1,8 @@
+Rewrite so every `== None` or `!= None` becomes `is None` / `is not None`. Output ONLY the function.
+
+def label(value):
+    if value == None:
+        return "missing"
+    if value != None and value == "":
+        return "empty"
+    return "ok"
