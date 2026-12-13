@@ -1,0 +1,1 @@
+Write a formal complaint letter (150-220 words) to Red Pier Metals about invoice 7701: billed $2,440.00 at $30.50/hour but the SOW rate is $28.00. Ask for a corrected invoice and a response by 20 August. Do not threaten legal action. Output ONLY the letter.

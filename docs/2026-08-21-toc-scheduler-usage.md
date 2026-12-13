@@ -1,6 +1,9 @@
-# ToC scheduler — wiring guide (future)
+# ToC scheduler — wiring guide
 
-`gauntlet/toc_scheduler.py` is **pure** (no network). It ships with unit tests but is **not** wired to the live runner yet. Use this when item #5 moves from algorithm-only to end-to-end multi-box validation (after discriminative-scoring v2 sign-off).
+`gauntlet/toc_scheduler.py` is **pure** (no network). Placement is wired into
+`execute_plan` behind **`--planner toc`**; the default planner is still
+`sequencer`. Live multi-box wall-clock validation (box-b + box-c) has **not**
+been run — do not un-busy both `box-b-lms` and `box-b-oll`.
 
 ## What it does
 
@@ -15,28 +18,44 @@ Inputs: `TocBox` (`id`, `vram_gb`, `usage_class`, `busy`), `TocCell` (`model`, `
 
 ## Current vs ToC planner
 
-| Layer | Today | After wiring |
+| Layer | Default (`sequencer`) | `--planner toc` |
 |---|---|---|
-| Planner | `sequencer.plan_run` — profile-outer, battery-inner | `toc_scheduler.plan_placement` — cell cost + box class |
-| Config | `GauntletConfig.boxes` + `targets.yaml` | same; map `Box` → `TocBox` |
-| Footprint | `sequencer.estimate_footprint_gb` | reuse for `TocCell.vram_gb` |
-| Execution | `runner.execute_plan` iterates `LoadGroup` | iterate `TocBatch`; honor `exclusive` vs parallel tight packs |
+| Planner | `sequencer.plan_run` — profile-outer, battery-inner | `toc_scheduler.plan_placement` via `toc_adapter.plan_toc_run` |
+| Config | `GauntletConfig.boxes` + `targets.yaml` | same; `box_to_toc` maps `Box` → `TocBox` |
+| Footprint | `sequencer.estimate_footprint_gb` | reused as `TocCell.vram_gb` |
+| Execution | `runner.execute_plan` iterates `LoadGroup` | same loop; ToC batches mapped back to `LoadGroup` |
+| Affinity | cell stays on its configured target/box | **pinned** — a model is not sent to a target that does not host it |
 
-## Integration steps (minimal diff)
+## Adapter (`gauntlet/toc_adapter.py`)
 
-1. **Adapter** (`gauntlet/toc_adapter.py`): `box_to_toc(b: Box) -> TocBox`; `planned_cell_to_toc(c, footprint, critical=False) -> TocCell` (capability → `battery` field).
-2. **Plan entry** in `runner.execute_plan`: build cells via `sequencer.build_cells`, enrich footprints, call `plan_placement`, map `TocBatch` → existing `LoadGroup` shape (or teach the loop batches directly).
-3. **Critical flag**: mark code-gen @ highest context or explicit CLI `--critical-models` until pipeline economics (#4) supplies weights.
-4. **Sidecar** (optional): emit `sequence_hints.json` per `docs/superpowers/specs/2026-08-21-discriminative-scoring-v2-contract.md` §2c — advisory only; never mutates `Cell.quality`.
-5. **CLI gate**: hide behind `--planner toc` until multi-box wall-clock validation passes; default stays `sequencer`.
+- `box_to_toc(b: Box) -> TocBox` — scheduler fields only (no hardware label).
+- `planned_cell_to_toc(c, footprint, critical=False) -> TocCell` — `capability` → `battery`; `box_id` is affinity.
+- `plan_toc_run(config, batteries, footprints=..., critical_models=...) -> SequencePlan` — `build_cells` → `plan_placement` → `LoadGroup`s.
 
-## Tests before merge
+**Critical flag** (until pipeline economics supplies weights): `code-gen` at the run's highest context, or model ids passed as repeatable `--critical-model`.
 
-- Existing: `tests/test_toc_scheduler.py` (pure placement)
-- Add: adapter round-trip + `execute_plan` smoke with two mock boxes (busy deferral, tight co-pack)
-- Validate on box-b (5090 broad) + box-c (2070 tight) — never un-busy both `box-b-lms` and `box-b-oll`
+**Not in this slice:** `sequence_hints.json` sidecar (contract §2c is still optional); live inference validation.
+
+## CLI gate
+
+```
+gauntlet run --planner toc [--critical-model <id>] ...
+```
+
+Unknown `--planner` values exit 1. Default is `sequencer`. `Cell.quality` is never mutated by placement.
+
+## Tests
+
+- `tests/test_toc_scheduler.py` — pure placement
+- `tests/test_toc_adapter.py` — adapter round-trip + `execute_plan` smoke with two mock boxes (busy deferral, tight co-pack). No live endpoints.
+- `tests/test_cli_run.py` — `--planner` help, default, `toc` passthrough, unknown value
+
+## Still later
+
+Validate on box-b (5090 broad) + box-c (2070 tight) — never un-busy both `box-b-lms` and `box-b-oll`. Cross-box reassignment (drop affinity so critical work can move) waits on that validation.
 
 ## Related
 
 - Contract: `docs/superpowers/specs/2026-08-21-discriminative-scoring-v2-contract.md` §2c
 - Roadmap: `docs/superpowers/plans/2026-07-04-discriminative-scoring-v2-plan.md` §5
+- Decision: `docs/2026-08-23-toc-adapter-wire.md`

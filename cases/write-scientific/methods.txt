@@ -1,0 +1,1 @@
+Write a methods paragraph (100-160 words) describing how ceramic pellets were sintered at 1180 C for four hours and cycled 200 times at 1C, with a polymer-composite control at 8% polymer. State that C-17 had no polymer. Do not claim the cause. Output ONLY the paragraph.

@@ -1,0 +1,3 @@
+Restore normal casing and spelling. Output ONLY the corrected sentence.
+
+THE C0MMITTEE V0TED T0 DEFER THE BR1DGE UNT1L SPR1NG.

@@ -1,0 +1,1 @@
+Write a personal welcome note (80-130 words) to a new teammate, Nia, joining the night-shift pump crew. Mention the sealed break-glass laptop in the NOC exists but they will not need it in week one. Friendly, not sarcastic. Output ONLY the note.

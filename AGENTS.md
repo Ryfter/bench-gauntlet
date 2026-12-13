@@ -56,7 +56,9 @@ is in. Analyse a finished fleet run with `scripts/analyze_fleet.py <run_dir>`.
 - `code-exec` scoring — candidate code runs in a subprocess sandbox against hidden
   asserts; score is the **fraction passed**, not whether it parses. Replaces
   `compilable-code`, which scored ~1.0 for every model and measured nothing.
-- **108 cases across 12 dimensions** with a T1–T4 difficulty ladder. The fleet is
+- **Run sizes** `--suite quick|medium|full` (27 / 91 / 219 cases; `gauntlet/suites.py`).
+  When you add a battery, give it a cap there.
+- **code-gen: 108 cases across 12 dimensions** with a T1–T4 difficulty ladder. The fleet is
   1B–30B local models, so all-1.0 and all-0.0 are equally non-discriminative;
   the ladder exists to spread scores. See **[batteries/README.md](batteries/README.md)**.
 - Structured `failure_mode` + per-tier scorecard profile, so a scorecard says *why*

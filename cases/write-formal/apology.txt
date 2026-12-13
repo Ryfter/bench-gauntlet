@@ -1,0 +1,1 @@
+Write a formal customer apology (120-180 words) for checkout outage 4419 on 9 August, 14:12-16:48 UTC, which returned HTTP 503 for some west-region checkouts. No payments were double-charged. State the rollback and that a canary will block a repeat. Do not blame a person. Output ONLY the email.

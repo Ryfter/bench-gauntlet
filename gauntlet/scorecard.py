@@ -8,8 +8,17 @@ import json
 import re
 from pathlib import Path
 
+from pydantic import BaseModel
+
 from gauntlet import errors, persist
-from gauntlet.models import BaselineGap, CaseResult, Cell, ContextDepth, Scorecard
+from gauntlet.models import (
+    BaselineGap,
+    CaseResult,
+    Cell,
+    ContextDepth,
+    InstructionDelta,
+    Scorecard,
+)
 from gauntlet.pricing import DEFAULT_COMPARE, savings_summary
 
 # Endpoint forms that must never cross a public/reporting boundary.
@@ -66,8 +75,12 @@ def aggregate_cell(
         cases=len(results), errors=errors,
         quality_by_tier=quality_by_tier(results),
         quality_by_dimension=quality_by_dimension(results),
+        quality_by_arm=quality_by_arm(results),
         failure_modes=failure_mode_counts(results),
         integrity=integrity_counts(results),
+        instruction_deltas=compute_instruction_deltas(
+            results, model=model, capability=capability,
+        ),
     )
 
 
@@ -121,6 +134,85 @@ def quality_by_dimension(results: list[CaseResult]) -> dict[str, float] | None:
     if not buckets:
         return None
     return {dim: sum(v) / len(v) for dim, v in sorted(buckets.items())}
+
+
+def quality_by_arm(results: list[CaseResult]) -> dict[str, float] | None:
+    """Mean quality per instruction wrapper. Unscored cases are excluded."""
+    buckets: dict[str, list[float]] = {}
+    for r in results:
+        if r.score is not None:
+            buckets.setdefault(r.arm, []).append(r.score)
+    if not buckets:
+        return None
+    return {arm: sum(v) / len(v) for arm, v in sorted(buckets.items())}
+
+
+# Confirmed in the v2 contract open-questions; used here so a scorecard can
+# say "the extra instruction helped" vs "this model never learned the pattern"
+# vs "the extra instruction hurt a model that was already fine."
+_INSTRUCTION_FLOOR = 0.10
+_INSTRUCTION_EPS = 0.05
+_COMPARED_ARMS = ("prompt_scaffolded", "few_shot", "multi_turn")
+
+
+def classify_instruction_read(
+    baseline: float | None,
+    arm: float | None,
+    delta: float | None,
+) -> str:
+    if baseline is None or arm is None or delta is None:
+        return "insufficient_pairs"
+    if delta < -_INSTRUCTION_EPS:
+        return "over_prescriptive"
+    if baseline <= _INSTRUCTION_FLOOR and abs(delta) <= _INSTRUCTION_EPS:
+        return "not_offload_candidate"
+    if delta > _INSTRUCTION_EPS:
+        return "scaffolding_recovers"
+    if baseline >= 1.0 - _INSTRUCTION_EPS:
+        return "flat_already_capable"
+    if baseline > 0.5:
+        return "flat_already_capable"
+    return "not_offload_candidate"
+
+
+def compute_instruction_deltas(
+    results: list[CaseResult],
+    *,
+    model: str,
+    capability: str,
+) -> list[InstructionDelta]:
+    """Pair raw vs each other arm, per task (`dimension`).
+
+    Tasks with only one arm (every battery except prompt-lab) yield nothing,
+    so ordinary cells stay empty. `quality` on the cell is untouched.
+    """
+    by_task_arm: dict[tuple[str, str], list[float]] = {}
+    for r in results:
+        if not r.dimension or r.score is None:
+            continue
+        by_task_arm.setdefault((r.dimension, r.arm), []).append(r.score)
+    tasks = sorted({task for task, _arm in by_task_arm})
+    out: list[InstructionDelta] = []
+    for task in tasks:
+        arms = {arm for (t, arm) in by_task_arm if t == task}
+        if "raw" not in arms or len(arms) < 2:
+            continue
+        raw_scores = by_task_arm[(task, "raw")]
+        baseline = sum(raw_scores) / len(raw_scores)
+        for compared in _COMPARED_ARMS:
+            if compared not in arms:
+                continue
+            other = by_task_arm[(task, compared)]
+            arm_q = sum(other) / len(other)
+            delta = arm_q - baseline
+            out.append(InstructionDelta(
+                model=model, capability=capability, task=task,
+                baseline_arm="raw", compared_arm=compared,
+                baseline_quality=baseline, arm_quality=arm_q, delta=delta,
+                n_paired=min(len(raw_scores), len(other)),
+                read=classify_instruction_read(baseline, arm_q, delta),
+            ))
+    return out
 
 
 def failure_mode_counts(results: list[CaseResult]) -> dict[str, int] | None:
@@ -183,6 +275,189 @@ def _fmt(value: float | None, places: int = 2) -> str:
     return "—" if value is None else f"{value:.{places}f}"
 
 
+class ModelGlance(BaseModel):
+    """One model's roll-up across every cell in the run."""
+    model: str
+    quality: float | None
+    pass_rate: float | None      # finishes correctly
+    completeness: float | None   # produced a result (not a dead call)
+    tokens_per_s: float | None
+    ttft_p50_s: float | None
+    cases: int
+    errors: int
+    n_cells: int
+
+
+def glance_models(cells: list[Cell]) -> list[ModelGlance]:
+    """Case-weighted means. Null quality is excluded, never treated as 0."""
+    groups: dict[str, list[Cell]] = {}
+    for cell in cells:
+        groups.setdefault(cell.model, []).append(cell)
+    out: list[ModelGlance] = []
+    for model, group in groups.items():
+        cases = sum(c.cases for c in group)
+        errors = sum(c.errors for c in group)
+        q_w = [(c.quality, c.cases) for c in group if c.quality is not None and c.cases]
+        p_w = [(c.pass_rate, c.cases) for c in group if c.pass_rate is not None and c.cases]
+        s_w = [(c.tokens_per_s, c.cases) for c in group if c.tokens_per_s is not None and c.cases]
+        t_w = [(c.ttft_p50_s, c.cases) for c in group if c.ttft_p50_s is not None and c.cases]
+
+        def _wmean(pairs: list[tuple[float, int]]) -> float | None:
+            if not pairs:
+                return None
+            num = sum(v * n for v, n in pairs)
+            den = sum(n for _, n in pairs)
+            return num / den if den else None
+
+        out.append(ModelGlance(
+            model=model,
+            quality=_wmean(q_w),
+            pass_rate=_wmean(p_w),
+            completeness=(None if not cases else (cases - errors) / cases),
+            tokens_per_s=_wmean(s_w),
+            ttft_p50_s=_wmean(t_w),
+            cases=cases, errors=errors, n_cells=len(group),
+        ))
+    out.sort(key=lambda g: (-1 if g.quality is None else -g.quality, g.model))
+    return out
+
+
+def _bar(fraction: float | None, width: int = 10) -> str:
+    if fraction is None:
+        return "—"
+    filled = round(max(0.0, min(1.0, fraction)) * width)
+    return "█" * filled + "░" * (width - filled)
+
+
+def _render_glance(cells: list[Cell]) -> list[str]:
+    cards = glance_models(cells)
+    if not cards:
+        return []
+    speeds = [g.tokens_per_s for g in cards if g.tokens_per_s]
+    speed_cap = max(speeds) if speeds else 1.0
+    lines = [
+        "",
+        "## At a glance",
+        "",
+        "**How to read**",
+        "",
+        "- **Quality** — mean score on cases that actually scored. A missing score is *not* a zero.",
+        "- **Finishes** — fraction of cases the model got right (pass rate).",
+        "- **Completeness** — fraction of cases that produced a result (the endpoint answered).",
+        "- **Speed** — tokens per second. First-token wait is in the detail table.",
+        "- **Errors** — cases that never got an answer (dead target, crash). Not the same as a wrong answer.",
+        "",
+    ]
+    for g in cards:
+        speed_frac = None if g.tokens_per_s is None or not speed_cap else g.tokens_per_s / speed_cap
+        lines += [
+            f"### {g.model}",
+            "",
+            f"- Quality      `{_bar(g.quality)}`  {_fmt(g.quality)}",
+            f"- Finishes     `{_bar(g.pass_rate)}`  {_fmt(g.pass_rate)}",
+            f"- Completeness `{_bar(g.completeness)}`  {_fmt(g.completeness)}",
+            f"- Speed        `{_bar(speed_frac)}`  {_fmt(g.tokens_per_s, 0)} tok/s",
+            f"- Errors       {g.errors} of {g.cases} cases ({g.n_cells} cells)",
+            "",
+        ]
+    # Rankings only mean something with two or more models that have a number.
+    def _best(attr: str, *, higher: bool = True, fmt_places: int = 2):
+        ranked = [g for g in cards if getattr(g, attr) is not None]
+        if len(ranked) < 2:
+            return None
+        ranked.sort(key=lambda g: getattr(g, attr), reverse=higher)
+        winner = ranked[0]
+        return winner.model, _fmt(getattr(winner, attr), fmt_places)
+
+    rows = [
+        ("highest quality", _best("quality")),
+        ("best finisher", _best("pass_rate")),
+        ("most complete", _best("completeness")),
+        ("fastest", _best("tokens_per_s", fmt_places=0)),
+        ("fewest errors", _best("errors", higher=False, fmt_places=0)),
+    ]
+    if any(v is not None for _, v in rows):
+        lines += ["**Rankings**", "", "| axis | winner | value |", "|---|---|---|"]
+        for label, pair in rows:
+            if pair is None:
+                continue
+            lines.append(f"| {label} | {pair[0]} | {pair[1]} |")
+        lines.append("")
+    return lines
+
+
+def _render_theme_report(scorecard: Scorecard) -> list[str]:
+    """Champions + per-theme breakdown. Skip when no cell maps to a named suite."""
+    from gauntlet.themes import THEMES, theme_champions, theme_for_capability
+
+    by_theme: dict[str, list] = {}
+    for cell in scorecard.cells:
+        tid = theme_for_capability(cell.capability)
+        if tid:
+            by_theme.setdefault(tid, []).append(cell)
+    if not by_theme:
+        return []
+
+    # Show every concrete theme that has cells; `all` is not a heading.
+    order = [t for t in THEMES if t in by_theme]
+    champs = {c.theme: c for c in theme_champions(scorecard.cells) if c.theme in order}
+    if not champs and not order:
+        return []
+
+    lines = ["", "## Theme champions", ""]
+    if scorecard.run.themes:
+        lines.append(f"- **themes:** {', '.join(scorecard.run.themes)}")
+        lines.append("")
+    lines += [
+        "| theme | champion | quality | cells |",
+        "|---|---|---|---|",
+    ]
+    for tid in order:
+        ch = champs.get(tid)
+        title = THEMES[tid].title if tid in THEMES else tid
+        if ch is None:
+            lines.append(f"| {title} | — | — | 0 |")
+        else:
+            lines.append(
+                f"| {title} | {ch.model} | {_fmt(ch.quality)} | {ch.n_cells} |"
+            )
+    for tid in order:
+        spec = THEMES.get(tid)
+        title = spec.title if spec else tid
+        lines += ["", f"### {title}", ""]
+        if spec:
+            lines.append(spec.blurb)
+            lines.append("")
+        lines += [
+            "| model | capability | quality | pass | tok/s | cases |",
+            "|---|---|---|---|---|---|",
+        ]
+        for c in by_theme.get(tid, []):
+            lines.append(
+                "| "
+                + " | ".join([
+                    c.model, c.capability, _fmt(c.quality), _fmt(c.pass_rate),
+                    _fmt(c.tokens_per_s, 0), str(c.cases),
+                ])
+                + " |"
+            )
+    return lines
+
+
+def _with_numbered_redactions(scorecard: Scorecard) -> Scorecard:
+    """A copy for roll-ups in shared reports: each private model name becomes its
+    own `<redacted N>`, so two private models are never averaged together."""
+    aliases: dict[str, str] = {}
+    cells = []
+    for cell in scorecard.cells:
+        name = cell.model
+        if _sanitize_shared(name, key="model") != name:
+            name = aliases.setdefault(name, f"<redacted {len(aliases) + 1}>")
+        deltas = [d.model_copy(update={"model": name}) for d in cell.instruction_deltas]
+        cells.append(cell.model_copy(update={"model": name, "instruction_deltas": deltas}))
+    return scorecard.model_copy(update={"cells": cells})
+
+
 def render_markdown(scorecard: Scorecard, share: bool = False,
                     compare: list[str] | None = None) -> str:
     safe = to_dict(scorecard, share=share) if share else scorecard.model_dump()
@@ -191,8 +466,12 @@ def render_markdown(scorecard: Scorecard, share: bool = False,
         "# Gauntlet scorecard",
         "",
         f"- **run:** {run['id']}  **date:** {run['date']}  **gauntlet:** {run['gauntlet_version']}",
+        f"- **suite:** {run.get('suite', 'full')}",
         "",
     ]
+    view = _with_numbered_redactions(scorecard) if share else scorecard
+    lines.extend(_render_glance(view.cells))
+    lines += ["", "## By cell", ""]
     header = ["model", "box", "ctx", "capability", "quality", "pass", "tok/s", "ttft", "cases", "err"]
     if not share:
         header.insert(2, "target")
@@ -211,6 +490,33 @@ def render_markdown(scorecard: Scorecard, share: bool = False,
     savings = savings_summary(scorecard.cells, compare=compare or DEFAULT_COMPARE)
     if savings:
         lines.append(savings)
+
+    lines.extend(_render_theme_report(view))
+
+    delta_cells = [c for c in view.cells if c.instruction_deltas]
+    if delta_cells:
+        lines += [
+            "",
+            "## Instruction styles",
+            "",
+            ("Same task, three wrappers: raw / format-locked (`prompt_scaffolded`) / worked example (`few_shot`). "
+            "Delta is compared minus raw. A negative delta means the extra instruction **hurt** "
+            "(over-prescriptive prompts can degrade a model that already knew the pattern)."),
+            "",
+            "| model | task | raw | compared | compared quality | delta | read |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for c in delta_cells:
+            for d in c.instruction_deltas:
+                lines.append(
+                    "| "
+                    + " | ".join([
+                        c.model, d.task, _fmt(d.baseline_quality),
+                        d.compared_arm, _fmt(d.arm_quality),
+                        _fmt(d.delta), d.read,
+                    ])
+                    + " |"
+                )
 
     return "\n".join(lines) + "\n"
 

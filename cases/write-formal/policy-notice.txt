@@ -1,0 +1,1 @@
+Write a one-page-or-shorter staff notice announcing that hardware keys are required for production SSH from 1 November 2026, with registration by 15 October. Mention lockout after that date and the director-filed leave exception (max 21 days after return). Audience: mixed technical staff. Output ONLY the notice.

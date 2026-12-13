@@ -1,0 +1,1 @@
+Write a 120-180 word structured abstract (Background / Methods / Results / Limitation) for a fictional 12-week randomized trial: n=212 adults with seasonal migraine, wearable stimulator vs sham, primary endpoint monthly migraine days, active -3.4 vs sham -1.1 (p=0.01), not the 5-day clinically meaningful bar. Weak blinding. Output ONLY the abstract.

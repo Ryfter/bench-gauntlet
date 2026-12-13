@@ -1,0 +1,5 @@
+Combine the field note and the lab note into one briefing of 5-7 sentences for a manager. Include only facts present in at least one source. Mark anything the sources disagree on.
+
+Field note: The west pump tripped twice last night, both times after a 12-minute run. Operators reset it in place. No spill. They smell ozone near the cabinet.
+
+Lab note: Vibration on the west pump bearing is 2.4x the east pump. Insulation resistance is still in spec. Ozone can come from a cracked corona ring on the VFD, which would also explain short runs. Recommend inspect the VFD before another night shift. Do not keep resetting in place.

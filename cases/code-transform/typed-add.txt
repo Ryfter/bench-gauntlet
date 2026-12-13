@@ -1,0 +1,4 @@
+Add Python 3 type hints: a and b are int, return int. Do not change behavior. Output ONLY the function.
+
+def add(a, b):
+    return a + b

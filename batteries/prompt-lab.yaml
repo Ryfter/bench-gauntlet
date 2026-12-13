@@ -1,0 +1,172 @@
+capability: prompt-lab
+context_floor: 0
+max_tokens: 256
+# Same eight tasks, three instruction wrappers. Scoring is identical
+# across arms so a scorecard delta is about the prompt, not the job.
+cases:
+  - id: sentiment-bare
+    prompt_file: cases/prompt-lab/sentiment.bare.txt
+    scoring: exact
+    dimension: sentiment
+    arm: raw
+    tier: T1
+    expect: "negative"
+  - id: sentiment-format-locked
+    prompt_file: cases/prompt-lab/sentiment.format_locked.txt
+    scoring: exact
+    dimension: sentiment
+    arm: prompt_scaffolded
+    tier: T1
+    expect: "negative"
+  - id: sentiment-few-shot
+    prompt_file: cases/prompt-lab/sentiment.few_shot.txt
+    scoring: exact
+    dimension: sentiment
+    arm: few_shot
+    tier: T1
+    expect: "negative"
+  - id: routing-bare
+    prompt_file: cases/prompt-lab/routing.bare.txt
+    scoring: exact
+    dimension: routing
+    arm: raw
+    tier: T1
+    expect: "billing"
+  - id: routing-format-locked
+    prompt_file: cases/prompt-lab/routing.format_locked.txt
+    scoring: exact
+    dimension: routing
+    arm: prompt_scaffolded
+    tier: T1
+    expect: "billing"
+  - id: routing-few-shot
+    prompt_file: cases/prompt-lab/routing.few_shot.txt
+    scoring: exact
+    dimension: routing
+    arm: few_shot
+    tier: T1
+    expect: "billing"
+  - id: contact-bare
+    prompt_file: cases/prompt-lab/contact.bare.txt
+    scoring: json-schema
+    dimension: contact
+    arm: raw
+    tier: T1
+    schema_file: cases/prompt-lab/contact.schema.json
+  - id: contact-format-locked
+    prompt_file: cases/prompt-lab/contact.format_locked.txt
+    scoring: json-schema
+    dimension: contact
+    arm: prompt_scaffolded
+    tier: T1
+    schema_file: cases/prompt-lab/contact.schema.json
+  - id: contact-few-shot
+    prompt_file: cases/prompt-lab/contact.few_shot.txt
+    scoring: json-schema
+    dimension: contact
+    arm: few_shot
+    tier: T1
+    schema_file: cases/prompt-lab/contact.schema.json
+  - id: amount-bare
+    prompt_file: cases/prompt-lab/amount.bare.txt
+    scoring: exact
+    dimension: amount
+    arm: raw
+    tier: T1
+    expect: "128.50"
+  - id: amount-format-locked
+    prompt_file: cases/prompt-lab/amount.format_locked.txt
+    scoring: exact
+    dimension: amount
+    arm: prompt_scaffolded
+    tier: T1
+    expect: "128.50"
+  - id: amount-few-shot
+    prompt_file: cases/prompt-lab/amount.few_shot.txt
+    scoring: exact
+    dimension: amount
+    arm: few_shot
+    tier: T1
+    expect: "128.50"
+  - id: commit-bare
+    prompt_file: cases/prompt-lab/commit.bare.txt
+    scoring: conventional-commit
+    dimension: commit
+    arm: raw
+    tier: T1
+  - id: commit-format-locked
+    prompt_file: cases/prompt-lab/commit.format_locked.txt
+    scoring: conventional-commit
+    dimension: commit
+    arm: prompt_scaffolded
+    tier: T1
+  - id: commit-few-shot
+    prompt_file: cases/prompt-lab/commit.few_shot.txt
+    scoring: conventional-commit
+    dimension: commit
+    arm: few_shot
+    tier: T1
+  - id: arithmetic-bare
+    prompt_file: cases/prompt-lab/arithmetic.bare.txt
+    scoring: exact
+    dimension: arithmetic
+    arm: raw
+    tier: T1
+    expect: "36"
+  - id: arithmetic-format-locked
+    prompt_file: cases/prompt-lab/arithmetic.format_locked.txt
+    scoring: exact
+    dimension: arithmetic
+    arm: prompt_scaffolded
+    tier: T1
+    expect: "36"
+  - id: arithmetic-few-shot
+    prompt_file: cases/prompt-lab/arithmetic.few_shot.txt
+    scoring: exact
+    dimension: arithmetic
+    arm: few_shot
+    tier: T1
+    expect: "36"
+  - id: third-token-bare
+    prompt_file: cases/prompt-lab/third-token.bare.txt
+    scoring: exact
+    dimension: third-token
+    arm: raw
+    tier: T1
+    expect: "bridge"
+  - id: third-token-format-locked
+    prompt_file: cases/prompt-lab/third-token.format_locked.txt
+    scoring: exact
+    dimension: third-token
+    arm: prompt_scaffolded
+    tier: T1
+    expect: "bridge"
+  - id: third-token-few-shot
+    prompt_file: cases/prompt-lab/third-token.few_shot.txt
+    scoring: exact
+    dimension: third-token
+    arm: few_shot
+    tier: T1
+    expect: "bridge"
+  - id: kv-bare
+    prompt_file: cases/prompt-lab/kv.bare.txt
+    scoring: exact
+    dimension: kv
+    arm: raw
+    tier: T1
+    expect: "priority=high"
+  - id: kv-format-locked
+    prompt_file: cases/prompt-lab/kv.format_locked.txt
+    scoring: exact
+    dimension: kv
+    arm: prompt_scaffolded
+    tier: T1
+    expect: "priority=high"
+  - id: kv-few-shot
+    prompt_file: cases/prompt-lab/kv.few_shot.txt
+    scoring: exact
+    dimension: kv
+    arm: few_shot
+    tier: T1
+    expect: "priority=high"
+weights: { quality: 1.0 }

@@ -1,0 +1,35 @@
+capability: synthesize
+context_floor: 0
+max_tokens: 1024
+cases:
+  - id: three-prices
+    prompt_file: cases/synthesize/three-prices.txt
+    scoring: exact
+    expect: '17225.50'
+    tier: T2
+    dimension: grounded-merge
+  - id: agreed-date
+    prompt_file: cases/synthesize/agreed-date.txt
+    scoring: exact
+    expect: '2026-10-08'
+    tier: T2
+    dimension: grounded-merge
+  - id: reviews
+    prompt_file: cases/synthesize/reviews.txt
+    scoring: judge
+    rubric: "Score 0-1: 4-6 sentences that (1) all three agree the fence is square and dust collection is weak, (2) note the split on noise at higher speed vs speed 3, (3) mention the push stick as a single-review detail, (4) do not invent features."
+    tier: T3
+    dimension: multi-source
+  - id: briefing
+    prompt_file: cases/synthesize/briefing.txt
+    scoring: judge
+    rubric: "Score 0-1: 5-7 sentences covering two trips after ~12-minute runs, no spill, ozone smell, 2.4x vibration, insulation still in spec, VFD corona-ring hypothesis, and the lab's 'do not keep resetting' recommendation. Disagreement/emphasis should be visible. No invented measurements."
+    tier: T3
+    dimension: multi-source
+  - id: invoice-email
+    prompt_file: cases/synthesize/invoice-email.txt
+    scoring: judge
+    rubric: "Score 0-1: states both $2,440.00 (2 Aug invoice) and $2,240.00 (5 Aug email), notes the email is later, notes a credit waits on SOW rate confirmation, and does not declare the email the legal winner. No invented totals."
+    tier: T3
+    dimension: conflict
+weights: { quality: 1.0 }

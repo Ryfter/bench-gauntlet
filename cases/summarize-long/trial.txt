@@ -1,0 +1,7 @@
+Summarize this fictional trial note in 5-7 sentences. Include n, the primary endpoint, the result, the subgroup, and the limitation.
+
+Harborlane Clinic enrolled 212 adults with seasonal migraine in a 12-week randomized trial of a once-weekly wearable stimulator versus a sham device. Primary endpoint: change in monthly migraine days from baseline. Active arm: -3.4 days (n=106). Sham: -1.1 days (n=106). The difference was statistically significant (p=0.01) but smaller than the 5-day drop the protocol called clinically meaningful.
+
+A pre-specified subgroup of participants with aura (n=48 active / 51 sham) saw a -4.8 vs -1.0 day change. No serious device-related adverse events. Six people in the active arm dropped for skin irritation.
+
+Limitation: everyone knew when the device buzzed, so blinding was weak. Authors recommend a quieter sham and a 24-week follow-up before any clinical claim.
