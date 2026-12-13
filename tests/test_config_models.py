@@ -73,3 +73,14 @@ def test_require_runnable_target_fails_closed_for_busy_box():
     cfg.boxes[0].busy = True
     with pytest.raises(errors.BoxBusy):
         cfg.require_runnable_target("box-a-lmstudio")
+
+
+@pytest.mark.parametrize(("section", "rows", "message"), [
+    ("boxes", [{"id": "box-a", "hardware": "h", "vram_gb": 8}] * 2, "duplicate box"),
+    ("targets", [{"name": "box-a", "base_url": "http://203.0.113.10:1", "box": "box-a"}] * 2,
+     "duplicate target"),
+])
+def test_duplicate_names_are_rejected(section, rows, message):
+    data = {"boxes": [{"id": "box-a", "hardware": "h", "vram_gb": 8}], section: rows}
+    with pytest.raises(ValidationError, match=message):
+        GauntletConfig.model_validate(data)

@@ -44,6 +44,12 @@ class GauntletConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_references(self) -> "GauntletConfig":
+        # Lookups take the first match, so a duplicate would hide a `busy: true` entry.
+        for kind, names in (("box id", [box.id for box in self.boxes]),
+                            ("target name", [target.name for target in self.targets])):
+            duplicates = sorted({name for name in names if names.count(name) > 1})
+            if duplicates:
+                raise ValueError(f"duplicate {kind}(s): {', '.join(map(repr, duplicates))}")
         target_names = {target.name for target in self.targets}
         box_ids = {box.id for box in self.boxes}
         for target in self.targets:
