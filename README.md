@@ -161,8 +161,12 @@ cp targets.example.yaml targets.yaml                 # then edit; targets.yaml i
 # 4. Run the batteries and write a scorecard
 .venv/Scripts/gauntlet run --out scorecards/$(date +%F).json
 
-# 5. Read it
+# 5. Read it (Markdown to the terminal, or an offline HTML report with cost calculator)
 .venv/Scripts/gauntlet report scorecards/$(date +%F).json
+.venv/Scripts/gauntlet report scorecards/$(date +%F).json --html-out scorecards/$(date +%F).html
+
+# Quick smoke test (1 case × fast batteries) before an overnight run
+.venv/Scripts/gauntlet run --smoke --out scorecards/smoke.json
 ```
 
 ### Configuration
@@ -180,13 +184,13 @@ variables only** — never in YAML.
 | command | what it does |
 |---|---|
 | `gauntlet targets` | list configured targets + models (metadata only, no model loads) |
-| `gauntlet run` | sequence the work matrix and run batteries against live targets; resumable (`--resume <run-id>`) |
+| `gauntlet run` | sequence the work matrix and run batteries against live targets; resumable (`--resume <run-id>`); `--smoke` for a fast endpoint check |
 | `gauntlet orchestrate` | run batteries across multiple targets in parallel; prints a compact summary table |
 | `gauntlet depth` | measure effective context via needle-at-depth retrieval (special battery) |
 | `gauntlet embed` | evaluate an embedding model by retrieval recall@k |
 | `gauntlet baseline` | opt-in frontier comparison (gated by `GAUNTLET_FRONTIER_API_KEY`) |
 | `gauntlet add-case` | interactively add a new test case to an existing battery |
-| `gauntlet report` | render a scorecard JSON to Markdown (`--share` to sanitize) |
+| `gauntlet report` | render a scorecard JSON to Markdown; `--html` / `--html-out` for an offline interactive HTML report with a monthly local-vs-cloud cost calculator (`--share` to sanitize; `--compare` to pick frontier tiers) |
 
 See [batteries/README.md](batteries/README.md) for how to author a battery.
 
@@ -236,7 +240,7 @@ endpoints, and scores never ship with the engine. Concretely:
   → OS user-config dir (`%APPDATA%\gauntlet\` / `~/.config/gauntlet/`) →
   repo-local `./targets.yaml` (gitignored fallback only).
 - The scorecard schema has no base_url/IP field; `--share` drops the hostname; a
-  pre-write leak guard rejects any IP/URL in emitted output.
+  pre-write leak guard rejects any IP/URL in emitted JSON **and HTML** reports.
 - In docs and tests, use placeholders (`<box-b-host>`) and TEST-NET addresses
   (`203.0.113.0/24`) — never a real host.
 
