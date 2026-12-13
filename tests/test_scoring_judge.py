@@ -34,13 +34,34 @@ def test_parse_verdict_strips_think_tags():
 
 def test_parse_verdict_strips_think_tags_with_inner_braces():
     text = "<think>I'll use {rubric} carefully to decide {score: high}</think>{\"score\": 0.5}"
-    score, passed = parse_verdict(text)
+    score, _passed = parse_verdict(text)
     assert score == 0.5
 
 
 def test_parse_verdict_bad_json_raises():
     with pytest.raises(ValueError):
         parse_verdict("not a verdict")
+
+
+def test_parse_verdict_rejects_non_finite_score():
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": "NaN"}')
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": Infinity}')
+
+
+def test_parse_verdict_rejects_string_passed_and_coercive_types():
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": 0, "passed": "false"}')
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": true}')
+
+
+def test_parse_verdict_rejects_contradictory_pass_flag():
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": 0, "passed": true}')
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": 1, "passed": false}')
 
 
 def test_select_judge_avoids_same_family():

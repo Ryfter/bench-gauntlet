@@ -3,6 +3,7 @@ import json
 from typer.testing import CliRunner
 
 from gauntlet.cli import app
+from tests.helpers import sse
 
 runner = CliRunner()
 
@@ -21,7 +22,21 @@ def _config(tmp_path, port=65000):
     return cfg
 
 
-def test_depth_command_unreachable_writes_zero_curve(tmp_path, monkeypatch):
+def test_depth_command_unreachable_writes_unscored_curve(tmp_path, monkeypatch):
+    import gauntlet.client as client_mod
+    from gauntlet import errors
+
+    class UnreachableClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def chat(self, *args, **kwargs):
+            raise errors.Unreachable("injected unreachable target")
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(client_mod, "OpenAIClient", UnreachableClient)
     monkeypatch.chdir(tmp_path)
     cfg = _config(tmp_path)
     out = tmp_path / "depth.json"
@@ -30,8 +45,24 @@ def test_depth_command_unreachable_writes_zero_curve(tmp_path, monkeypatch):
                                  "--out", str(out)])
     assert result.exit_code == 0, result.output
     data = json.loads(out.read_text(encoding="utf-8"))
-    # unreachable -> no retrieval -> effective_90pct 0, but the command still emits.
-    assert data["context_depth"][0]["effective_90pct"] == 0
+    assert data["context_depth"][0]["effective_90pct"] is None
+    assert data["context_depth"][0]["scored_coverage"] == 0.0
+
+
+def test_embed_command_rejects_k_covering_the_corpus(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cfg = _config(tmp_path)
+    corpus = tmp_path / "corpus.yaml"
+    corpus.write_text(
+        "corpus: [a, b, c]\nqueries: [q]\nrelevant: [0]\n",
+        encoding="utf-8",
+    )
+    result = runner.invoke(app, [
+        "embed", "--config", str(cfg), "--target", "box-b",
+        "--model", "nomic-embed", "--corpus", str(corpus), "--k", "3",
+    ])
+    assert result.exit_code != 0
+    assert "k" in result.output.lower()
 
 
 def test_embed_command_missing_corpus_exits_cleanly(tmp_path, monkeypatch):
@@ -88,8 +119,7 @@ def test_baseline_with_key_runs_and_writes_gaps(tmp_path, monkeypatch):
 
     def fake_client(base_url, api_key=None):
         def handler(request):
-            return httpx.Response(200, json={"choices": [{"message": {"content": "feat: add x"}}],
-                                             "usage": {"completion_tokens": 4}})
+            return httpx.Response(200, text=sse("feat: add x", completion_tokens=4))
         from gauntlet.client import OpenAIClient
         return OpenAIClient(base_url=base_url, transport=httpx.MockTransport(handler))
     monkeypatch.setattr(cli_mod, "_frontier_client", fake_client, raising=False)

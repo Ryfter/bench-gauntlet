@@ -5,13 +5,12 @@ from __future__ import annotations
 
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
-from pathlib import Path
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from gauntlet import __version__
+from gauntlet import __version__, errors
 from gauntlet.models import Cell, RunMeta
-from gauntlet.runner import RunPaths, execute_plan, write_meta
+from gauntlet.runner import RunPaths, execute_plan, validate_run_component, write_meta
 
 if TYPE_CHECKING:
     from gauntlet.battery import Battery
@@ -20,8 +19,8 @@ if TYPE_CHECKING:
 
 def _run_target(
     target_name: str,
-    config: "GauntletConfig",
-    batteries: list["Battery"],
+    config: GauntletConfig,
+    batteries: list[Battery],
     run_id: str,
     base_dir: str,
     api_key: str | None,
@@ -32,7 +31,7 @@ def _run_target(
     target_cfg = config.model_copy(update={
         "models": [m for m in config.models if m.target == target_name]
     })
-    paths = RunPaths(Path("scorecards") / run_id / target_name)
+    paths = RunPaths.for_run_id(run_id, namespace=target_name)
 
     def factory(base_url: str) -> OpenAIClient:
         return OpenAIClient(base_url=base_url, api_key=api_key)
@@ -41,7 +40,7 @@ def _run_target(
                          client_factory=factory)
     meta = RunMeta(
         id=run_id,
-        date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        date=datetime.now(UTC).strftime("%Y-%m-%d"),
         gauntlet_version=__version__,
     )
     write_meta(paths, meta)
@@ -49,8 +48,8 @@ def _run_target(
 
 
 def orchestrate(
-    config: "GauntletConfig",
-    batteries: list["Battery"],
+    config: GauntletConfig,
+    batteries: list[Battery],
     run_id: str,
     base_dir: str,
     api_key: str | None,
@@ -60,7 +59,10 @@ def orchestrate(
 
     progress_cb(target_name, n_cells, error) is called as each target finishes.
     """
+    validate_run_component(run_id)
     target_names = list(dict.fromkeys(m.target for m in config.models))
+    if not target_names:
+        raise errors.GauntletError("config has no runnable models")
     all_cells: list[Cell] = []
 
     with ThreadPoolExecutor(max_workers=len(target_names)) as pool:
@@ -76,8 +78,10 @@ def orchestrate(
                 if progress_cb:
                     progress_cb(target, len(cells), None)
             except Exception as exc:
-                if progress_cb:
-                    progress_cb(target, 0, exc)
+                # With no callback the failure has nowhere to go, so it propagates.
+                if progress_cb is None:
+                    raise
+                progress_cb(target, 0, exc)
 
     return all_cells
 
@@ -100,7 +104,18 @@ def compact_summary(cells: list[Cell]) -> str:
     rows = [header, sep]
 
     for cap in sorted(by_cap):
-        best = max(by_cap[cap], key=lambda c: (c.quality or 0, c.pass_rate or 0))
+        best = sorted(
+            by_cap[cap],
+            key=lambda c: (
+                -(c.quality or 0),
+                -(c.pass_rate or 0),
+                # Final tie-breaker is lexicographic and independent of
+                # as_completed / input order.
+                c.model,
+                c.box,
+                c.context,
+            ),
+        )[0]
         tps = f"{best.tokens_per_s:.0f}" if best.tokens_per_s else "—"
         model = best.model
         if len(model) > col_model:

@@ -1,3 +1,5 @@
+import pytest
+
 from gauntlet.scoring.schema import (
     compilable_code_match,
     conventional_commit_match,
@@ -38,3 +40,8 @@ def test_compilable_code_match_python():
 
 def test_compilable_code_strips_fences():
     assert compilable_code_match("```python\nx = 1\n```", lang="python") is True
+
+
+@pytest.mark.parametrize("output", ["", "   \n", "```python\n```"])
+def test_compilable_code_rejects_empty_output(output):
+    assert compilable_code_match(output, lang="python") is False

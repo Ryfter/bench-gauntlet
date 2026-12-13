@@ -9,6 +9,8 @@ The core (approx_tokens/build_haystack/score_retrieval/effective_context) is pur
 and unit-tested; `run_context_depth` is the only part that touches the network."""
 from __future__ import annotations
 
+import secrets
+
 from gauntlet import errors
 from gauntlet.models import ContextDepth
 
@@ -46,7 +48,7 @@ def build_haystack(
 
 
 def score_retrieval(output: str, answer: str = DEFAULT_ANSWER) -> bool:
-    return answer.lower() in output.lower()
+    return output.strip().casefold() == answer.strip().casefold()
 
 
 def effective_context(samples: list[tuple[int, float]], threshold: float = 0.9) -> int:
@@ -62,21 +64,31 @@ def run_context_depth(
     lengths: list[int],
     depths: list[float] | None = None,
 ) -> ContextDepth:
-    """Sweep context lengths x needle depths, retrieve, and reduce to effective_90pct.
+    """Sweep context lengths × needle depths, retrieve, and reduce to effective_90pct.
     A length's accuracy is the mean over depths. Transport failures count as misses
     (accuracy contribution 0) so the run never aborts."""
     depths = depths or [0.1, 0.5, 0.9]
     samples: list[tuple[int, float]] = []
+    total_probes = len(lengths) * len(depths)
+    scored_probes = 0
     for length in lengths:
         hits = 0
+        scored_at_length = 0
         for depth in depths:
-            prompt = build_haystack(length, depth)
+            answer = f"GAUNTLET-{secrets.token_hex(16)}"
+            needle = f"Important: the secret passcode for the vault is {answer}. Remember it."
+            prompt = build_haystack(length, depth, needle=needle)
             try:
                 reply = client.chat(model=model, prompt=prompt, max_tokens=32)
             except errors.GauntletError:
                 continue
-            if score_retrieval(reply.text):
+            scored_probes += 1
+            scored_at_length += 1
+            if score_retrieval(reply.text, answer):
                 hits += 1
-        samples.append((length, hits / len(depths)))
+        if scored_at_length == len(depths):
+            samples.append((length, hits / scored_at_length))
     return ContextDepth(model=model, advertised=advertised,
-                        effective_90pct=effective_context(samples))
+                        effective_90pct=(effective_context(samples) if samples else None),
+                        scored_coverage=(scored_probes / total_probes
+                                         if total_probes else None))
