@@ -15,28 +15,18 @@ from pydantic import BaseModel, Field
 from gauntlet.battery import Battery
 from gauntlet.config import GauntletConfig
 
-# Size and role suffixes are not a different family. Repeated so
-# `qwen3-coder-30b` and `gemma-4-31b-it` both reduce to the stem.
-_TRAILING_SIZE_OR_ROLE = re.compile(
-    r"(?:[-_.](?:\d+(?:\.\d+)?b|it|instruct|chat|coder|heretic|vision))+$",
-    re.IGNORECASE,
-)
-
 
 def model_family(model_id: str) -> str:
     """Coarse family key so a judge never grades its own family.
 
-    Ollama ids (`gemma3:1b`) and LM Studio ids (`google/gemma-4-31b`) collapse
-    to the same stem. A size or role suffix is not a different family.
+    The leading letters of the name, without publisher or `:tag`, so
+    `gemma3:1b` and `google/gemma-4-31b` are both `gemma`. Deliberately broad:
+    over-matching leaves a case unscored, under-matching breaks scoring honesty.
+    A renamed derivative (dolphin built on llama) is not detectable from its id.
     """
-    stem = model_id.split(":", 1)[0].rsplit("/", 1)[-1].lower()
-    previous = None
-    while stem and stem != previous:
-        previous = stem
-        stem = _TRAILING_SIZE_OR_ROLE.sub("", stem)
-        stem = re.sub(r"[-_.]\d+$", "", stem)
-        stem = re.sub(r"\d+$", "", stem)
-    return stem or model_id.split(":", 1)[0].lower()
+    name = model_id.split(":", 1)[0].rsplit("/", 1)[-1].lower()
+    stem = re.match(r"[a-z]+", name)
+    return stem.group() if stem else name
 
 
 class PlannedCell(BaseModel):

@@ -1,6 +1,7 @@
+import pytest
+
 from gauntlet.battery import Battery, Case
 from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
-from gauntlet.scoring.judge import select_judge
 from gauntlet.sequencer import (
     build_cells,
     estimate_footprint_gb,
@@ -30,14 +31,19 @@ def _batteries():
     ]
 
 
-def test_model_family_collapses_tags_orgs_and_sizes():
-    assert model_family("gemma3:1b") == "gemma"
-    assert model_family("dolphin3:8b") == "dolphin"
-    assert model_family("plain-model") == "plain-model"
-    assert model_family("google/gemma-4-31b") == model_family("google/gemma-4-12b") == "gemma"
-    assert model_family("qwen/qwen3-coder-30b") == model_family("qwen/qwen3-8b") == "qwen"
-    same = model_family("google/gemma-4-31b")
-    assert select_judge([("google/gemma-4-12b", model_family("google/gemma-4-12b"))], same) is None
+@pytest.mark.parametrize(("model_id", "family"), [
+    ("gemma3:1b", "gemma"),
+    ("google/gemma-4-31b", "gemma"),
+    ("qwen/qwen3-coder-30b", "qwen"),
+    ("qwen2.5:7b", "qwen"),
+    ("llama-3.2-1b", "llama"),
+    ("microsoft/phi-4-mini-instruct", "phi"),
+    ("hf.co/someone/Llama-3-GGUF:Q4_K_M", "llama"),
+    ("plain-model", "plain"),
+    ("123", "123"),
+])
+def test_model_family_ignores_org_version_size_and_role(model_id, family):
+    assert model_family(model_id) == family
 
 
 def test_build_cells_applies_context_floor():

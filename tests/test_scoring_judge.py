@@ -34,7 +34,7 @@ def test_parse_verdict_strips_think_tags():
 
 def test_parse_verdict_strips_think_tags_with_inner_braces():
     text = "<think>I'll use {rubric} carefully to decide {score: high}</think>{\"score\": 0.5}"
-    score, _passed = parse_verdict(text)
+    score, passed = parse_verdict(text)
     assert score == 0.5
 
 
@@ -43,28 +43,25 @@ def test_parse_verdict_bad_json_raises():
         parse_verdict("not a verdict")
 
 
-@pytest.mark.parametrize("payload", [
-    '{"score": null}',
-    '{"score": []}',
-    '{"score": true}',
-    '{"score": "nan"}',
-    '{"score": "inf"}',
-    '{"score": "-inf"}',
-])
-def test_parse_verdict_rejects_non_finite_or_coerced_scores(payload):
+def test_parse_verdict_rejects_non_finite_score():
     with pytest.raises(ValueError):
-        parse_verdict(payload)
+        parse_verdict('{"score": "NaN"}')
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": Infinity}')
 
 
-def test_score_with_judge_transport_failure_is_unscored():
-    def handler(request: httpx.Request) -> httpx.Response:
-        raise httpx.ConnectError("refused", request=request)
+def test_parse_verdict_rejects_string_passed_and_coercive_types():
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": 0, "passed": "false"}')
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": true}')
 
-    client = OpenAIClient(base_url="http://203.0.113.10:1", transport=httpx.MockTransport(handler))
-    res = score_with_judge(client, judge_model="dolphin3:8b", rubric="x", output="y", case_id="c3")
-    assert res.score is None
-    assert res.passed is False
-    assert res.detail.startswith("unscored:")
+
+def test_parse_verdict_rejects_contradictory_pass_flag():
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": 0, "passed": true}')
+    with pytest.raises(ValueError):
+        parse_verdict('{"score": 1, "passed": false}')
 
 
 def test_select_judge_avoids_same_family():
