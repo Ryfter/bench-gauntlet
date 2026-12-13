@@ -9,12 +9,12 @@ reputation or vibes.
 > endpoint. No dependency on any other repo. Routers and agents can use the scores
 > to pick local LLMs: see [scorecard consumption](docs/scorecard-consumption.md).
 
-**Version:** 0.6.0 — full-spec build (phases 0–10) plus post-release additions:
-think-tag stripping for thinking models, parallel `orchestrate` command, SSE streaming
-with TTFT measurement, token-usage and cost-savings metrics, 15 capability batteries
-(code, classify, extract, reason, summarize, synthesize, write in three registers,
-OCR repair, and a prompt-lab that scores instruction wrappers), and `gauntlet add-case`
-for interactive battery authoring.
+**Version:** 0.7.0 — 16 capability batteries (code, classify, extract, reason, judge,
+summarize, synthesize, write in three registers, OCR repair, and a prompt-lab that
+scores instruction wrappers), quick / medium / full run sizes, themed suites, execution
+scoring for code, one model per machine across several machines, an offline HTML report
+with a cost calculator, and `gauntlet add-case` for battery authoring. See
+[CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -236,7 +236,7 @@ its cells. The frontier baseline never runs without `GAUNTLET_FRONTIER_API_KEY` 
 ## The scorecard contract
 
 ```jsonc
-{ "run": { "id": "...", "date": "...", "gauntlet_version": "0.6.0" },
+{ "run": { "id": "...", "date": "...", "gauntlet_version": "0.7.0" },
   "cells": [ { "model": "gemma3:1b", "box": "RTX 2070 Super laptop", "context": 4096,
                "capability": "commit-msg", "quality": 0.88, "pass_rate": 0.86,
                "latency_p50_s": 2.1, "tokens_per_s": 38, "ttft_p50_s": null,
