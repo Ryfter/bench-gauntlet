@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Config loading rejects duplicate box ids and target names; `orchestrate()` without a
+  progress callback now raises a target's failure instead of dropping it.
+
 ### Offline HTML report, cost calculator, and smoke runs
 - `gauntlet report --html` / `--html-out` — self-contained interactive HTML (no CDN) with per-capability hardware winners and a monthly local-vs-cloud cost calculator; `--compare` overrides frontier tiers; leak guard covers HTML.
   `--share` redacts HTML the same way as JSON, frontier baseline cells are left out, and

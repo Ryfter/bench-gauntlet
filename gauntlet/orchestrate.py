@@ -78,8 +78,10 @@ def orchestrate(
                 if progress_cb:
                     progress_cb(target, len(cells), None)
             except Exception as exc:
-                if progress_cb:
-                    progress_cb(target, 0, exc)
+                # With no callback the failure has nowhere to go, so it propagates.
+                if progress_cb is None:
+                    raise
+                progress_cb(target, 0, exc)
 
     return all_cells
 
