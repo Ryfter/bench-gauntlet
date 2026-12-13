@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `--share` no longer redacts plain model ids such as `llama-3.2-1b`; names that are
+  not clearly models are still redacted.
+
 - CI runs ruff and mypy; `httpx` imports outside the listed modules fail lint.
 
 - Judge same-family exclusion now ignores publisher, version, size and role in model ids,
