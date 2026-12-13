@@ -68,7 +68,7 @@ class OpenAIClient:
         # the check has to live. A server-side tool or web-search call would be
         # scored as though the model produced it.
         integrity.assert_request_is_tool_free(payload)
-        start = time.monotonic()
+        start = time.perf_counter()
         try:
             with self._http.stream("POST", "/v1/chat/completions", json=payload) as resp:
                 resp.raise_for_status()
@@ -142,7 +142,7 @@ class OpenAIClient:
                         saw_terminal_event = True
                     if content:
                         if ttft_s is None:
-                            ttft_s = time.monotonic() - start
+                            ttft_s = time.perf_counter() - start
                         chunks.append(content)
                 if not saw_valid_choice or not saw_terminal_event:
                     raise errors.Unreachable("target returned a malformed chat stream")
@@ -158,7 +158,7 @@ class OpenAIClient:
             # hours of completed work -- the runner records it and carries on.
             raise errors.Unreachable(
                 f"target stream interrupted ({type(exc).__name__})") from exc
-        latency = time.monotonic() - start
+        latency = time.perf_counter() - start
         return ChatResult(
             text="".join(chunks),
             prompt_tokens=usage.get("prompt_tokens"),
