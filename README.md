@@ -267,6 +267,18 @@ Live tests are opt-in and metadata-only or headless-box-only:
 `GAUNTLET_LIVE_OLLAMA=http://<box-b-host>:11434 .venv/Scripts/python -m pytest -m live`.
 Never point inference tests at a box someone is gaming on.
 
+<!-- local-ai-benchmark-suite:start -->
+## Local AI Benchmark Suite
+
+Part of a three-repo suite for benchmarking local AI models on your own hardware and your own files:
+
+| Repo | What it benchmarks |
+|---|---|
+| **[ocr-bench](https://github.com/Ryfter/ocr-bench)** | Local OCR & PDF-to-Markdown: benchmarks local PDF-to-Markdown and OCR engines on your own documents, scoring quality (unit checks, text similarity, tables, math, scholarly references, optional VLM judge) alongside warm latency, Total Wall, and VRAM/RSS. |
+| **[asr-bench](https://github.com/Ryfter/asr-bench)** | Local Speech-to-Text (ASR): benchmarks local speech recognition models on your own audio files with CLI execution and Markdown scorecards. |
+| **[bench-gauntlet](https://github.com/Ryfter/bench-gauntlet)** | Local LLMs: standalone, privacy-aware benchmarking harness for OpenAI-compatible endpoints that empirically rates which local LLM is best at which job and at what resource cost on your hardware. |
+<!-- local-ai-benchmark-suite:end -->
+
 ## License
 
 See [LICENSE](LICENSE).
