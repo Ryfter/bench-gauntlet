@@ -156,3 +156,15 @@ def test_openai_client_require_key_propagates_stripped_value():
     )
     client.chat(model="m", prompt="hi")
     assert seen["authorization"] == "Bearer sk-test"
+
+
+def test_latency_does_not_depend_on_the_coarse_monotonic_clock(monkeypatch):
+    # Windows before 3.13 ticks monotonic() every ~15 ms: a fast reply read as 0 s.
+    monkeypatch.setattr("time.monotonic", lambda: 100.0)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=sse("ok", completion_tokens=1))
+
+    client = OpenAIClient(base_url="http://w:1", transport=httpx.MockTransport(handler))
+    reply = client.chat(model="m", prompt="p", max_tokens=1)
+    assert reply.latency_s > 0
