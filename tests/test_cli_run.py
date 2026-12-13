@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from typer.testing import CliRunner
@@ -82,12 +83,18 @@ def test_run_unreachable_target_writes_scorecard_and_does_not_crash(tmp_path, mo
     assert not (tmp_path / "scorecards" / "test-run").exists()
 
 
+def _plain(text: str) -> str:
+    """Help output is coloured on CI, which splits option names apart."""
+    return re.sub(r"\x1b\[[0-9;]*m", "", text)
+
+
 def test_run_help_lists_planner_option():
     result = runner.invoke(app, ["run", "--help"])
     assert result.exit_code == 0, result.output
-    assert "--planner" in result.output
-    assert "sequencer" in result.output
-    assert "toc" in result.output
+    text = _plain(result.output)
+    assert "--planner" in text
+    assert "sequencer" in text
+    assert "toc" in text
 
 
 def test_run_unknown_planner_exits_nonzero(tmp_path, monkeypatch):
@@ -158,7 +165,7 @@ def test_themes_command_lists_suites():
 def test_run_help_lists_theme_option():
     result = runner.invoke(app, ["run", "--help"])
     assert result.exit_code == 0, result.output
-    assert "--theme" in result.output
+    assert "--theme" in _plain(result.output)
 
 
 def test_run_unknown_theme_exits_nonzero():
