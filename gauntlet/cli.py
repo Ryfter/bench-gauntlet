@@ -54,19 +54,30 @@ def report(
     scorecard_json: str = typer.Argument(..., help="Path to a scorecard JSON file"),
     share: bool = typer.Option(False, "--share", help="Drop hostname labels for sharing"),
     json_out: str = typer.Option(None, "--json-out", help="Also write sanitized JSON here"),
+    html: bool = typer.Option(False, "--html", help="Write an offline interactive HTML report next to the JSON"),
+    html_out: str = typer.Option(None, "--html-out", help="Write offline interactive HTML report to this path"),
+    compare: list[str] = typer.Option(None, "--compare", help="Frontier tier ids for cost comparison (repeatable)"),
 ) -> None:
     """Render a Markdown report from a scorecard JSON (optionally sanitized for sharing)."""
     import json as _json
     from pathlib import Path
 
     from gauntlet.models import Scorecard
+    from gauntlet.report_html import write_html
     from gauntlet.scorecard import render_markdown, write_json
 
     data = _json.loads(Path(scorecard_json).read_text(encoding="utf-8"))
     sc = Scorecard.model_validate(data)
-    typer.echo(render_markdown(sc, share=share))
+    compare_list = list(compare) if compare else None
+    typer.echo(render_markdown(sc, share=share, compare=compare_list))
     if json_out:
         write_json(sc, json_out, share=share)
+    html_path = html_out
+    if html and not html_path:
+        html_path = str(Path(scorecard_json).with_suffix(".html"))
+    if html_path:
+        write_html(sc, html_path, share=share, compare=compare_list)
+        typer.echo(f"HTML report written to {html_path}")
 
 
 @app.command()
@@ -79,6 +90,7 @@ def run(
     resume_id: str = typer.Option(None, "--resume", help="Resume an existing run id (skip completed cells)"),
     run_id: str = typer.Option(None, "--run-id", help="Run id (default: timestamp)"),
     share: bool = typer.Option(False, "--share", help="Drop hostname labels in the written scorecard"),
+    smoke: bool = typer.Option(False, "--smoke", help="Fast smoke run: tiny battery subset to verify endpoints"),
 ) -> None:
     """Run the gauntlet: sequence the work matrix and execute it against live targets."""
     from datetime import datetime, timezone
@@ -86,6 +98,7 @@ def run(
 
     from gauntlet import __version__
     from gauntlet.battery import load_batteries
+    from gauntlet.smoke import batteries_for_smoke
     from gauntlet.client import OpenAIClient
     from gauntlet.config import load_config
     from gauntlet.models import RunMeta
@@ -97,6 +110,11 @@ def run(
     if not bats:
         typer.echo(f"No batteries found in {batteries}/ — nothing to run.")
         raise typer.Exit(code=0)
+    if smoke:
+        bats = batteries_for_smoke(bats)
+        caps = ", ".join(b.capability for b in bats)
+        n_cases = sum(len(b.cases) for b in bats)
+        typer.echo(f"Smoke mode: {len(bats)} battery/ies ({caps}), {n_cases} case(s) total.")
 
     rid = resume_id or run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     paths = RunPaths(Path("scorecards") / rid)

@@ -1,0 +1,55 @@
+import json
+
+from typer.testing import CliRunner
+
+from gauntlet.cli import app
+
+runner = CliRunner()
+
+
+def _write_config(tmp_path):
+    cfg = tmp_path / "targets.yaml"
+    cfg.write_text(
+        "targets:\n"
+        "  - {name: box-b, base_url: 'http://127.0.0.1:65001', box: box-b}\n"
+        "boxes:\n"
+        "  - {id: box-b, hardware: 'RTX 2070 Super laptop', vram_gb: 8, usage_class: broad}\n"
+        "models:\n"
+        "  - {target: box-b, id: 'gemma3:1b', context: 4096}\n",
+        encoding="utf-8",
+    )
+    return cfg
+
+
+def _write_batteries(tmp_path):
+    bdir = tmp_path / "batteries"
+    bdir.mkdir()
+    (tmp_path / "p.txt").write_text("prompt", encoding="utf-8")
+    for cap in ("commit-msg", "extract-json", "reasoning"):
+        (bdir / f"{cap}.yaml").write_text(
+            f"capability: {cap}\ncontext_floor: 0\n"
+            f"cases:\n  - {{id: c1, scoring: exact, expect: ok, prompt_file: p.txt}}\n"
+            f"  - {{id: c2, scoring: exact, expect: ok, prompt_file: p.txt}}\n",
+            encoding="utf-8",
+        )
+    return bdir
+
+
+def test_run_smoke_limits_batteries_and_cases(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cfg = _write_config(tmp_path)
+    bdir = _write_batteries(tmp_path)
+    out = tmp_path / "card.json"
+    result = runner.invoke(app, [
+        "run", "--smoke", "--config", str(cfg), "--batteries", str(bdir),
+        "--prompts", str(tmp_path), "--out", str(out), "--run-id", "smoke-run",
+    ])
+    assert result.exit_code == 0, result.output
+    assert "Smoke mode:" in result.stdout
+    data = json.loads(out.read_text(encoding="utf-8"))
+    # commit-msg + extract-json only, one case each -> at most 2 cells
+    assert len(data["cells"]) <= 2
+    caps = {c["capability"] for c in data["cells"]}
+    assert caps.issubset({"commit-msg", "extract-json"})
+    for c in data["cells"]:
+        assert c["cases"] == 1
