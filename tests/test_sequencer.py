@@ -1,3 +1,5 @@
+import pytest
+
 from gauntlet.battery import Battery, Case
 from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
 from gauntlet.sequencer import (
@@ -29,10 +31,19 @@ def _batteries():
     ]
 
 
-def test_model_family_splits_on_colon():
-    assert model_family("gemma3:1b") == "gemma3"
-    assert model_family("dolphin3:8b") == "dolphin3"
-    assert model_family("plain-model") == "plain-model"
+@pytest.mark.parametrize(("model_id", "family"), [
+    ("gemma3:1b", "gemma"),
+    ("google/gemma-4-31b", "gemma"),
+    ("qwen/qwen3-coder-30b", "qwen"),
+    ("qwen2.5:7b", "qwen"),
+    ("llama-3.2-1b", "llama"),
+    ("microsoft/phi-4-mini-instruct", "phi"),
+    ("hf.co/someone/Llama-3-GGUF:Q4_K_M", "llama"),
+    ("plain-model", "plain"),
+    ("123", "123"),
+])
+def test_model_family_ignores_org_version_size_and_role(model_id, family):
+    assert model_family(model_id) == family
 
 
 def test_build_cells_applies_context_floor():
