@@ -1,0 +1,4 @@
+This function prints a total. Change it to RETURN the integer total instead of printing. Output ONLY the function.
+
+def line_total(qty, price):
+    print(qty * price)

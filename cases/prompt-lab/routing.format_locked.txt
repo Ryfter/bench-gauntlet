@@ -1,0 +1,7 @@
+Route this support ticket to one lowercase queue: billing, technical, or general.
+
+Ticket: I was charged twice for the same reserved seat on order 4419. Please refund the duplicate.
+
+Output ONLY the required answer.
+Do not add a preamble, markdown fences, labels, quotation marks, or explanation.
+The entire reply must be exactly the required form and nothing else.

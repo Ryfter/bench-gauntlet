@@ -1,0 +1,7 @@
+Summarize the following lab note in 5-7 sentences. Include the result, the control, the failure mode, and the next experiment. Do not invent measurements.
+
+Lab notebook, 12 August. We repeated the binder trial on batch C-17. Ceramic pellets sintered at 1180 C for four hours still cracked along the equatorial ring after 200 charge cycles. Capacity retention was 71% at cycle 200, down from 92% on the polymer-composite cells from July.
+
+Control pellets that used the July composite (ceramic matrix plus 8% flexible polymer) did not crack; they held 90% capacity at cycle 200 under the same 1C charge. Optical inspection of C-17 shows voids at the ceramic-ceramic boundary, not at the electrode interface. We think the missing polymer is the cause, not the sinter temperature: a spare C-17 pellet sintered at 1120 C also cracked.
+
+Next: recast C-18 with 4% polymer (half the July recipe) and cycle to 200. If it still cracks, go back to 8%. Do not raise sinter temperature until the polymer series is done. Sample IDs and raw csv files are in the shared drive under 2026-08-12-c17.

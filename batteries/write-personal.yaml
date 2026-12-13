@@ -1,0 +1,29 @@
+capability: write-personal
+context_floor: 0
+max_tokens: 1024
+cases:
+  - id: thanks
+    prompt_file: cases/write-personal/thanks.txt
+    scoring: judge
+    rubric: 'Score 0-1: from Sam to Leila; thanks her for covering Friday night; mentions the delayed train and the extra key on the bench; warm/personal tone; 80-140 words; no corporate jargon.'
+    tier: T2
+    dimension: personal-register
+  - id: invite
+    prompt_file: cases/write-personal/invite.txt
+    scoring: judge
+    rubric: 'Score 0-1: Saturday 10 October, River Library lawn, noon-3, side dish, kids welcome, rain plan under the colonnade, from Jordan to Mei. Sounds like a friend, not a press release.'
+    tier: T2
+    dimension: personal-register
+  - id: check-in
+    prompt_file: cases/write-personal/check-in.txt
+    scoring: judge
+    rubric: 'Score 0-1: Priya to Tom; references the load-test week; asks how it went without demanding a report; offers coffee Thursday; personal rather than managerial.'
+    tier: T2
+    dimension: personal-register
+  - id: welcome
+    prompt_file: cases/write-personal/welcome.txt
+    scoring: judge
+    rubric: 'Score 0-1: welcomes Nia to the night-shift pump crew; mentions the NOC break-glass laptop and that week one should not need it; friendly not sarcastic; 80-130 words.'
+    tier: T2
+    dimension: personal-register
+weights: { quality: 1.0 }

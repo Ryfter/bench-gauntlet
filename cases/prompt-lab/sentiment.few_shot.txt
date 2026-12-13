@@ -1,0 +1,13 @@
+Here is how to do this task.
+
+Example input:
+Review: "Arrived early and the build quality is excellent."
+
+Example output:
+positive
+
+Now do the same for the real input below. Follow the example's output form exactly.
+
+Classify the sentiment of this review as one lowercase word: positive, negative, or neutral.
+
+Review: "The zipper jammed on day two and customer service never replied."

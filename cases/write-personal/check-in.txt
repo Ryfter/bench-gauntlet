@@ -1,0 +1,1 @@
+Write a short personal check-in message (70-120 words) from Priya to Tom after his load-test week. Ask how the suite went, do not demand a report, offer to bring coffee on Thursday. Output ONLY the message.

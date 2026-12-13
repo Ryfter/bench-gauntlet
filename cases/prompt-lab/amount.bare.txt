@@ -1,0 +1,3 @@
+What is the order total in dollars and cents? Output ONLY the number, no currency symbol.
+
+Thanks for your order. Subtotal $110.00, tax $18.50, total due $128.50. Ship date Friday.

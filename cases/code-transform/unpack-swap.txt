@@ -1,0 +1,7 @@
+Rewrite the swap to use tuple unpacking (a, b = b, a). Output ONLY the function.
+
+def swap_pair(a, b):
+    tmp = a
+    a = b
+    b = tmp
+    return a, b

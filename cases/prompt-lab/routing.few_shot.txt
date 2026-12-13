@@ -1,0 +1,13 @@
+Here is how to do this task.
+
+Example input:
+Ticket: The app crashes when I rotate the phone to landscape.
+
+Example output:
+technical
+
+Now do the same for the real input below. Follow the example's output form exactly.
+
+Route this support ticket to one lowercase queue: billing, technical, or general.
+
+Ticket: I was charged twice for the same reserved seat on order 4419. Please refund the duplicate.

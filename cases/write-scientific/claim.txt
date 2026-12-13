@@ -1,0 +1,1 @@
+Rewrite this overclaimed sentence as a cautious scientific claim of 2-4 sentences, keeping every number, adding the limitation of weak blinding: 'Our wearable cures migraine, cutting days by 3.4 versus 1.1 sham (p=0.01) in 212 adults.' Output ONLY the rewrite.

@@ -1,0 +1,4 @@
+Two emails. Output ONLY the meeting date in YYYY-MM-DD form that BOTH messages accept.
+
+Email 1: I can do Tuesday 6 October or Thursday 8 October. Not the 7th.
+Email 2: I am out the 6th. Thursday the 8th works. Friday the 9th also works.

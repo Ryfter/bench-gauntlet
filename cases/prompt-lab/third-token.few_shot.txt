@@ -1,0 +1,13 @@
+Here is how to do this task.
+
+Example input:
+A red kite flew past.
+
+Example output:
+kite
+
+Now do the same for the real input below. Follow the example's output form exactly.
+
+Print the third whitespace-separated word of this sentence, lowercase, nothing else.
+
+The old bridge sagged under snow.

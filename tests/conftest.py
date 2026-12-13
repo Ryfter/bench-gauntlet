@@ -36,6 +36,14 @@ def _connect_host(address) -> str:
 
 
 @pytest.fixture(autouse=True)
+def _isolate_run_root(request, monkeypatch, tmp_path_factory):
+    """Tests that start a run must never write into the real run directory."""
+    if not request.node.get_closest_marker("live"):
+        monkeypatch.setenv("GAUNTLET_PRIVATE_RUN_ROOT",
+                           str(tmp_path_factory.mktemp("private-runs")))
+
+
+@pytest.fixture(autouse=True)
 def _block_lms_and_remote_network(request, monkeypatch):
     if request.node.get_closest_marker("live"):
         return

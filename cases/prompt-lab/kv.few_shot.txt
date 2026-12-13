@@ -1,0 +1,13 @@
+Here is how to do this task.
+
+Example input:
+Ticket: status=closed priority=low assignee=sam
+
+Example output:
+priority=low
+
+Now do the same for the real input below. Follow the example's output form exactly.
+
+From the ticket, output the priority as priority=<value> with no other text.
+
+Ticket: status=open priority=high assignee=lee queue=ops

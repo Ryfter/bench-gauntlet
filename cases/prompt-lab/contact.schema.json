@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "email", "phone"],
+  "properties": {
+    "name": {"const": "Priya Raman"},
+    "email": {"const": "priya.raman@harborlane.example"},
+    "phone": {"const": "+1 (206) 555-0142"}
+  }
+}

@@ -1,0 +1,4 @@
+Rewrite the % formatting as an f-string. Same return value. Output ONLY the function.
+
+def greet(name, n):
+    return "hi %s, you have %d waiting" % (name, n)
