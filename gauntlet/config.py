@@ -42,6 +42,24 @@ class GauntletConfig(BaseModel):
     models: list[ModelProfile] = Field(default_factory=list)
     keep_list: list[str] = Field(default_factory=list)
 
+    @model_validator(mode="after")
+    def validate_references(self) -> "GauntletConfig":
+        # Lookups take the first match, so a duplicate would hide a `busy: true` entry.
+        for kind, names in (("box id", [box.id for box in self.boxes]),
+                            ("target name", [target.name for target in self.targets])):
+            duplicates = sorted({name for name in names if names.count(name) > 1})
+            if duplicates:
+                raise ValueError(f"duplicate {kind}(s): {', '.join(map(repr, duplicates))}")
+        target_names = {target.name for target in self.targets}
+        box_ids = {box.id for box in self.boxes}
+        for target in self.targets:
+            if target.box is None or target.box not in box_ids:
+                raise ValueError(f"target {target.name!r} has no configured box")
+        for model in self.models:
+            if model.target not in target_names:
+                raise ValueError(f"model {model.id!r} has no configured target")
+        return self
+
     def target_by_name(self, name: str) -> Target | None:
         return next((t for t in self.targets if t.name == name), None)
 
@@ -54,41 +72,21 @@ class GauntletConfig(BaseModel):
             return None
         return self.box_by_id(target.box)
 
+    def require_runnable_target(self, target_name: str) -> tuple[Target, Box]:
+        target = self.target_by_name(target_name)
+        if target is None:
+            raise errors.GauntletError("configured inference target was not found")
+        box = self.box_for_target(target_name)
+        if box is None:
+            raise errors.GauntletError("configured inference target has no box")
+        if box.busy:
+            raise errors.BoxBusy(f"box {box.id} is busy")
+        return target, box
+
     def is_kept(self, model_id: str) -> bool:
         """True if a keep_list glob matches (case-insensitive)."""
         mid = model_id.lower()
         return any(fnmatch.fnmatch(mid, pat.lower()) for pat in self.keep_list)
-
-    @model_validator(mode="after")
-    def _references_resolve(self) -> GauntletConfig:
-        """Reject dangling box/target names. A typo used to skip `busy: true`."""
-        box_ids = [box.id for box in self.boxes]
-        if len(box_ids) != len(set(box_ids)):
-            dupes = sorted({box_id for box_id in box_ids if box_ids.count(box_id) > 1})
-            raise ValueError(
-                f"duplicate box id(s) {dupes}; box ids must be unique so busy/VRAM rules bind once"
-            )
-        target_names = [target.name for target in self.targets]
-        if len(target_names) != len(set(target_names)):
-            dupes = sorted({name for name in target_names if target_names.count(name) > 1})
-            raise ValueError(
-                f"duplicate target name(s) {dupes}; target names must be unique"
-            )
-        known_boxes = set(box_ids)
-        known_targets = set(target_names)
-        for target in self.targets:
-            if target.box is not None and target.box not in known_boxes:
-                raise ValueError(
-                    f"target {target.name!r} references unknown box {target.box!r}; "
-                    "fix the box id (a typo skips busy: true and runs inference on that machine)"
-                )
-        for profile in self.models:
-            if profile.target not in known_targets:
-                raise ValueError(
-                    f"model {profile.id!r} references unknown target {profile.target!r}; "
-                    "fix the target name so the run can open a client"
-                )
-        return self
 
 
 def _user_config_dir() -> Path:

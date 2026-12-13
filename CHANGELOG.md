@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+- Config loading rejects duplicate box ids and target names; `orchestrate()` without a
+  progress callback now raises a target's failure instead of dropping it.
+
+### Offline HTML report, cost calculator, and smoke runs
+- `gauntlet report --html` / `--html-out` — self-contained interactive HTML (no CDN) with per-capability hardware winners and a monthly local-vs-cloud cost calculator; `--compare` overrides frontier tiers; leak guard covers HTML.
+  `--share` redacts HTML the same way as JSON, frontier baseline cells are left out, and
+  rows with no measured tok/s claim no savings.
+- `gauntlet run --smoke` — runs one case each on fast batteries (`commit-msg`, `extract-json`) for quick endpoint verification.
+
+### Post-v0.6.0 additions — session 1
+
+### Discriminative scoring v2, item 1: execution-based code-gen scorer
+- **`code-exec` scoring method** — runs generated code in an isolated subprocess
+  (fresh process, own process group, wall-clock timeout, scratch tempdir cwd, minimal
+  env) against a hidden, maintainer-authored assert suite; scores functional
+  correctness (fraction of hidden asserts passed) instead of `compilable-code`'s
+  syntax-only check. `compilable-code` stays available for backward compat; scorer is
+  selectable per case via `tests_file`.
+- **6 new `code-gen` cases** (`run-length-encode`, `matrix-transpose`, `safe-divide`,
+  `factorial-strict`, `inventory-tracker`, `prime-pair`) covering edge cases
+  (empty/negative inputs), a stateful class, and a multi-function ask — not memorized
+  toy classics.
+- **Roadmap doc** — `docs/superpowers/plans/2026-07-04-discriminative-scoring-v2-plan.md`
+  sequences the full v2 initiative (this scorer, the full spec, raw-vs-scaffolded,
+  pipeline economics, ToC-aware scheduling).
+- 12 new tests in `tests/test_scoring_execute.py` plus dispatch coverage in
+  `tests/test_scoring_dispatch.py`. Test suite: 130 → 144.
+
 ## v0.6.0 — 2026-06-21
 
 ### Post-v0.5.0 additions — session 3

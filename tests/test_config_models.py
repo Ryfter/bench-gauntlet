@@ -1,7 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
-from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
+from gauntlet import errors
+from gauntlet.config import GauntletConfig
 
 
 def _cfg() -> GauntletConfig:
@@ -38,43 +39,48 @@ def test_keep_list_globs_match_case_insensitively():
     assert cfg.is_kept("google/gemma-4-31b") is False
 
 
-def test_unknown_box_is_rejected_so_busy_cannot_be_skipped():
-    with pytest.raises(ValidationError, match="unknown box"):
-        GauntletConfig(
-            targets=[Target(name="box-a", base_url="http://203.0.113.10:1234", box="typo-box")],
-            boxes=[Box(id="box-a", hardware="RTX 5090 desktop", vram_gb=32, busy=True)],
-            models=[ModelProfile(target="box-a", id="m1", context=4096)],
-        )
-
-
-def test_unknown_model_target_is_rejected():
-    with pytest.raises(ValidationError, match="unknown target"):
-        GauntletConfig(
-            targets=[Target(name="box-a", base_url="http://203.0.113.10:1234")],
-            models=[ModelProfile(target="typo-target", id="m1", context=4096)],
-        )
-
-
-def test_duplicate_box_and_target_names_are_rejected():
-    with pytest.raises(ValidationError, match="duplicate box"):
-        GauntletConfig(
-            boxes=[
-                Box(id="box-a", hardware="RTX 5090 desktop", vram_gb=32),
-                Box(id="box-a", hardware="RTX 5090 desktop", vram_gb=32),
-            ],
-        )
-    with pytest.raises(ValidationError, match="duplicate target"):
-        GauntletConfig(
-            targets=[
-                Target(name="box-a", base_url="http://203.0.113.10:1"),
-                Target(name="box-a", base_url="http://203.0.113.11:1"),
-            ],
-        )
-
-
 def test_defaults_are_safe():
     box = GauntletConfig.model_validate(
         {"boxes": [{"id": "x", "hardware": "h", "vram_gb": 8}]}
     ).boxes[0]
     assert box.usage_class == "broad"
     assert box.busy is False
+
+
+@pytest.mark.parametrize("data", [
+    {"targets": [{"name": "t", "base_url": "http://localhost", "box": "missing"}]},
+    {"models": [{"target": "missing", "id": "m", "context": 1}]},
+])
+def test_config_rejects_unresolved_target_and_box_references(data):
+    with pytest.raises(ValidationError):
+        GauntletConfig.model_validate(data)
+
+
+def test_orchestrate_rejects_empty_model_fleet():
+    from gauntlet.orchestrate import orchestrate
+
+    cfg = GauntletConfig.model_validate({
+        "targets": [{"name": "t", "base_url": "http://localhost", "box": "x"}],
+        "boxes": [{"id": "x", "hardware": "h", "vram_gb": 8}],
+        "models": [],
+    })
+    with pytest.raises(errors.GauntletError, match="model"):
+        orchestrate(cfg, batteries=[], run_id="r1", base_dir=".", api_key=None)
+
+
+def test_require_runnable_target_fails_closed_for_busy_box():
+    cfg = _cfg()
+    cfg.boxes[0].busy = True
+    with pytest.raises(errors.BoxBusy):
+        cfg.require_runnable_target("box-a-lmstudio")
+
+
+@pytest.mark.parametrize(("section", "rows", "message"), [
+    ("boxes", [{"id": "box-a", "hardware": "h", "vram_gb": 8}] * 2, "duplicate box"),
+    ("targets", [{"name": "box-a", "base_url": "http://203.0.113.10:1", "box": "box-a"}] * 2,
+     "duplicate target"),
+])
+def test_duplicate_names_are_rejected(section, rows, message):
+    data = {"boxes": [{"id": "box-a", "hardware": "h", "vram_gb": 8}], section: rows}
+    with pytest.raises(ValidationError, match=message):
+        GauntletConfig.model_validate(data)
