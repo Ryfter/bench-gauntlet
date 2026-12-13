@@ -21,6 +21,20 @@ _LEAK_RE = re.compile(
 )
 _IDENTIFIER_FIELDS = frozenset({"id", "model", "judge", "box", "target"})
 _BARE_HOST_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]*\Z")
+# A plain model id ("llama-3.2-1b") has the same shape as a hostname. It is kept
+# only with positive evidence: a parameter-count segment, or a known family
+# followed by a number. Anything else stays redacted.
+_NETWORK_NAME_RE = re.compile(
+    r"\.(?:local|lan|home|internal|intranet|arpa|net|com|org|io|dev)\.?\Z", re.IGNORECASE)
+_MODEL_ID_RE = re.compile(
+    r"(?:\A|[-_.])\d+(?:x\d+)?(?:\.\d+)?[bm](?=[-_.]|\Z)|"
+    r"\A(?:llama|qwen|gemma|phi|mistral|mixtral|deepseek|gpt|claude|granite|"
+    r"devstral|codestral|smollm|starcoder|codellama|dolphin)[-_.]?\d",
+    re.IGNORECASE)
+
+
+def _is_model_id(value: str) -> bool:
+    return bool(_MODEL_ID_RE.search(value)) and not _NETWORK_NAME_RE.search(value)
 
 
 def aggregate_cell(
@@ -142,7 +156,10 @@ def _sanitize_shared(value, *, key: str | None = None):
         return [_sanitize_shared(v, key=key) for v in value]
     if isinstance(value, str):
         identifier = key in _IDENTIFIER_FIELDS or (key or "").endswith("_model")
-        if _LEAK_RE.search(value) or (identifier and _BARE_HOST_RE.fullmatch(value)):
+        model_field = key in ("model", "judge") or (key or "").endswith("_model")
+        bare_host = (identifier and _BARE_HOST_RE.fullmatch(value)
+                     and not (model_field and _is_model_id(value)))
+        if _LEAK_RE.search(value) or bare_host:
             return "<redacted>"
     return value
 
