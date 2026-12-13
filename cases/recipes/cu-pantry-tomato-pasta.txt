@@ -1,0 +1,49 @@
+Rewrite the recipe below using only what is in this cupboard: spaghetti, canned crushed tomatoes, onion, garlic, olive oil, salt, black pepper, dried oregano, sugar. Water is always available.
+
+Swap each missing ingredient for something on the list, or leave it out if nothing fits and the dish still works. Use nothing that is not on the list, and adjust amounts and steps for each swap.
+
+Keep every amount for what is on the list unless a swap truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Penne with Fresh Basil Tomato Sauce
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 25 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 12 | oz | penne |  |
+| 3 | tbsp | olive oil |  |
+| 1 |  | shallot | minced |
+| 3 | cloves | garlic | sliced |
+| 1/4 | tsp | red pepper flakes |  |
+| 1/2 | cup | dry white wine |  |
+| 1 | can (28 oz) | San Marzano tomatoes | crushed by hand |
+| 1 | tsp | salt |  |
+| 1/2 | cup | fresh basil | torn |
+| 1/2 | cup | grated parmesan |  |
+
+## Instructions
+
+1. Cook the penne in salted water until al dente.
+2. Warm the oil and cook the shallot, garlic and pepper flakes for 3 minutes.
+3. Add the wine and simmer for 2 minutes, then the tomatoes and salt, and simmer for 15 minutes.
+4. Toss with the pasta, the basil and the parmesan.

@@ -1,0 +1,45 @@
+checks:
+- type: format
+- type: technique
+  id: hard-boil-beans
+  terms:
+  - boil*
+  with:
+  - bean*
+  notes_ok: false
+  critical: true
+  why: raw kidney beans carry a toxin a slow cooker does not destroy; they must boil hard first
+- type: time
+  id: boil-time
+  near:
+  - boil
+  min: 10
+  max: 30
+  critical: true
+- type: present
+  id: heat-setting
+  terms:
+  - on low
+  - on high
+  where: instructions
+- type: time
+  id: slow-cook-time
+  near:
+  - low
+  - high
+  min: 300
+  max: 660
+- type: amount
+  id: less-water
+  terms:
+  - water
+  between:
+  - 2
+  - 3.5
+  unit: cup
+- type: changes
+  mentions:
+  - - slow cooker
+    - low
+  - - water
+    - liquid

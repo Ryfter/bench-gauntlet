@@ -1,0 +1,45 @@
+Rewrite the recipe below using only what is in this cupboard: flour, sugar, baking powder, salt, vegetable oil, bananas, cinnamon. Water is always available.
+
+Swap each missing ingredient for something on the list, or leave it out if nothing fits and the dish still works. Use nothing that is not on the list, and adjust amounts and steps for each swap.
+
+Keep every amount for what is on the list unless a swap truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Classic Diner Pancakes
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 15 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | cups | flour |  |
+| 2 | tbsp | sugar |  |
+| 2 | tsp | baking powder |  |
+| 1/2 | tsp | salt |  |
+| 1 1/4 | cups | milk |  |
+| 1 | large | egg |  |
+| 3 | tbsp | butter | melted |
+
+## Instructions
+
+1. Whisk the flour, sugar, baking powder and salt.
+2. Whisk the milk, egg and butter, then stir into the dry ingredients until just combined.
+3. Cook 1/4-cup scoops on a hot greased griddle for 2 minutes per side.

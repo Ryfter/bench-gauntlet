@@ -1,0 +1,46 @@
+Adapt the recipe below for cooking at 6,000 feet (1,830 m) above sea level.
+
+Water boils at a lower temperature up high, liquids evaporate faster, and batters and doughs rise faster. Adjust leavening, sugar, liquid, temperatures and times as this recipe needs, and give the new amounts and times.
+
+Keep every ingredient and amount unless the altitude truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Honey Oat Sandwich Bread
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 12 |
+| Prep time | 20 min plus 2 hr 30 min rising |
+| Cook time | 40 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 3 1/2 | cups | bread flour |  |
+| 1 | cup | rolled oats |  |
+| 2 1/4 | tsp | instant yeast |  |
+| 1 1/2 | tsp | salt |  |
+| 3 | tbsp | honey |  |
+| 1 1/2 | cups | warm milk |  |
+| 2 | tbsp | butter | softened |
+
+## Instructions
+
+1. Mix everything into a dough and knead for 10 minutes.
+2. Cover and rise for 1 1/2 hours, until doubled.
+3. Shape into a loaf in a greased 9x5-inch pan and rise for 1 hour, until it crowns over the rim.
+4. Bake at 375 F for 35 to 40 minutes, until it sounds hollow underneath.

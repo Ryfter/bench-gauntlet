@@ -1,0 +1,62 @@
+Make the recipe below free of dairy (no milk, butter, cream, cheese or anything made from them).
+
+Check every ingredient for hidden sources, such as stocks, sauces, seasonings and coatings, swap each one for a safe ingredient, and say on the ingredient line when it must be bought labelled (for example, certified gluten-free).
+
+Keep every other ingredient and amount unless the diet truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Creamy Roasted Tomato Soup with Croutons
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 15 min |
+| Cook time | 1 hr |
+
+## Ingredient List
+
+### Soup
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | lb | ripe tomatoes | halved |
+| 1 |  | onion | quartered |
+| 4 | cloves | garlic |  |
+| 2 | tbsp | butter |  |
+| 2 | cups | vegetable stock |  |
+| 1 |  | parmesan rind |  |
+| 1/2 | cup | heavy cream |  |
+| 1 | tsp | salt |  |
+
+### Croutons
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | cups | bread cubes |  |
+| 2 | tbsp | butter | melted |
+| 2 | tbsp | grated parmesan |  |
+
+## Instructions
+
+### Soup
+
+1. Heat the oven to 425 F and roast the tomatoes, onion and garlic for 35 minutes.
+2. Melt the butter in a pot, add the roasted vegetables, stock and parmesan rind and simmer for 15 minutes.
+3. Remove the rind, blend until smooth and stir in the cream and salt.
+
+### Croutons
+
+4. Toss the bread with the melted butter and parmesan and bake for 10 minutes at 425 F, until crisp.

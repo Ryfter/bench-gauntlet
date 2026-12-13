@@ -62,6 +62,11 @@ THEMES: dict[str, ThemeSpec] = {
         blurb="Grade another model's output against a rubric.",
         capabilities=("judge",),
     ),
+    "cooking": ThemeSpec(
+        id="cooking", title="Cooking",
+        blurb="Rewrite recipes: convert methods, scale, substitute, adapt for diet or altitude.",
+        capabilities=("recipes",),
+    ),
     "instruction": ThemeSpec(
         id="instruction", title="Instruction following",
         blurb="Same eight tasks, three prompt wrappers. The scorecard delta is the lesson.",
@@ -81,6 +86,9 @@ _ALIASES = {
     "json": "structured",
     "ocr": "structured",
     "math": "reasoning",
+    "recipes": "cooking",
+    "recipe": "cooking",
+    "kitchen": "cooking",
 }
 
 _CAP_TO_THEME: dict[str, str] = {}

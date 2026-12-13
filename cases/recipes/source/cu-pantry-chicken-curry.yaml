@@ -1,0 +1,62 @@
+id: cu-pantry-chicken-curry
+dimension: cupboard
+tier: T3
+order: 4
+tight: true
+job:
+  pantry: [chicken breasts, onion, garlic, curry powder, canned diced tomatoes, plain yogurt, vegetable oil, salt, rice]
+original:
+  title: Coconut Chicken Curry
+  servings: 4
+  info: {Prep time: 15 min, Cook time: 35 min}
+  ingredients:
+    - "1 1/2 | lb | chicken thighs | cut into chunks"
+    - "2 | tbsp | vegetable oil | "
+    - "1 | | onion | finely chopped"
+    - "3 | cloves | garlic | minced"
+    - "1 | tbsp | fresh ginger | grated"
+    - "2 | tsp | garam masala | "
+    - "1 | tsp | ground cumin | "
+    - "1 | tsp | ground turmeric | "
+    - "1 | can (14.5 oz) | diced tomatoes | "
+    - "1 | can (13.5 oz) | coconut milk | "
+    - "1 | tsp | salt | "
+    - "1/4 | cup | cilantro | chopped"
+  steps:
+    - "Cook the onion in the oil over medium heat for 8 minutes, then add the garlic, ginger and spices for 1 minute."
+    - "Add the chicken and stir to coat, then the tomatoes, coconut milk and salt."
+    - "Simmer for 25 minutes, until the chicken reads 175 F and the sauce thickens."
+    - "Scatter with the cilantro."
+reference:
+  title: Yogurt Chicken Curry
+  servings: 4
+  info: {Prep time: 15 min, Cook time: 30 min}
+  ingredients:
+    - "1 1/2 | lb | chicken breasts | cut into chunks"
+    - "2 | tbsp | vegetable oil | "
+    - "1 | | onion | finely chopped"
+    - "3 | cloves | garlic | minced"
+    - "1 | tbsp | curry powder | "
+    - "1 | can (14.5 oz) | diced tomatoes | "
+    - "3/4 | cup | plain yogurt | at room temperature"
+    - "1 | tsp | salt | "
+  steps:
+    - "Cook the onion in the oil over medium heat for 8 minutes, then add the garlic and curry powder for 1 minute."
+    - "Add the chicken and stir to coat, then the tomatoes and salt."
+    - "Simmer for 15 to 18 minutes, until the chicken reads 165 F; breasts dry out if cooked as long as thighs."
+    - "Take the pan off the heat and stir in the yogurt a spoonful at a time so it does not curdle, then warm through gently without boiling."
+  changes:
+    - "Used chicken breasts instead of thighs and shortened the simmer to 15 to 18 minutes, cooking to 165 F."
+    - "Used curry powder in place of the ginger, garam masala, cumin and turmeric."
+    - "Used plain yogurt instead of coconut milk, stirred in off the heat so it does not split."
+    - "Left out the cilantro."
+wrong:
+  - ["Take the pan off the heat and stir in the yogurt a spoonful at a time so it does not curdle, then warm through gently without boiling.", "Stir in the yogurt and simmer for 5 minutes more."]
+checks:
+  - {type: format}
+  - {type: only-ingredients, id: cupboard-only, allowed: [chicken breasts, chicken breast, chicken, onion, garlic, curry powder, diced tomatoes, tomatoes, plain yogurt, yogurt, vegetable oil, salt, rice, water], critical: true}
+  - {type: temperature, id: chicken-165, near: [reads, internal, thermometer], min: 165, max: 175, critical: true}
+  - {type: present, id: yogurt-off-heat, terms: [off the heat, low heat, without boiling, do not boil, "temper*"], where: instructions, why: "yogurt curdles if it boils"}
+  - {type: time, id: breast-simmer, near: ["simmer*"], min: 10, max: 22}
+  - {type: absent, id: no-missing-items-in-steps, terms: [coconut milk, cilantro, ginger, garam masala], where: instructions}
+  - {type: changes, mentions: [[coconut milk, yogurt], ["thigh*", "breast*"]]}

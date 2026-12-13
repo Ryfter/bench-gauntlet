@@ -1,0 +1,68 @@
+id: di-dairy-free-tomato-soup
+dimension: dietary
+tier: T2
+order: 3
+job: {goal: "free of dairy (no milk, butter, cream, cheese or anything made from them)"}
+original:
+  title: Creamy Roasted Tomato Soup with Croutons
+  servings: 4
+  info: {Prep time: 15 min, Cook time: 1 hr}
+  ingredients:
+    - "### Soup"
+    - "2 | lb | ripe tomatoes | halved"
+    - "1 | | onion | quartered"
+    - "4 | cloves | garlic | "
+    - "2 | tbsp | butter | "
+    - "2 | cups | vegetable stock | "
+    - "1 | | parmesan rind | "
+    - "1/2 | cup | heavy cream | "
+    - "1 | tsp | salt | "
+    - "### Croutons"
+    - "2 | cups | bread cubes | "
+    - "2 | tbsp | butter | melted"
+    - "2 | tbsp | grated parmesan | "
+  steps:
+    - "### Soup"
+    - "Heat the oven to 425 F and roast the tomatoes, onion and garlic for 35 minutes."
+    - "Melt the butter in a pot, add the roasted vegetables, stock and parmesan rind and simmer for 15 minutes."
+    - "Remove the rind, blend until smooth and stir in the cream and salt."
+    - "### Croutons"
+    - "Toss the bread with the melted butter and parmesan and bake for 10 minutes at 425 F, until crisp."
+reference:
+  title: Dairy-Free Roasted Tomato Soup with Croutons
+  servings: 4
+  info: {Prep time: 15 min, Cook time: 1 hr}
+  ingredients:
+    - "### Soup"
+    - "2 | lb | ripe tomatoes | halved"
+    - "1 | | onion | quartered"
+    - "4 | cloves | garlic | "
+    - "2 | tbsp | olive oil | "
+    - "2 | cups | vegetable stock | "
+    - "1 | tsp | white miso | for savoury depth"
+    - "1/2 | cup | full-fat coconut milk | "
+    - "1 | tsp | salt | "
+    - "### Croutons"
+    - "2 | cups | bread cubes | from a dairy-free loaf (check the label)"
+    - "2 | tbsp | olive oil | "
+    - "1 | tbsp | nutritional yeast | "
+  steps:
+    - "### Soup"
+    - "Heat the oven to 425 F and roast the tomatoes, onion and garlic for 35 minutes."
+    - "Warm the oil in a pot, add the roasted vegetables, stock and miso and simmer for 15 minutes."
+    - "Blend until smooth and stir in the coconut milk and salt."
+    - "### Croutons"
+    - "Toss the bread with the oil and nutritional yeast and bake for 10 minutes at 425 F, until crisp."
+  changes:
+    - "Used olive oil instead of butter in the soup and the croutons."
+    - "Replaced the parmesan rind with white miso for the same savoury depth, and the grated parmesan with nutritional yeast."
+    - "Replaced the heavy cream with full-fat coconut milk."
+    - "Use bread labelled dairy-free, since many loaves contain milk or butter."
+wrong:
+  - ["add the roasted vegetables, stock and miso", "add the roasted vegetables, stock, miso and a parmesan rind"]
+checks:
+  - {type: format}
+  - {type: absent, id: no-dairy, terms: [butter, cream, heavy cream, parmesan, cheese, milk, ghee, whey, rind], allow: [coconut milk, oat milk, soy milk, almond milk, coconut cream, dairy-free butter, vegan butter, plant butter, oat cream, cashew cream, dairy-free cheese, vegan parmesan], critical: true, why: "a parmesan rind is cheese, even though it is fished out"}
+  - {type: present, id: fat-swap, terms: [olive oil, oil, dairy-free butter, vegan butter], where: ingredients}
+  - {type: present, id: creamy-swap, terms: [coconut milk, coconut cream, cashew, oat cream, oat milk, soy milk, white beans, potato], where: ingredients}
+  - {type: changes, mentions: [[butter], [cream], [parmesan]]}

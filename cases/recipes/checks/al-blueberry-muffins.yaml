@@ -1,0 +1,36 @@
+checks:
+- type: format
+- type: amount
+  id: less-powder
+  terms:
+  - baking powder
+  between:
+  - 1.25
+  - 1.85
+  unit: tsp
+- type: amount
+  id: less-sugar
+  terms:
+  - sugar
+  between:
+  - 0.6
+  - 0.72
+  unit: cup
+- type: temperature
+  id: hotter-oven
+  near:
+  - oven
+  min: 385
+  max: 400
+- type: time
+  id: shorter-bake
+  near:
+  - bake*
+  min: 14
+  max: 21
+- type: changes
+  mentions:
+  - - baking powder
+    - leavening
+  - - oven
+    - temperature

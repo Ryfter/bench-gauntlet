@@ -1,0 +1,39 @@
+checks:
+- type: format
+- type: absent
+  id: no-brown-sugar
+  terms:
+  - brown sugar
+  critical: true
+- type: present
+  id: molasses
+  terms:
+  - molasses
+  - maple syrup
+  - coconut sugar
+  - date sugar
+  - treacle
+  where: ingredients
+- type: amount
+  id: white-sugar
+  terms:
+  - white sugar
+  - granulated sugar
+  - sugar
+  between:
+  - 0.9
+  - 1.1
+  unit: cup
+- type: amount
+  id: molasses-amount
+  terms:
+  - molasses
+  - maple syrup
+  - treacle
+  between:
+  - 0.5
+  - 2
+  unit: tbsp
+- type: changes
+  mentions:
+  - - brown sugar

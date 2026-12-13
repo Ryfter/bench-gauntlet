@@ -1,0 +1,64 @@
+id: mc-oven-beef-stew
+dimension: method-conversion
+tier: T3
+order: 10
+tight: true
+job: {method: oven}
+original:
+  title: Slow Cooker Beef and Barley Stew
+  servings: 6
+  info: {Prep time: 20 min, Cook time: 8 hr}
+  ingredients:
+    - "2 | lb | beef chuck | cut into 1 1/2-inch cubes"
+    - "2 | tbsp | flour | "
+    - "1 | tsp | salt | "
+    - "2 | tbsp | vegetable oil | "
+    - "1 | | onion | chopped"
+    - "3 | | carrots | thickly sliced"
+    - "2 | stalks | celery | sliced"
+    - "1/2 | cup | pearl barley | rinsed"
+    - "2 | cups | beef stock | "
+    - "1 | tbsp | Worcestershire sauce | "
+    - "2 | | bay leaves | "
+  steps:
+    - "Toss the beef with the flour and salt and brown it in the oil in a skillet, in batches."
+    - "Put the onion, carrots and celery in the slow cooker and add the beef and barley."
+    - "Pour in the stock and Worcestershire sauce, tuck in the bay leaves, cover and cook on LOW for 8 hours."
+    - "Remove the bay leaves and season to taste."
+reference:
+  title: Oven-Braised Beef and Barley Stew
+  servings: 6
+  info: {Prep time: 25 min, Cook time: 2 hr 45 min}
+  ingredients:
+    - "2 | lb | beef chuck | cut into 1 1/2-inch cubes"
+    - "2 | tbsp | flour | "
+    - "1 | tsp | salt | "
+    - "2 | tbsp | vegetable oil | "
+    - "1 | | onion | chopped"
+    - "3 | | carrots | thickly sliced"
+    - "2 | stalks | celery | sliced"
+    - "1/2 | cup | pearl barley | rinsed"
+    - "4 | cups | beef stock | "
+    - "1 | tbsp | Worcestershire sauce | "
+    - "2 | | bay leaves | "
+  steps:
+    - "Heat the oven to 325 F."
+    - "Toss the beef with the flour and salt and brown it in the oil in a Dutch oven, in batches, then set it aside."
+    - "Cook the onion, carrots and celery in the pot for 5 minutes, then return the beef and add the barley."
+    - "Pour in the stock and Worcestershire sauce, tuck in the bay leaves and bring to a simmer on the stove."
+    - "Cover with a tight lid and braise in the oven for 2 1/2 hours, stirring once halfway and adding a splash of water if it looks dry, until the beef is tender."
+    - "Remove the bay leaves and season to taste."
+  changes:
+    - "Braised covered in a 325 F oven for 2 1/2 hours instead of 8 hours on LOW."
+    - "Doubled the beef stock to 4 cups because the oven evaporates more and the barley absorbs liquid."
+    - "Softened the vegetables in the pot before braising."
+wrong:
+  - ["| 4 | cups | beef stock |", "| 2 | cups | beef stock |"]
+checks:
+  - {type: format}
+  - {type: temperature, id: oven-temp, near: [oven], min: 300, max: 350}
+  - {type: time, id: braise-time, near: [oven, "brais*"], min: 120, max: 210}
+  - {type: present, id: covered, terms: ["cover*", lid], where: instructions}
+  - {type: amount, id: more-stock, terms: [stock, broth], between: [3, 5], unit: cup, why: "barley drinks the 2 cups and an oven boils off more than a slow cooker"}
+  - {type: technique, id: brown-beef, terms: ["brown*", "sear*"], with: [beef]}
+  - {type: changes, mentions: [[stock, broth, liquid], [oven]]}

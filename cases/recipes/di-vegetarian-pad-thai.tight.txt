@@ -1,0 +1,72 @@
+You are editing ONE recipe. Your only job: make this recipe vegetarian (no meat, poultry, fish or seafood, including anything made from them; eggs and dairy are fine).
+
+RULES
+1. Change only what the job needs. Copy every other ingredient, amount and step as written.
+2. Do not add an ingredient unless the job needs it. If a pantry list is given, use only what is on it or already in the recipe.
+3. Do not drop a step silently. If a step (browning, resting, chilling and so on) is removed or replaced, say so under Notes.
+4. Safe temperatures: poultry 165 F. Ground meat 160 F. Whole cuts of pork or beef 145 F, then rest. Fish 145 F. Write the temperature in the cooking step.
+5. If an allergen or food must be removed, remove it AND anything that hides it (soy sauce usually contains wheat; many stocks contain celery).
+6. Every change gets one line under Notes. List nothing you did not change.
+
+OUTPUT
+Reply with one ```markdown block and nothing before or after it, in exactly this shape:
+
+# <title>
+## Recipe Info
+| Field | Value |
+|---|---|
+| Recipe ID | variant |
+| Servings | <number> |
+| Cook time | <time> |
+## Ingredient List
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| <amount> | <unit> | <ingredient> | <preparation or empty> |
+## Instructions
+1. <step>
+## Notes
+Changes from the original:
+- <what changed>: <why>
+
+ORIGINAL RECIPE
+# Weeknight Shrimp Pad Thai
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 3 |
+| Prep time | 35 min |
+| Cook time | 10 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 8 | oz | flat rice noodles |  |
+| 3 | tbsp | fish sauce |  |
+| 2 | tbsp | tamarind paste |  |
+| 2 | tbsp | brown sugar |  |
+| 1 | tbsp | oyster sauce |  |
+| 3 | tbsp | vegetable oil |  |
+| 8 | oz | shrimp | peeled |
+| 2 | tbsp | dried shrimp | chopped |
+| 2 | cloves | garlic | minced |
+| 2 | large | eggs |  |
+| 2 | cups | bean sprouts |  |
+| 3 |  | scallions | cut into lengths |
+| 1/4 | cup | roasted peanuts | chopped |
+| 1 |  | lime | cut into wedges |
+
+## Instructions
+
+1. Soak the noodles in warm water for 30 minutes and drain.
+2. Whisk the fish sauce, tamarind, sugar and oyster sauce.
+3. Stir-fry the shrimp and dried shrimp in 1 tbsp oil until pink, about 2 minutes, and set aside.
+4. Stir-fry the garlic in the rest of the oil, push it aside and scramble the eggs.
+5. Add the noodles and sauce and toss for 2 minutes, then the shrimp, sprouts and scallions.
+6. Serve with the peanuts and lime.
+
+Now do this job: make this recipe vegetarian (no meat, poultry, fish or seafood, including anything made from them; eggs and dairy are fine).
+Before you reply, check silently that every original ingredient and step is either still there or listed under Notes.

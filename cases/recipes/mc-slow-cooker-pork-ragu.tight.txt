@@ -1,0 +1,69 @@
+You are editing ONE recipe. Your only job: convert this recipe for a Slow cooker.
+
+RULES
+1. Change only what the job needs. Copy every other ingredient, amount and step as written.
+2. Do not add an ingredient unless the job needs it. If a pantry list is given, use only what is on it or already in the recipe.
+3. Do not drop a step silently. If a step (browning, resting, chilling and so on) is removed or replaced, say so under Notes.
+4. Safe temperatures: poultry 165 F. Ground meat 160 F. Whole cuts of pork or beef 145 F, then rest. Fish 145 F. Write the temperature in the cooking step.
+5. If an allergen or food must be removed, remove it AND anything that hides it (soy sauce usually contains wheat; many stocks contain celery).
+6. Every change gets one line under Notes. List nothing you did not change.
+
+OUTPUT
+Reply with one ```markdown block and nothing before or after it, in exactly this shape:
+
+# <title>
+## Recipe Info
+| Field | Value |
+|---|---|
+| Recipe ID | variant |
+| Servings | <number> |
+| Cook time | <time> |
+## Ingredient List
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| <amount> | <unit> | <ingredient> | <preparation or empty> |
+## Instructions
+1. <step>
+## Notes
+Changes from the original:
+- <what changed>: <why>
+
+ORIGINAL RECIPE
+# Oven-Braised Pork Ragu
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 20 min |
+| Cook time | 3 hr |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 1/2 | lb | boneless pork shoulder | cut into 3 large pieces |
+| 1 | tsp | salt |  |
+| 2 | tbsp | olive oil |  |
+| 1 |  | onion | finely chopped |
+| 2 |  | carrots | finely chopped |
+| 3 | cloves | garlic | minced |
+| 2 | tbsp | tomato paste |  |
+| 1 | cup | dry red wine |  |
+| 1 | can (28 oz) | crushed tomatoes |  |
+| 1 1/2 | cups | beef stock |  |
+| 2 | sprigs | rosemary |  |
+
+## Instructions
+
+1. Heat the oven to 325 F. Season the pork with the salt.
+2. Heat the oil in a Dutch oven over medium-high heat and brown the pork well on all sides, then set it aside.
+3. Cook the onion and carrots in the same pot for 8 minutes, add the garlic and tomato paste and cook 1 minute more.
+4. Pour in the wine and simmer until reduced by half, scraping up the browned bits.
+5. Add the tomatoes, stock and rosemary, return the pork, cover and braise in the oven for 3 hours, until it falls apart.
+6. Shred the pork with two forks, discard the rosemary and stir the meat back into the sauce.
+
+Now do this job: convert this recipe for a Slow cooker.
+Before you reply, check silently that every original ingredient and step is either still there or listed under Notes.

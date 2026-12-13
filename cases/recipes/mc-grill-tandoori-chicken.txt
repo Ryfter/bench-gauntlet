@@ -1,0 +1,50 @@
+Convert the recipe below for a Grill.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for the Grill.
+
+Say whether to use direct or indirect heat and how hot the grill should be, give times per side, say how to prevent sticking and flare-ups, and note target safe internal temperatures for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Oven Tandoori Chicken Thighs
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 15 min plus 4 hr marinating |
+| Cook time | 35 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | lb | bone-in chicken thighs | skin removed, slashed |
+| 1 | cup | plain yogurt |  |
+| 2 | tbsp | lemon juice |  |
+| 4 | cloves | garlic | grated |
+| 1 | tbsp | fresh ginger | grated |
+| 2 | tsp | garam masala |  |
+| 2 | tsp | paprika |  |
+| 1 | tsp | ground turmeric |  |
+| 1 | tsp | salt |  |
+| 1 | tbsp | vegetable oil |  |
+
+## Instructions
+
+1. Mix the yogurt, lemon juice, garlic, ginger, spices and salt, coat the chicken and marinate in the fridge for at least 4 hours.
+2. Heat the oven to 425 F and set a rack over a foil-lined baking sheet.
+3. Lay the chicken on the rack, brush with the oil and roast for 35 minutes, until charred at the edges.

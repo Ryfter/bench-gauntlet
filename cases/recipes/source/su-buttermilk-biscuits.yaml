@@ -1,0 +1,52 @@
+id: su-buttermilk-biscuits
+dimension: substitution
+tier: T1
+order: 1
+job: {missing: buttermilk}
+original:
+  title: Flaky Buttermilk Biscuits
+  servings: 8
+  info: {Prep time: 15 min, Cook time: 14 min}
+  ingredients:
+    - "2 | cups | flour | "
+    - "1 | tbsp | baking powder | "
+    - "1/2 | tsp | baking soda | "
+    - "1 | tsp | salt | "
+    - "6 | tbsp | cold butter | cubed"
+    - "3/4 | cup | buttermilk | cold"
+  steps:
+    - "Heat the oven to 450 F."
+    - "Whisk the flour, baking powder, baking soda and salt, then rub in the butter until it looks like coarse crumbs."
+    - "Stir in the buttermilk just until a shaggy dough forms."
+    - "Pat out 1 inch thick, fold in half twice, cut 8 rounds and bake for 12 to 14 minutes, until golden."
+reference:
+  title: Flaky Biscuits with Soured Milk
+  servings: 8
+  info: {Prep time: 20 min, Cook time: 14 min}
+  ingredients:
+    - "2 | cups | flour | "
+    - "1 | tbsp | baking powder | "
+    - "1/2 | tsp | baking soda | "
+    - "1 | tsp | salt | "
+    - "6 | tbsp | cold butter | cubed"
+    - "3/4 | cup | milk | cold"
+    - "2 1/4 | tsp | lemon juice | "
+  steps:
+    - "Heat the oven to 450 F."
+    - "Stir the lemon juice into the milk and let it stand for 5 minutes until slightly thickened."
+    - "Whisk the flour, baking powder, baking soda and salt, then rub in the butter until it looks like coarse crumbs."
+    - "Stir in the soured milk just until a shaggy dough forms."
+    - "Pat out 1 inch thick, fold in half twice, cut 8 rounds and bake for 12 to 14 minutes, until golden."
+  changes:
+    - "Replaced the 3/4 cup buttermilk with 3/4 cup milk soured with 2 1/4 tsp lemon juice, which gives the baking soda the acid it needs."
+    - "Added a 5-minute stand for the milk to thicken."
+wrong:
+  - ["| 2 1/4 | tsp | lemon juice |  |\n", ""]
+  - ["2. Stir the lemon juice into the milk and let it stand for 5 minutes until slightly thickened.\n", ""]
+checks:
+  - {type: format}
+  - {type: absent, id: no-buttermilk, terms: [buttermilk], critical: true, why: "the cook has none"}
+  - {type: present, id: acid, terms: [lemon juice, vinegar, yogurt, kefir, cream of tartar, sour cream], where: ingredients, why: "baking soda needs an acid to rise"}
+  - {type: amount, id: liquid, terms: [milk, yogurt, kefir], amount: 0.75, unit: cup, tolerance: 0.1}
+  - {type: present, id: keeps-soda, terms: [baking soda], where: ingredients}
+  - {type: changes, mentions: [[buttermilk]]}

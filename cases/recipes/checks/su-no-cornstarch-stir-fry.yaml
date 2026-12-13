@@ -1,0 +1,40 @@
+checks:
+- type: format
+- type: absent
+  id: no-cornstarch
+  terms:
+  - cornstarch
+  - corn starch
+  - cornflour
+  - corn flour
+  critical: true
+  why: the sauce uses cornstarch too, not only the marinade
+- type: amount
+  id: marinade-starch
+  terms:
+  - starch
+  accept:
+  - amount: 2
+    unit: tsp
+    tolerance: 0.2
+    terms:
+    - potato starch
+    - arrowroot
+    - tapioca starch
+    - tapioca
+  - amount: 4
+    unit: tsp
+    tolerance: 0.2
+    terms:
+    - flour
+- type: technique
+  id: keeps-marinade
+  terms:
+  - toss*
+  - marinat*
+  with:
+  - pork
+- type: changes
+  mentions:
+  - - cornstarch
+    - corn starch

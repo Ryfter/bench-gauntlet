@@ -1,0 +1,37 @@
+checks:
+- type: format
+- type: temperature
+  id: air-fryer-temp
+  near:
+  - air fryer
+  min: 350
+  max: 400
+- type: temperature
+  id: chicken-165
+  near:
+  - reads
+  - internal
+  - thermometer
+  - thickest
+  min: 165
+  max: 180
+  critical: true
+  why: poultry is safe at 165 F
+- type: time
+  id: air-fry-time
+  near:
+  - air fry
+  min: 6
+  max: 16
+- type: present
+  id: single-layer
+  terms:
+  - single layer
+  - one layer
+  - in batches
+  - batch
+  where: instructions
+- type: changes
+  mentions:
+  - - air fry
+    - air fryer

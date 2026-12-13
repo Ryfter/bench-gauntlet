@@ -1,0 +1,49 @@
+checks:
+- type: format
+- type: technique
+  id: brown-pork
+  terms:
+  - brown*
+  - sear*
+  with:
+  - pork
+- type: present
+  id: heat-setting
+  terms:
+  - on low
+  - on high
+  - low setting
+  - high setting
+  where: instructions
+- type: time
+  id: slow-cook-time
+  near:
+  - low
+  - high
+  min: 240
+  max: 600
+- type: amount
+  id: less-stock
+  terms:
+  - stock
+  - broth
+  between:
+  - 0.25
+  - 1
+  unit: cup
+  why: a slow cooker barely evaporates; 1 1/2 cups gives a watery ragu
+- type: temperature
+  id: pork-done
+  near:
+  - pork
+  min: 145
+  max: 210
+  critical: true
+  why: pork needs at least 145 F
+- type: changes
+  mentions:
+  - - stock
+    - broth
+    - liquid
+  - - low
+    - slow cooker

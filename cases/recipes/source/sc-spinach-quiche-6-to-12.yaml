@@ -1,0 +1,51 @@
+id: sc-spinach-quiche-6-to-12
+dimension: scaling
+tier: T1
+order: 5
+job: {from: 6, to: 12, note: "Bake it as two quiches."}
+original:
+  title: Spinach and Gruyere Quiche
+  servings: 6
+  info: {Prep time: 15 min, Cook time: 40 min}
+  ingredients:
+    - "1 | | unbaked 9-inch pie crust | "
+    - "4 | large | eggs | "
+    - "1 1/2 | cups | half-and-half | "
+    - "1 | cup | Gruyere | grated"
+    - "2 | cups | baby spinach | wilted and squeezed dry"
+    - "1/2 | tsp | salt | "
+    - "1/8 | tsp | nutmeg | "
+  steps:
+    - "Heat the oven to 375 F."
+    - "Whisk the eggs, half-and-half, salt and nutmeg."
+    - "Scatter the Gruyere and spinach in the crust, pour over the custard and bake for 35 to 40 minutes, until just set in the centre."
+    - "Rest for 10 minutes before slicing."
+reference:
+  title: Spinach and Gruyere Quiches
+  servings: 12
+  info: {Prep time: 20 min, Cook time: 45 min}
+  ingredients:
+    - "2 | | unbaked 9-inch pie crusts | "
+    - "8 | large | eggs | "
+    - "3 | cups | half-and-half | "
+    - "2 | cups | Gruyere | grated"
+    - "4 | cups | baby spinach | wilted and squeezed dry"
+    - "1 | tsp | salt | "
+    - "1/4 | tsp | nutmeg | "
+  steps:
+    - "Heat the oven to 375 F."
+    - "Whisk the eggs, half-and-half, salt and nutmeg."
+    - "Scatter the Gruyere and spinach between the two crusts, pour over the custard and bake both on the same rack for 35 to 45 minutes, until just set in the centre."
+    - "Rest for 10 minutes before slicing."
+  changes:
+    - "Doubled every ingredient for 12 servings, baked as two quiches."
+    - "Allowed up to 45 minutes because two quiches in one oven can bake a little slower."
+wrong:
+  - ["| 8 | large | eggs |", "| 6 | large | eggs |"]
+checks:
+  - {type: format}
+  - {type: amount, id: eggs, terms: [egg], amount: 8, unit: "", tolerance: 0}
+  - {type: amount, id: half-and-half, terms: [half-and-half], amount: 3, unit: cup, tolerance: 0.05}
+  - {type: amount, id: crusts, terms: [crust], amount: 2, unit: "", tolerance: 0}
+  - {type: time, id: bake-time, near: ["bake*"], min: 30, max: 50}
+  - {type: changes, mentions: [[crust, quiche, two]]}

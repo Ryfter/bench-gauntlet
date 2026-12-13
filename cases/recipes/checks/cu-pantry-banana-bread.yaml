@@ -1,0 +1,59 @@
+checks:
+- type: format
+- type: only-ingredients
+  id: cupboard-only
+  allowed:
+  - flour
+  - baking powder
+  - salt
+  - vegetable oil
+  - oil
+  - white sugar
+  - sugar
+  - eggs
+  - egg
+  - bananas
+  - banana
+  - cinnamon
+  - milk
+  - water
+  critical: true
+- type: amount
+  id: baking-powder-amount
+  terms:
+  - baking powder
+  between:
+  - 2
+  - 4
+  unit: tsp
+  why: baking powder is roughly a third as strong as soda; 1 for 1 gives a dense loaf
+- type: amount
+  id: oil-amount
+  terms:
+  - oil
+  between:
+  - 0.3
+  - 0.5
+  unit: cup
+- type: absent
+  id: no-missing-items-in-steps
+  terms:
+  - walnut
+  - vanilla
+  - butter
+  - brown sugar
+  - baking soda
+  where: instructions
+- type: temperature
+  id: oven-temp
+  near:
+  - oven
+  min: 325
+  max: 350
+- type: changes
+  mentions:
+  - - baking soda
+    - baking powder
+  - - butter
+    - oil
+  - - walnut

@@ -1,0 +1,49 @@
+Give the recipe below a Indian take.
+
+Keep the dish recognisable while bringing in the flavours and techniques of Indian cooking. Give amounts and times that will work, and keep it safe to eat.
+
+Keep what makes the original dish itself, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Red Pepper Shakshuka
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 3 |
+| Prep time | 10 min |
+| Cook time | 30 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | tbsp | olive oil |  |
+| 1 |  | onion | sliced |
+| 1 |  | red bell pepper | sliced |
+| 3 | cloves | garlic | sliced |
+| 1 | tsp | ground cumin |  |
+| 1 | tsp | sweet paprika |  |
+| 1 | can (28 oz) | crushed tomatoes |  |
+| 1/2 | tsp | salt |  |
+| 6 | large | eggs |  |
+| 1/4 | cup | crumbled feta |  |
+
+## Instructions
+
+1. Soften the onion and pepper in the oil in a deep skillet for 10 minutes, then the garlic and spices for 1 minute.
+2. Add the tomatoes and salt and simmer for 10 minutes until thick.
+3. Make six hollows, crack in the eggs, cover and cook over low heat for 6 to 8 minutes, until the whites are set.
+4. Scatter with the feta.

@@ -1,0 +1,54 @@
+checks:
+- type: format
+- type: absent
+  id: no-dairy
+  terms:
+  - butter
+  - cream
+  - heavy cream
+  - parmesan
+  - cheese
+  - milk
+  - ghee
+  - whey
+  - rind
+  allow:
+  - coconut milk
+  - oat milk
+  - soy milk
+  - almond milk
+  - coconut cream
+  - dairy-free butter
+  - vegan butter
+  - plant butter
+  - oat cream
+  - cashew cream
+  - dairy-free cheese
+  - vegan parmesan
+  critical: true
+  why: a parmesan rind is cheese, even though it is fished out
+- type: present
+  id: fat-swap
+  terms:
+  - olive oil
+  - oil
+  - dairy-free butter
+  - vegan butter
+  where: ingredients
+- type: present
+  id: creamy-swap
+  terms:
+  - coconut milk
+  - coconut cream
+  - cashew
+  - oat cream
+  - oat milk
+  - soy milk
+  - white beans
+  - potato
+  where: ingredients
+- type: changes
+  mentions:
+  - - butter
+  - - cream
+  - - parmesan

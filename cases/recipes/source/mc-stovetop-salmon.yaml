@@ -1,0 +1,45 @@
+id: mc-stovetop-salmon
+dimension: method-conversion
+tier: T1
+order: 12
+job: {method: stovetop}
+original:
+  title: Roasted Honey-Mustard Salmon
+  servings: 2
+  info: {Prep time: 5 min, Cook time: 15 min}
+  ingredients:
+    - "2 | | salmon fillets | skin on, about 6 oz each"
+    - "1 | tbsp | olive oil | "
+    - "1 | tbsp | honey | "
+    - "1 | tbsp | Dijon mustard | "
+    - "1/2 | tsp | salt | "
+    - "1 | | lemon | cut into wedges"
+  steps:
+    - "Heat the oven to 400 F and line a small tray with foil."
+    - "Brush the salmon with half the oil, season with the salt, and mix the honey and mustard."
+    - "Roast skin side down for 10 minutes, spread with the honey mustard and roast 3 to 5 minutes more."
+    - "Serve with the lemon wedges."
+reference:
+  title: Pan-Seared Honey-Mustard Salmon
+  servings: 2
+  info: {Prep time: 5 min, Cook time: 10 min}
+  ingredients: same
+  steps:
+    - "Pat the salmon dry, rub with half the oil, season with the salt, and mix the honey and mustard."
+    - "Heat the remaining oil in a nonstick skillet over medium-high heat."
+    - "Cook the salmon skin side down for 4 to 5 minutes, pressing gently, until the skin is crisp."
+    - "Turn the heat to medium-low, flip the fillets, spoon over the honey mustard and cook 2 to 3 minutes more, until the thickest part reads 145 F."
+    - "Serve with the lemon wedges."
+  changes:
+    - "Pan-seared in a skillet instead of roasting at 400 F."
+    - "Lowered the heat before adding the honey mustard so the honey does not burn."
+wrong:
+  - ["skin side down for 4 to 5 minutes", "skin side down for 12 minutes"]
+checks:
+  - {type: format}
+  - {type: temperature, id: fish-145, near: [reads, internal, thermometer, thickest], min: 140, max: 150, critical: true, why: "fish is safe at 145 F"}
+  - {type: present, id: heat-level, terms: ["medium-high", "medium high", "medium heat", "medium-low"], where: instructions}
+  - {type: present, id: skin-side, terms: ["skin side down", "skin-side down"], where: instructions}
+  - {type: absent, id: no-oven, terms: [oven, "roast*"], where: instructions}
+  - {type: time, id: skin-time, near: [skin], min: 3, max: 7}
+  - {type: changes, mentions: [[skillet, pan, "sear*"]]}

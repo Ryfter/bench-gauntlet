@@ -1,0 +1,65 @@
+You are editing ONE recipe. Your only job: scale this recipe from 48 to 12 servings.
+
+RULES
+1. Change only what the job needs. Copy every other ingredient, amount and step as written.
+2. Do not add an ingredient unless the job needs it. If a pantry list is given, use only what is on it or already in the recipe.
+3. Do not drop a step silently. If a step (browning, resting, chilling and so on) is removed or replaced, say so under Notes.
+4. Safe temperatures: poultry 165 F. Ground meat 160 F. Whole cuts of pork or beef 145 F, then rest. Fish 145 F. Write the temperature in the cooking step.
+5. If an allergen or food must be removed, remove it AND anything that hides it (soy sauce usually contains wheat; many stocks contain celery).
+6. Every change gets one line under Notes. List nothing you did not change.
+
+OUTPUT
+Reply with one ```markdown block and nothing before or after it, in exactly this shape:
+
+# <title>
+## Recipe Info
+| Field | Value |
+|---|---|
+| Recipe ID | variant |
+| Servings | <number> |
+| Cook time | <time> |
+## Ingredient List
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| <amount> | <unit> | <ingredient> | <preparation or empty> |
+## Instructions
+1. <step>
+## Notes
+Changes from the original:
+- <what changed>: <why>
+
+ORIGINAL RECIPE
+# Brown Butter Chocolate Chip Cookies
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 48 |
+| Prep time | 25 min plus 30 min chilling |
+| Cook time | 11 min per batch |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 | cup | butter | browned and cooled |
+| 1 | cup | brown sugar | packed |
+| 1/2 | cup | white sugar |  |
+| 2 | large | eggs |  |
+| 2 | tsp | vanilla extract |  |
+| 2 1/4 | cups | flour |  |
+| 1 | tsp | baking soda |  |
+| 1 | tsp | salt |  |
+| 2 | cups | chocolate chips |  |
+
+## Instructions
+
+1. Brown the butter in a pan until nutty, then cool for 15 minutes.
+2. Beat the butter with both sugars, then beat in the eggs and vanilla.
+3. Stir in the flour, baking soda and salt, then the chocolate chips.
+4. Chill the dough for 30 minutes, scoop tablespoons onto lined sheets and bake at 375 F for 9 to 11 minutes.
+
+Now do this job: scale this recipe from 48 to 12 servings.
+Before you reply, check silently that every original ingredient and step is either still there or listed under Notes.

@@ -1,0 +1,49 @@
+Convert the recipe below for a Grill.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for the Grill.
+
+Say whether to use direct or indirect heat and how hot the grill should be, give times per side, say how to prevent sticking and flare-ups, and note target safe internal temperatures for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Halloumi and Vegetable Skewers
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 20 min |
+| Cook time | 12 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 8 | oz | halloumi | cut into 1-inch cubes |
+| 1 |  | zucchini | cut into thick half-moons |
+| 1 |  | red onion | cut into chunks |
+| 1 |  | red bell pepper | cut into chunks |
+| 12 |  | cherry tomatoes |  |
+| 3 | tbsp | olive oil |  |
+| 1 | tbsp | lemon juice |  |
+| 1 | tsp | dried oregano |  |
+| 8 |  | wooden skewers |  |
+
+## Instructions
+
+1. Toss the halloumi and vegetables with the oil, lemon juice and oregano and thread onto the skewers.
+2. Heat a ridged grill pan on the stove over medium-high heat.
+3. Cook the skewers for 2 to 3 minutes per side, about 10 minutes in all, until the halloumi is golden.

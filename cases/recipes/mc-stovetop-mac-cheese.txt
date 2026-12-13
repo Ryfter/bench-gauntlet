@@ -1,0 +1,64 @@
+Convert the recipe below for the Stovetop.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for the Stovetop.
+
+Give the pan, the heat level (low, medium or high), simmer or cooking times and how to tell when it is done, and note target safe internal temperatures for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Baked Mac and Cheese with Crumb Top
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 15 min |
+| Cook time | 45 min |
+
+## Ingredient List
+
+### Pasta and sauce
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 12 | oz | elbow macaroni |  |
+| 3 | tbsp | butter |  |
+| 3 | tbsp | flour |  |
+| 3 | cups | whole milk |  |
+| 1 | large | egg | beaten |
+| 3 | cups | sharp cheddar | grated |
+| 1 | tsp | mustard powder |  |
+| 1 | tsp | salt |  |
+
+### Topping
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 | cup | panko breadcrumbs |  |
+| 2 | tbsp | butter | melted |
+
+## Instructions
+
+### Pasta and sauce
+
+1. Heat the oven to 350 F. Boil the macaroni for 2 minutes less than the packet says and drain.
+2. Melt the butter, whisk in the flour and cook 1 minute, then whisk in the milk and simmer until thick.
+3. Whisk a ladle of hot sauce into the egg, then whisk the egg back into the pan and stir in the cheese, mustard and salt.
+4. Fold in the macaroni and pour into a buttered baking dish.
+
+### Topping
+
+5. Toss the panko with the melted butter, scatter over the top and bake for 30 minutes, until golden.

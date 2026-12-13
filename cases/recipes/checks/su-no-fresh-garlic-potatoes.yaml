@@ -1,0 +1,34 @@
+checks:
+- type: format
+- type: absent
+  id: no-fresh-garlic
+  terms:
+  - garlic
+  - garlic clove
+  allow:
+  - garlic powder
+  - granulated garlic
+  - garlic granules
+  - garlic salt
+  - garlic-infused oil
+  critical: true
+- type: amount
+  id: powder-amount
+  terms:
+  - garlic powder
+  - granulated garlic
+  - garlic granules
+  between:
+  - 0.25
+  - 1
+  unit: tsp
+  why: about 1/8 tsp powder replaces one clove
+- type: temperature
+  id: oven-temp
+  near:
+  - oven
+  min: 400
+  max: 450
+- type: changes
+  mentions:
+  - - garlic

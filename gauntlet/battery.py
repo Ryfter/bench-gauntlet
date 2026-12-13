@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, ValidationError
 from gauntlet import errors
 
 Scoring = Literal["exact", "regex", "json-schema", "conventional-commit",
-                  "compilable-code", "code-exec", "judge"]
+                  "compilable-code", "code-exec", "recipe-checks", "judge"]
 
 # Difficulty ladder. The fleet is local models roughly 1B-30B: a battery where
 # everything scores 1.0 is non-discriminative, but so is one where everything
@@ -35,6 +35,7 @@ class Case(BaseModel):
     pattern: str | None = None    # regex scoring: the pattern to find
     tests_file: str | None = None   # code-exec scoring: hidden asserts (see scoring/execute.py)
     timeout_s: float | None = None  # code-exec scoring: sandbox wall-clock timeout (default 5.0)
+    checks_file: str | None = None  # recipe-checks scoring: hidden checks (see scoring/recipe.py)
     commit_type: str | None = None
     required_terms: list[str] = Field(default_factory=list)
     require_breaking: bool = False
@@ -43,6 +44,10 @@ class Case(BaseModel):
     # pairs the same task (`dimension`) across arms so the scorecard can say
     # which instruction style actually helped (D-2026-06-30c).
     arm: str = "raw"  # raw | prompt_scaffolded | few_shot | multi_turn
+    # Twin id for a battery that wraps only SOME cases in a second arm: both
+    # twins share `pair` (and checks), so suites keep them together and the
+    # scorecard compares them pair by pair rather than across a whole dimension.
+    pair: str | None = None
 
 
 class Battery(BaseModel):

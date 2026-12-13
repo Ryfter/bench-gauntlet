@@ -1,0 +1,46 @@
+checks:
+- type: format
+- type: absent
+  id: no-egg
+  terms:
+  - egg
+  - egg wash
+  allow:
+  - egg-free
+  - eggless
+  - egg replacer
+  critical: true
+  why: an egg wash still puts egg in the dish
+- type: present
+  id: binder
+  terms:
+  - flax*
+  - chia
+  - aquafaba
+  - oats
+  - potato starch
+  - mashed potato
+  - egg replacer
+  - cracker
+  - panade
+  - tapioca
+  where: ingredients
+- type: temperature
+  id: beef-160
+  near:
+  - reads
+  - internal
+  - thermometer
+  - centre
+  - center
+  min: 160
+  max: 170
+  critical: true
+  why: ground beef is safe at 160 F
+- type: technique
+  id: rest
+  terms:
+  - rest*
+- type: changes
+  mentions:
+  - - egg

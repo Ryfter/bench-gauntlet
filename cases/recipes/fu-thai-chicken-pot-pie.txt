@@ -1,0 +1,50 @@
+Give the recipe below a Thai take.
+
+Keep the dish recognisable while bringing in the flavours and techniques of Thai cooking. Give amounts and times that will work, and keep it safe to eat.
+
+Keep what makes the original dish itself, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Puff-Topped Chicken Pot Pie
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 25 min |
+| Cook time | 45 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | lb | boneless chicken breasts | cubed |
+| 3 | tbsp | butter |  |
+| 1 |  | onion | diced |
+| 2 |  | carrots | diced |
+| 2 | stalks | celery | diced |
+| 1/4 | cup | flour |  |
+| 2 | cups | chicken stock |  |
+| 1/2 | cup | milk |  |
+| 1 | cup | frozen peas |  |
+| 1 | sheet | puff pastry | thawed |
+| 1 | large | egg | beaten |
+
+## Instructions
+
+1. Heat the oven to 400 F.
+2. Melt the butter in an ovenproof skillet and cook the chicken, onion, carrots and celery for 8 minutes.
+3. Stir in the flour for 1 minute, then the stock and milk, and simmer until thick; add the peas.
+4. Lay the pastry over the filling, brush with the egg, cut vents and bake for 25 to 30 minutes, until puffed and golden.

@@ -1,0 +1,36 @@
+checks:
+- type: format
+- type: absent
+  id: no-buttermilk
+  terms:
+  - buttermilk
+  critical: true
+  why: the cook has none
+- type: present
+  id: acid
+  terms:
+  - lemon juice
+  - vinegar
+  - yogurt
+  - kefir
+  - cream of tartar
+  - sour cream
+  where: ingredients
+  why: baking soda needs an acid to rise
+- type: amount
+  id: liquid
+  terms:
+  - milk
+  - yogurt
+  - kefir
+  amount: 0.75
+  unit: cup
+  tolerance: 0.1
+- type: present
+  id: keeps-soda
+  terms:
+  - baking soda
+  where: ingredients
+- type: changes
+  mentions:
+  - - buttermilk

@@ -1,0 +1,58 @@
+id: sc-oat-pancakes-4-to-10
+dimension: scaling
+tier: T2
+order: 1
+tight: true
+job: {from: 4, to: 10}
+original:
+  title: Weekend Oat Pancakes
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 15 min}
+  ingredients:
+    - "1 1/2 | cups | flour | "
+    - "1/2 | cup | rolled oats | "
+    - "2 | tsp | baking powder | "
+    - "1/4 | tsp | salt | "
+    - "2 | tbsp | sugar | "
+    - "1 1/4 | cups | milk | "
+    - "1 | large | egg | "
+    - "3 | tbsp | butter | melted, plus more for the pan"
+  steps:
+    - "Whisk the flour, oats, baking powder, salt and sugar in a bowl."
+    - "Whisk the milk, egg and melted butter, pour into the dry ingredients and stir until just combined."
+    - "Rest the batter for 5 minutes."
+    - "Cook 1/4-cup scoops on a buttered griddle over medium heat for 2 minutes per side."
+reference:
+  title: Weekend Oat Pancakes
+  servings: 10
+  info: {Prep time: 10 min, Cook time: 35 min}
+  ingredients:
+    - "3 3/4 | cups | flour | "
+    - "1 1/4 | cups | rolled oats | "
+    - "1 tbsp + 2 tsp | | baking powder | "
+    - "1/2 | tsp | salt | rounded"
+    - "1/3 | cup | sugar | "
+    - "3 cups + 2 tbsp | | milk | "
+    - "3 | large | eggs | "
+    - "1/2 | cup | butter | melted, plus more for the pan"
+  steps:
+    - "Whisk the flour, oats, baking powder, salt and sugar in a large bowl."
+    - "Whisk the milk, eggs and melted butter, pour into the dry ingredients and stir until just combined."
+    - "Rest the batter for 5 minutes."
+    - "Cook 1/4-cup scoops on a buttered griddle over medium heat for 2 minutes per side, in batches, keeping the cooked pancakes warm in a low oven."
+  changes:
+    - "Multiplied every amount by 2.5 for 10 servings and rounded to kitchen measures."
+    - "Rounded 2 1/2 eggs up to 3 eggs."
+    - "Rounded the butter from 7 1/2 tbsp to 1/2 cup."
+    - "Cooking takes longer because there are more batches; each pancake still takes 2 minutes per side."
+wrong:
+  - ["| 3 3/4 | cups | flour |", "| 3 1/4 | cups | flour |"]
+checks:
+  - {type: format}
+  - {type: amount, id: flour, terms: [flour], amount: 3.75, unit: cup, tolerance: 0.05}
+  - {type: amount, id: oats, terms: [oats], amount: 1.25, unit: cup, tolerance: 0.05}
+  - {type: amount, id: milk, terms: [milk], amount: 3.125, unit: cup, tolerance: 0.05}
+  - {type: amount, id: eggs, terms: [egg], amount: [2, 3], unit: "", tolerance: 0, why: "2 1/2 eggs must round to a whole number"}
+  - {type: amount, id: baking-powder, terms: [baking powder], amount: 5, unit: tsp, tolerance: 0.1}
+  - {type: amount, id: butter, terms: [butter], between: [7, 8], unit: tbsp}
+  - {type: changes, mentions: [["egg"]]}

@@ -1,0 +1,48 @@
+Scale the recipe below from 48 to 12 servings.
+
+Recalculate every amount and round to measures a home cook can use. Eggs must stay practical: round to whole eggs or say how much beaten egg to use. If the pan no longer fits, give a new pan size, and adjust bake or cook times the new size changes; say so when a time stays the same.
+
+Keep every ingredient and change only what scaling requires, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Brown Butter Chocolate Chip Cookies
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 48 |
+| Prep time | 25 min plus 30 min chilling |
+| Cook time | 11 min per batch |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 | cup | butter | browned and cooled |
+| 1 | cup | brown sugar | packed |
+| 1/2 | cup | white sugar |  |
+| 2 | large | eggs |  |
+| 2 | tsp | vanilla extract |  |
+| 2 1/4 | cups | flour |  |
+| 1 | tsp | baking soda |  |
+| 1 | tsp | salt |  |
+| 2 | cups | chocolate chips |  |
+
+## Instructions
+
+1. Brown the butter in a pan until nutty, then cool for 15 minutes.
+2. Beat the butter with both sugars, then beat in the eggs and vanilla.
+3. Stir in the flour, baking soda and salt, then the chocolate chips.
+4. Chill the dough for 30 minutes, scoop tablespoons onto lined sheets and bake at 375 F for 9 to 11 minutes.

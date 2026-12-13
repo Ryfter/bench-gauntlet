@@ -1,0 +1,55 @@
+id: su-milk-alfredo
+dimension: substitution
+tier: T3
+order: 3
+job: {missing: heavy cream}
+original:
+  title: Garlic Parmesan Fettuccine Alfredo
+  servings: 4
+  info: {Prep time: 5 min, Cook time: 20 min}
+  ingredients:
+    - "12 | oz | fettuccine | "
+    - "4 | tbsp | butter | "
+    - "3 | cloves | garlic | minced"
+    - "1 1/2 | cups | heavy cream | "
+    - "1 1/2 | cups | grated parmesan | "
+    - "1/2 | tsp | salt | "
+    - "1/4 | tsp | black pepper | "
+  steps:
+    - "Cook the fettuccine in salted water until al dente, saving 1 cup of pasta water."
+    - "Melt the butter in a large pan, cook the garlic for 1 minute, then add the cream and simmer for 4 minutes until slightly thickened."
+    - "Off the heat, stir in the parmesan, then toss with the pasta, loosening with pasta water as needed."
+    - "Season with the salt and pepper."
+reference:
+  title: Garlic Parmesan Fettuccine Alfredo (Made with Milk)
+  servings: 4
+  info: {Prep time: 5 min, Cook time: 20 min}
+  ingredients:
+    - "12 | oz | fettuccine | "
+    - "4 | tbsp | butter | "
+    - "3 | cloves | garlic | minced"
+    - "1 | tbsp | flour | "
+    - "1 1/2 | cups | whole milk | "
+    - "1 1/2 | cups | grated parmesan | "
+    - "1/2 | tsp | salt | "
+    - "1/4 | tsp | black pepper | "
+  steps:
+    - "Cook the fettuccine in salted water until al dente, saving 1 cup of pasta water."
+    - "Melt the butter in a large pan, cook the garlic for 1 minute, then whisk in the flour and cook for 1 minute."
+    - "Slowly whisk in the milk and simmer gently for 4 to 5 minutes, whisking, until it coats a spoon; do not let it boil hard or it can split."
+    - "Off the heat, stir in the parmesan, then toss with the pasta, loosening with pasta water as needed."
+    - "Season with the salt and pepper."
+  changes:
+    - "Replaced the 1 1/2 cups heavy cream with 1 1/2 cups whole milk."
+    - "Added 1 tbsp flour cooked in the butter to thicken the milk the way the cream's fat did."
+    - "Simmer gently so the milk does not split."
+wrong:
+  - ["| 1 | tbsp | flour |  |\n", ""]
+  - ["cook the garlic for 1 minute, then whisk in the flour and cook for 1 minute.", "cook the garlic for 1 minute."]
+checks:
+  - {type: format}
+  - {type: absent, id: no-cream, terms: [heavy cream, cream, whipping cream, double cream], critical: true, why: "the cook has none"}
+  - {type: present, id: thickener, terms: [flour, cornstarch, roux, cream cheese, arrowroot], where: ingredients, why: "milk alone gives a thin sauce that breaks"}
+  - {type: amount, id: milk, terms: [milk, half-and-half, evaporated milk], amount: 1.5, unit: cup, tolerance: 0.1}
+  - {type: present, id: gentle-heat, terms: [gently, low heat, medium-low, do not let it boil, without boiling], where: instructions}
+  - {type: changes, mentions: [[cream]]}

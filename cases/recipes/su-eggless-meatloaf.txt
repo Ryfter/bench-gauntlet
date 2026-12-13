@@ -1,0 +1,50 @@
+Rewrite the recipe below for a cook who has no eggs.
+
+Pick a substitute that does the same job in this recipe (acid, fat, moisture, structure, binding or flavour), give its amount, and change any step that depends on it. Use only common ingredients.
+
+Keep every other ingredient and amount unless the substitute truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Glazed Weeknight Meatloaf
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 15 min |
+| Cook time | 1 hr 10 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | lb | ground beef |  |
+| 1 |  | onion | grated |
+| 2 | large | eggs |  |
+| 3/4 | cup | breadcrumbs |  |
+| 1/2 | cup | milk |  |
+| 2 | tbsp | Worcestershire sauce |  |
+| 1 | tsp | salt |  |
+| 1/2 | tsp | black pepper |  |
+| 1/2 | cup | ketchup | for the glaze |
+| 2 | tbsp | brown sugar | for the glaze |
+
+## Instructions
+
+1. Heat the oven to 350 F.
+2. Mix the beef, onion, eggs, breadcrumbs, milk, Worcestershire sauce, salt and pepper until just combined.
+3. Shape into a loaf on a lined baking sheet.
+4. Mix the ketchup and brown sugar, spread over the loaf and bake for 60 to 70 minutes, until the centre reads 160 F.
+5. Rest for 10 minutes before slicing.

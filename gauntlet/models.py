@@ -38,6 +38,9 @@ class CaseResult(BaseModel):
     # Instruction wrapper for this case. Default "raw" keeps legacy cells
     # loadable. prompt-lab pairs arms of the same `dimension` (task).
     arm: str = "raw"
+    # Twin-prompt id: cases sharing a `pair` are the same job and checks under
+    # different arms, compared pair by pair (recipes battery).
+    pair: str | None = None
 
 
 class InstructionDelta(BaseModel):

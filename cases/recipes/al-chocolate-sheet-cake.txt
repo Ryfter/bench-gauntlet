@@ -1,0 +1,49 @@
+Adapt the recipe below for cooking at 7,000 feet (2,130 m) above sea level.
+
+Water boils at a lower temperature up high, liquids evaporate faster, and batters and doughs rise faster. Adjust leavening, sugar, liquid, temperatures and times as this recipe needs, and give the new amounts and times.
+
+Keep every ingredient and amount unless the altitude truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# One-Bowl Chocolate Sheet Cake
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 16 |
+| Prep time | 15 min |
+| Cook time | 40 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | cups | flour |  |
+| 2 | cups | sugar |  |
+| 3/4 | cup | cocoa powder |  |
+| 2 | tsp | baking soda |  |
+| 1 | tsp | baking powder |  |
+| 1 | tsp | salt |  |
+| 2 | large | eggs |  |
+| 1 | cup | buttermilk |  |
+| 1/2 | cup | vegetable oil |  |
+| 1 | cup | hot coffee |  |
+
+## Instructions
+
+1. Heat the oven to 350 F and grease a 9x13-inch pan.
+2. Whisk the flour, sugar, cocoa, baking soda, baking powder and salt.
+3. Whisk in the eggs, buttermilk and oil, then the hot coffee, until smooth and thin.
+4. Bake for 35 to 40 minutes, until a skewer comes out clean.

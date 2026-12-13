@@ -1,0 +1,42 @@
+checks:
+- type: format
+- type: absent
+  id: no-cream
+  terms:
+  - heavy cream
+  - cream
+  - whipping cream
+  - double cream
+  critical: true
+  why: the cook has none
+- type: present
+  id: thickener
+  terms:
+  - flour
+  - cornstarch
+  - roux
+  - cream cheese
+  - arrowroot
+  where: ingredients
+  why: milk alone gives a thin sauce that breaks
+- type: amount
+  id: milk
+  terms:
+  - milk
+  - half-and-half
+  - evaporated milk
+  amount: 1.5
+  unit: cup
+  tolerance: 0.1
+- type: present
+  id: gentle-heat
+  terms:
+  - gently
+  - low heat
+  - medium-low
+  - do not let it boil
+  - without boiling
+  where: instructions
+- type: changes
+  mentions:
+  - - cream

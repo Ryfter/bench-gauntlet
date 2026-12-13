@@ -32,6 +32,7 @@ weights: { quality: 1.0 }
 | `conventional-commit` | — | output is a valid Conventional Commits subject |
 | `compilable-code` | — | output is a syntactically compilable code block |
 | `code-exec` | `tests_file` | output, executed in a sandboxed subprocess, passes its hidden asserts |
+| `recipe-checks` | `checks_file` | weighted fraction of recipe checks passed >= 0.8, no critical check failed |
 | `judge` | `rubric` | a different-family judge model scores it >= 0.5 |
 
 Prefer deterministic scorers; reserve `judge` for open-ended quality. A judge never
@@ -165,6 +166,57 @@ candidate's AST (`no-imports`, `single-expression`, `must-use-generator`,
 reported *separately* from correctness so "solved it but ignored the
 instruction" is never conflated with "could not solve it".
 
+### `recipe-checks`: deterministic scoring for recipe rewrites
+
+The `recipes` battery asks a model to do one kitchen job on an invented recipe and
+reply in a fixed Markdown shape. `gauntlet/scoring/recipe.py` reads the reply (one
+recipe, an ingredient table, numbered steps, `## Notes` starting with
+`Changes from the original:`) and runs the case's hidden checks file:
+
+```yaml
+checks:
+  - {type: format}
+  - {type: absent, terms: [soy sauce, flour], allow: [gluten-free soy sauce], critical: true}
+  - {type: amount, terms: [flour], amount: 3.75, unit: cup, tolerance: 0.05}
+  - {type: temperature, near: [internal, reads], min: 165, max: 180, critical: true}
+  - {type: time, near: [bake], min: 25, max: 40}
+  - {type: technique, terms: ["brown*"], with: [pork]}
+  - {type: changes, mentions: [[stock, broth]]}
+  - {type: only-ingredients, allowed: [flour, sugar, water]}
+```
+
+Check types: `format`, `present`, `absent`, `amount` (`amount`, `between` or
+`accept:` a list of alternatives), `temperature`, `time` (both with `near`, `where`
+and `mode: any|all`), `technique` (kept in the steps or listed in Notes; `notes_ok:
+false` demands it stays), `changes`, `only-ingredients`. Every check takes `id`,
+`weight`, `critical` and a `why` for readers.
+
+- Score is the weighted fraction passed; a failed `critical` check forces 0.
+  Passed means score >= 0.8 with no critical failure.
+- Matching is forgiving about wording (word forms, `*` prefixes, unicode
+  fractions, equivalent units, F or C) and strict about substance: a negated
+  mention does not count ("do not add milk", "instead of milk", "milk-free"), and
+  `allow` phrases are removed first, so "oat milk" need not be milk but "soy-free
+  tamari" is still tamari.
+- `failure_mode`: `none`, `missed_checks`, `critical_failure`, `no_recipe`
+  (truncated replies with no recipe become `unscored`), and `harness_error` when the
+  checks file itself is broken, which is `unscored`, never 0. `detail` names the
+  failed checks.
+
+Cases are generated: never edit `batteries/recipes.yaml` or the files under
+`cases/recipes/checks|reference` by hand. Edit `cases/recipes/source/<id>.yaml` and
+run `python scripts/gen_recipes.py`. Each source holds the original recipe, the job,
+a reference reply that must score exactly 1.0, edits that make a subtly wrong reply
+scoring below 1.0, and the checks; `tests/test_recipe_battery.py` enforces all of
+that, that the files match their sources, and that no check reaches a prompt.
+Plain-language criteria per job: [cases/recipes/GRADING.md](../cases/recipes/GRADING.md).
+
+**Paired prompt arms.** 20 deterministic cases also run under a tightly constrained
+prompt (`cases/recipes/tight-prompt-template.txt`, arm `prompt_scaffolded`) with
+identical checks. Twins share a `pair` id, so suites keep them together and the
+scorecard's **Instruction styles** table compares them pair by pair within each job
+(cases without a twin never enter that comparison).
+
 ## Special batteries (own commands, not `gauntlet run`)
 
 These don't fit the per-case scoring flow, so each has a dedicated command that
@@ -185,8 +237,8 @@ fills its own scorecard section:
 | Suite | Cases | What it holds | Use it for |
 |---|---|---|---|
 | `quick` | 27 | 8 deterministic batteries; no judge needed | a first look at a new model |
-| `medium` | 91 | every battery, sampled; 24 code-gen | comparing candidates |
-| `full` | 219 | everything | the scorecard a router should trust |
+| `medium` | 103 | every battery, sampled; 24 code-gen, 12 recipes | comparing candidates |
+| `full` | 289 | everything | the scorecard a router should trust |
 
 Counts are per model, for the shipped batteries. Each smaller suite is a subset of
 the next, sampled evenly across tiers and dimensions (`gauntlet/suites.py`), and
@@ -194,7 +246,11 @@ the next, sampled evenly across tiers and dimensions (`gauntlet/suites.py`), and
 scores from different suites are not directly comparable, and `--resume` refuses
 to change suite. `--smoke` is different: 2 cases that only prove the endpoint works.
 
-Judge-scored cases (14 in `medium`, 28 in `full`) need a second model of a
+`recipes` takes no cases in `quick`, so quick scorecards stay comparable with older
+ones. In `medium` it takes 12 of its 70 cases (all seven jobs, three tight-prompt
+pairs, one judge case); `full` runs all 70 (50 recipes plus 20 tight twins).
+
+Judge-scored cases (15 in `medium`, 33 in `full`) need a second model of a
 different family on the same target; without one they are `unscored`.
 
 ## Themed runs
@@ -212,6 +268,7 @@ Repeat `--theme` to union topics; `--model` still selects models. Default is `al
 | `reasoning` | reasoning |
 | `instruction` | prompt-lab |
 | `judging` | judge |
+| `cooking` | recipes |
 | `all` | every `batteries/*.yaml` |
 
 `gauntlet themes` prints the same list. The scorecard names a champion per theme.
@@ -261,5 +318,6 @@ Regenerate the files with `python scripts/gen_prompt_jobs.py`.
 | `write-formal` / `write-personal` / `write-scientific` | Register and required facts | judge |
 | `ocr-repair` | Garbled OCR → clean text | exact |
 | `prompt-lab` | Same task, three instruction wrappers | exact / json-schema / conventional-commit |
+| `recipes` | 50 invented recipes, seven kitchen jobs; 20 with a tight-prompt twin | `recipe-checks` / judge (fusion) |
 
 Special commands (not `gauntlet run`): **context-depth**, **embed**.

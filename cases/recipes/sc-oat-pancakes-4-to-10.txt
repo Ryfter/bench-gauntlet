@@ -1,0 +1,47 @@
+Scale the recipe below from 4 to 10 servings.
+
+Recalculate every amount and round to measures a home cook can use. Eggs must stay practical: round to whole eggs or say how much beaten egg to use. If the pan no longer fits, give a new pan size, and adjust bake or cook times the new size changes; say so when a time stays the same.
+
+Keep every ingredient and change only what scaling requires, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Weekend Oat Pancakes
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 15 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | cups | flour |  |
+| 1/2 | cup | rolled oats |  |
+| 2 | tsp | baking powder |  |
+| 1/4 | tsp | salt |  |
+| 2 | tbsp | sugar |  |
+| 1 1/4 | cups | milk |  |
+| 1 | large | egg |  |
+| 3 | tbsp | butter | melted, plus more for the pan |
+
+## Instructions
+
+1. Whisk the flour, oats, baking powder, salt and sugar in a bowl.
+2. Whisk the milk, egg and melted butter, pour into the dry ingredients and stir until just combined.
+3. Rest the batter for 5 minutes.
+4. Cook 1/4-cup scoops on a buttered griddle over medium heat for 2 minutes per side.

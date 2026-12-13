@@ -1,0 +1,58 @@
+id: mc-stovetop-mac-cheese
+dimension: method-conversion
+tier: T3
+order: 11
+job: {method: stovetop}
+original:
+  title: Baked Mac and Cheese with Crumb Top
+  servings: 6
+  info: {Prep time: 15 min, Cook time: 45 min}
+  ingredients:
+    - "### Pasta and sauce"
+    - "12 | oz | elbow macaroni | "
+    - "3 | tbsp | butter | "
+    - "3 | tbsp | flour | "
+    - "3 | cups | whole milk | "
+    - "1 | large | egg | beaten"
+    - "3 | cups | sharp cheddar | grated"
+    - "1 | tsp | mustard powder | "
+    - "1 | tsp | salt | "
+    - "### Topping"
+    - "1 | cup | panko breadcrumbs | "
+    - "2 | tbsp | butter | melted"
+  steps:
+    - "### Pasta and sauce"
+    - "Heat the oven to 350 F. Boil the macaroni for 2 minutes less than the packet says and drain."
+    - "Melt the butter, whisk in the flour and cook 1 minute, then whisk in the milk and simmer until thick."
+    - "Whisk a ladle of hot sauce into the egg, then whisk the egg back into the pan and stir in the cheese, mustard and salt."
+    - "Fold in the macaroni and pour into a buttered baking dish."
+    - "### Topping"
+    - "Toss the panko with the melted butter, scatter over the top and bake for 30 minutes, until golden."
+reference:
+  title: Stovetop Mac and Cheese with Crisp Crumbs
+  servings: 6
+  info: {Prep time: 10 min, Cook time: 25 min}
+  ingredients: same
+  steps:
+    - "### Pasta and sauce"
+    - "Boil the macaroni until just tender and drain."
+    - "Melt the butter, whisk in the flour and cook 1 minute, then whisk in the milk and simmer until thick."
+    - "Turn the heat to low. Whisk a ladle of hot sauce into the egg, then whisk the egg back into the pan and stir for 2 minutes without letting it boil, so the egg thickens the sauce instead of scrambling."
+    - "Stir in the cheese, mustard and salt off the heat until smooth, then fold in the macaroni."
+    - "### Topping"
+    - "Toast the panko in the melted butter in a small skillet over medium heat for 3 to 4 minutes, stirring, until golden, and scatter it over each bowl."
+  changes:
+    - "Finished on the stovetop instead of baking at 350 F for 30 minutes."
+    - "Cooked the egg into the sauce over low heat for 2 minutes so it is cooked without scrambling."
+    - "Toasted the panko in a skillet instead of browning it in the oven."
+    - "Boiled the macaroni fully, since it no longer finishes cooking in the oven."
+wrong:
+  - ["Toast the panko in the melted butter in a small skillet over medium heat for 3 to 4 minutes, stirring, until golden, and scatter it over each bowl.", "Scatter the buttered panko on a tray, bake at 350 F for 10 minutes and sprinkle it over each bowl."]
+checks:
+  - {type: format}
+  - {type: absent, id: no-oven, terms: [oven, "bake*", baking dish], where: instructions}
+  - {type: technique, id: toast-crumbs, terms: ["toast*", "crisp*", "brown*"], with: [panko, "crumb*"]}
+  - {type: present, id: low-heat-egg, terms: ["low heat", "heat to low", "over low", "on low"], where: instructions, why: "the egg scrambles over high heat"}
+  - {type: present, id: keeps-egg, terms: [egg], where: ingredients}
+  - {type: time, id: crumb-time, near: [skillet, panko], min: 2, max: 8}
+  - {type: changes, mentions: [[oven, "bake*", baking], [panko, "crumb*", topping]]}

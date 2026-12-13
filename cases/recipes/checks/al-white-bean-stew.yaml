@@ -1,0 +1,38 @@
+checks:
+- type: format
+- type: time
+  id: longer-simmer
+  near:
+  - simmer*
+  min: 120
+  max: 270
+- type: amount
+  id: more-water
+  terms:
+  - water
+  between:
+  - 9
+  - 12
+  unit: cup
+- type: present
+  id: covered
+  terms:
+  - cover*
+  - lid
+  where: instructions
+- type: present
+  id: top-up
+  terms:
+  - add hot water
+  - add more water
+  - top up
+  - add water
+  - add boiling water
+  where: instructions
+- type: changes
+  mentions:
+  - - time
+    - hours
+    - longer
+  - - water
+    - liquid

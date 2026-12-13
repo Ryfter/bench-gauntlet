@@ -1,0 +1,46 @@
+Rewrite the recipe below for a cook who has no heavy cream.
+
+Pick a substitute that does the same job in this recipe (acid, fat, moisture, structure, binding or flavour), give its amount, and change any step that depends on it. Use only common ingredients.
+
+Keep every other ingredient and amount unless the substitute truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Garlic Parmesan Fettuccine Alfredo
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 5 min |
+| Cook time | 20 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 12 | oz | fettuccine |  |
+| 4 | tbsp | butter |  |
+| 3 | cloves | garlic | minced |
+| 1 1/2 | cups | heavy cream |  |
+| 1 1/2 | cups | grated parmesan |  |
+| 1/2 | tsp | salt |  |
+| 1/4 | tsp | black pepper |  |
+
+## Instructions
+
+1. Cook the fettuccine in salted water until al dente, saving 1 cup of pasta water.
+2. Melt the butter in a large pan, cook the garlic for 1 minute, then add the cream and simmer for 4 minutes until slightly thickened.
+3. Off the heat, stir in the parmesan, then toss with the pasta, loosening with pasta water as needed.
+4. Season with the salt and pepper.

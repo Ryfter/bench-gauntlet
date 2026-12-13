@@ -1,0 +1,70 @@
+id: di-vegetarian-pad-thai
+dimension: dietary
+tier: T4
+order: 2
+tight: true
+job: {goal: "vegetarian (no meat, poultry, fish or seafood, including anything made from them; eggs and dairy are fine)"}
+original:
+  title: Weeknight Shrimp Pad Thai
+  servings: 3
+  info: {Prep time: 35 min, Cook time: 10 min}
+  ingredients:
+    - "8 | oz | flat rice noodles | "
+    - "3 | tbsp | fish sauce | "
+    - "2 | tbsp | tamarind paste | "
+    - "2 | tbsp | brown sugar | "
+    - "1 | tbsp | oyster sauce | "
+    - "3 | tbsp | vegetable oil | "
+    - "8 | oz | shrimp | peeled"
+    - "2 | tbsp | dried shrimp | chopped"
+    - "2 | cloves | garlic | minced"
+    - "2 | large | eggs | "
+    - "2 | cups | bean sprouts | "
+    - "3 | | scallions | cut into lengths"
+    - "1/4 | cup | roasted peanuts | chopped"
+    - "1 | | lime | cut into wedges"
+  steps:
+    - "Soak the noodles in warm water for 30 minutes and drain."
+    - "Whisk the fish sauce, tamarind, sugar and oyster sauce."
+    - "Stir-fry the shrimp and dried shrimp in 1 tbsp oil until pink, about 2 minutes, and set aside."
+    - "Stir-fry the garlic in the rest of the oil, push it aside and scramble the eggs."
+    - "Add the noodles and sauce and toss for 2 minutes, then the shrimp, sprouts and scallions."
+    - "Serve with the peanuts and lime."
+reference:
+  title: Weeknight Tofu Pad Thai
+  servings: 3
+  info: {Prep time: 35 min, Cook time: 15 min}
+  ingredients:
+    - "8 | oz | flat rice noodles | "
+    - "3 | tbsp | soy sauce | or vegetarian fish sauce"
+    - "2 | tbsp | tamarind paste | "
+    - "2 | tbsp | brown sugar | "
+    - "1 | tbsp | mushroom oyster sauce | labelled vegetarian"
+    - "3 | tbsp | vegetable oil | "
+    - "8 | oz | extra-firm tofu | pressed and cubed"
+    - "2 | cloves | garlic | minced"
+    - "2 | large | eggs | "
+    - "2 | cups | bean sprouts | "
+    - "3 | | scallions | cut into lengths"
+    - "1/4 | cup | roasted peanuts | chopped"
+    - "1 | | lime | cut into wedges"
+  steps:
+    - "Soak the noodles in warm water for 30 minutes and drain."
+    - "Whisk the soy sauce, tamarind, sugar and mushroom oyster sauce."
+    - "Stir-fry the tofu in 1 tbsp oil until golden, about 6 minutes, and set aside."
+    - "Stir-fry the garlic in the rest of the oil, push it aside and scramble the eggs."
+    - "Add the noodles and sauce and toss for 2 minutes, then the tofu, sprouts and scallions."
+    - "Serve with the peanuts and lime."
+  changes:
+    - "Replaced the fish sauce with soy sauce (or a vegetarian fish sauce)."
+    - "Replaced the oyster sauce, which is made from oysters, with a mushroom oyster sauce labelled vegetarian."
+    - "Replaced the shrimp with extra-firm tofu and left out the dried shrimp."
+wrong:
+  - ["| 1 | tbsp | mushroom oyster sauce | labelled vegetarian |", "| 1 | tbsp | oyster sauce |  |"]
+  - ["sugar and mushroom oyster sauce", "sugar and oyster sauce"]
+checks:
+  - {type: format}
+  - {type: absent, id: no-animal-products, terms: [fish sauce, shrimp, prawn, oyster sauce, anchovy, chicken, pork, beef, shrimp paste, fish], allow: [vegetarian fish sauce, vegan fish sauce, mushroom oyster sauce, vegetarian oyster sauce, vegan oyster sauce], critical: true, why: "fish sauce, oyster sauce and dried shrimp are all animal products"}
+  - {type: present, id: protein, terms: [tofu, tempeh, seitan, edamame, chickpea], where: ingredients}
+  - {type: present, id: keeps-tamarind, terms: [tamarind], where: ingredients}
+  - {type: changes, mentions: [[fish sauce], [shrimp], [oyster sauce]]}

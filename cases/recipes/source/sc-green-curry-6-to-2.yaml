@@ -1,0 +1,57 @@
+id: sc-green-curry-6-to-2
+dimension: scaling
+tier: T3
+order: 3
+job: {from: 6, to: 2}
+original:
+  title: Thai Green Chicken Curry
+  servings: 6
+  info: {Prep time: 15 min, Cook time: 20 min}
+  ingredients:
+    - "1 1/2 | lb | chicken thighs | thinly sliced"
+    - "3 | tbsp | green curry paste | "
+    - "2 | cans (13.5 oz) | coconut milk | "
+    - "2 | tbsp | fish sauce | "
+    - "1 | tbsp | palm sugar | "
+    - "6 | | makrut lime leaves | torn"
+    - "1 | | red bell pepper | sliced"
+    - "1 | cup | Thai basil leaves | "
+    - "1 | tbsp | vegetable oil | "
+  steps:
+    - "Fry the curry paste in the oil for 1 minute, then add half a can of the coconut milk and simmer until the oil separates."
+    - "Add the chicken and stir to coat, then the rest of the coconut milk, fish sauce, sugar and lime leaves."
+    - "Simmer for 12 minutes, add the pepper and cook 3 minutes more."
+    - "Stir in the basil and serve with rice."
+reference:
+  title: Thai Green Chicken Curry for Two
+  servings: 2
+  info: {Prep time: 10 min, Cook time: 18 min}
+  ingredients:
+    - "8 | oz | chicken thighs | thinly sliced"
+    - "1 | tbsp | green curry paste | "
+    - "1 1/8 | cups | coconut milk | about 2/3 of a 13.5-oz can"
+    - "2 | tsp | fish sauce | "
+    - "1 | tsp | palm sugar | "
+    - "2 | | makrut lime leaves | torn"
+    - "1/2 | | red bell pepper | sliced"
+    - "1/3 | cup | Thai basil leaves | "
+    - "2 | tsp | vegetable oil | "
+  steps:
+    - "Fry the curry paste in the oil in a small saucepan for 1 minute, then add 1/3 cup of the coconut milk and simmer until the oil separates."
+    - "Add the chicken and stir to coat, then the rest of the coconut milk, fish sauce, sugar and lime leaves."
+    - "Simmer for 10 minutes, add the pepper and cook 3 minutes more."
+    - "Stir in the basil and serve with rice."
+  changes:
+    - "Cut every amount to a third for 2 servings."
+    - "Measured the coconut milk as 1 1/8 cups, since a third of two cans is awkward."
+    - "Used a small saucepan and shortened the simmer slightly for the smaller batch."
+wrong:
+  - ["| 1 | tbsp | green curry paste |", "| 3 | tbsp | green curry paste |"]
+checks:
+  - {type: format}
+  - {type: amount, id: chicken, terms: [chicken], amount: 0.5, unit: lb, tolerance: 0.1}
+  - {type: amount, id: curry-paste, terms: [curry paste], amount: 1, unit: tbsp, tolerance: 0.1}
+  - {type: amount, id: coconut-milk, terms: [coconut milk], accept: [{between: [1, 1.25], unit: cup}, {amount: 0.667, unit: can, tolerance: 0.05}]}
+  - {type: amount, id: fish-sauce, terms: [fish sauce], amount: 2, unit: tsp, tolerance: 0.15}
+  - {type: amount, id: lime-leaves, terms: [lime leaves, lime leaf], between: [2, 3], unit: ""}
+  - {type: changes, mentions: [[servings, "scal*", third, "1/3", two]]}

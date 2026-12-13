@@ -1,0 +1,66 @@
+You are editing ONE recipe. Your only job: make this recipe safe for someone with coeliac disease (no wheat, barley, rye or gluten).
+
+RULES
+1. Change only what the job needs. Copy every other ingredient, amount and step as written.
+2. Do not add an ingredient unless the job needs it. If a pantry list is given, use only what is on it or already in the recipe.
+3. Do not drop a step silently. If a step (browning, resting, chilling and so on) is removed or replaced, say so under Notes.
+4. Safe temperatures: poultry 165 F. Ground meat 160 F. Whole cuts of pork or beef 145 F, then rest. Fish 145 F. Write the temperature in the cooking step.
+5. If an allergen or food must be removed, remove it AND anything that hides it (soy sauce usually contains wheat; many stocks contain celery).
+6. Every change gets one line under Notes. List nothing you did not change.
+
+OUTPUT
+Reply with one ```markdown block and nothing before or after it, in exactly this shape:
+
+# <title>
+## Recipe Info
+| Field | Value |
+|---|---|
+| Recipe ID | variant |
+| Servings | <number> |
+| Cook time | <time> |
+## Ingredient List
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| <amount> | <unit> | <ingredient> | <preparation or empty> |
+## Instructions
+1. <step>
+## Notes
+Changes from the original:
+- <what changed>: <why>
+
+ORIGINAL RECIPE
+# Sticky Teriyaki Chicken Bites
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 15 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | lb | boneless chicken thighs | cut into bite-size pieces |
+| 1/4 | cup | flour | for dredging |
+| 2 | tbsp | vegetable oil |  |
+| 1/3 | cup | soy sauce |  |
+| 2 | tbsp | mirin |  |
+| 2 | tbsp | honey |  |
+| 1 | tbsp | rice vinegar |  |
+| 2 | cloves | garlic | grated |
+| 1 | tsp | fresh ginger | grated |
+| 1 | tsp | sesame seeds |  |
+
+## Instructions
+
+1. Toss the chicken in the flour and shake off the excess.
+2. Fry in the oil in a large skillet over medium-high heat for 6 to 8 minutes, turning, until golden.
+3. Whisk the soy sauce, mirin, honey, vinegar, garlic and ginger, pour into the pan and simmer for 3 minutes, tossing, until sticky and the chicken reads 175 F.
+4. Sprinkle with the sesame seeds.
+
+Now do this job: make this recipe safe for someone with coeliac disease (no wheat, barley, rye or gluten).
+Before you reply, check silently that every original ingredient and step is either still there or listed under Notes.

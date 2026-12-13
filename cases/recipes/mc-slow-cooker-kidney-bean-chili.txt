@@ -1,0 +1,52 @@
+Convert the recipe below for a Slow cooker.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for the Slow cooker.
+
+Account for minimal evaporation in a slow cooker (reduce added liquid if needed), specify LOW or HIGH heat and cook time, layer dense vegetables on the bottom, and note target safe internal temperatures for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Smoky Three-Pepper Bean Chili
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 20 min plus overnight soak |
+| Cook time | 2 hr |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | cups | dried red kidney beans | soaked overnight and drained |
+| 2 | tbsp | vegetable oil |  |
+| 1 |  | onion | diced |
+| 3 |  | bell peppers | red, yellow and green, diced |
+| 2 |  | chipotle peppers in adobo | minced |
+| 2 | tbsp | chili powder |  |
+| 1 | tsp | ground cumin |  |
+| 1 | can (14.5 oz) | diced tomatoes |  |
+| 4 | cups | water |  |
+| 1 | tsp | salt |  |
+
+## Instructions
+
+1. Put the soaked beans in a large pot, cover with fresh water, bring to a hard boil and boil for 10 minutes, then drain.
+2. Heat the oil in the pot and cook the onion and bell peppers over medium heat for 8 minutes.
+3. Stir in the chipotles, chili powder and cumin and cook for 1 minute.
+4. Add the beans, tomatoes and 4 cups water, bring to a simmer, cover and cook for 1 1/2 hours, until the beans are tender.
+5. Season with the salt and simmer uncovered for 15 minutes to thicken.

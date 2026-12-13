@@ -1,0 +1,37 @@
+checks:
+- type: format
+- type: temperature
+  id: soft-ball
+  near:
+  - soft-ball
+  - soft ball
+  min: 216
+  max: 226
+  why: 236 F at 8,000 feet overcooks the syrup into hard, crumbly fudge
+- type: temperature
+  id: cool-before-beating
+  near:
+  - cool
+  min: 100
+  max: 120
+- type: present
+  id: boiling-water-test
+  terms:
+  - boiling point
+  - water boils
+  - pan of water
+  - boil water
+  where: instructions
+- type: technique
+  id: no-stir-boil
+  terms:
+  - without stirring
+  - do not stir
+  - don't stir
+  notes_ok: false
+- type: changes
+  mentions:
+  - - '236'
+    - soft-ball
+    - soft ball
+    - temperature

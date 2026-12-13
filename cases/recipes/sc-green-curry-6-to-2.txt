@@ -1,0 +1,48 @@
+Scale the recipe below from 6 to 2 servings.
+
+Recalculate every amount and round to measures a home cook can use. Eggs must stay practical: round to whole eggs or say how much beaten egg to use. If the pan no longer fits, give a new pan size, and adjust bake or cook times the new size changes; say so when a time stays the same.
+
+Keep every ingredient and change only what scaling requires, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Thai Green Chicken Curry
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 15 min |
+| Cook time | 20 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | lb | chicken thighs | thinly sliced |
+| 3 | tbsp | green curry paste |  |
+| 2 | cans (13.5 oz) | coconut milk |  |
+| 2 | tbsp | fish sauce |  |
+| 1 | tbsp | palm sugar |  |
+| 6 |  | makrut lime leaves | torn |
+| 1 |  | red bell pepper | sliced |
+| 1 | cup | Thai basil leaves |  |
+| 1 | tbsp | vegetable oil |  |
+
+## Instructions
+
+1. Fry the curry paste in the oil for 1 minute, then add half a can of the coconut milk and simmer until the oil separates.
+2. Add the chicken and stir to coat, then the rest of the coconut milk, fish sauce, sugar and lime leaves.
+3. Simmer for 12 minutes, add the pepper and cook 3 minutes more.
+4. Stir in the basil and serve with rice.

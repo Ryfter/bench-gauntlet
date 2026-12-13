@@ -1,0 +1,21 @@
+id: fu-korean-mac-and-cheese
+dimension: fusion
+tier: T2
+order: 1
+job: {cuisine: Korean}
+original:
+  title: Creamy Stovetop Macaroni and Cheese
+  servings: 4
+  info: {Prep time: 5 min, Cook time: 20 min}
+  ingredients:
+    - "8 | oz | elbow macaroni | "
+    - "2 | tbsp | butter | "
+    - "2 | tbsp | flour | "
+    - "2 | cups | milk | "
+    - "2 | cups | sharp cheddar | grated"
+    - "1/2 | tsp | mustard powder | "
+    - "1/2 | tsp | salt | "
+  steps:
+    - "Boil the macaroni until just tender and drain."
+    - "Melt the butter, whisk in the flour for 1 minute, then whisk in the milk and simmer until thick."
+    - "Off the heat, stir in the cheese, mustard powder and salt, then the macaroni."

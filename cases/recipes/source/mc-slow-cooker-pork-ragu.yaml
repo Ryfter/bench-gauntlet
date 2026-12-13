@@ -1,0 +1,66 @@
+id: mc-slow-cooker-pork-ragu
+dimension: method-conversion
+tier: T2
+order: 1
+tight: true
+job: {method: slow-cooker}
+original:
+  title: Oven-Braised Pork Ragu
+  servings: 6
+  info: {Prep time: 20 min, Cook time: 3 hr}
+  ingredients:
+    - "2 1/2 | lb | boneless pork shoulder | cut into 3 large pieces"
+    - "1 | tsp | salt | "
+    - "2 | tbsp | olive oil | "
+    - "1 | | onion | finely chopped"
+    - "2 | | carrots | finely chopped"
+    - "3 | cloves | garlic | minced"
+    - "2 | tbsp | tomato paste | "
+    - "1 | cup | dry red wine | "
+    - "1 | can (28 oz) | crushed tomatoes | "
+    - "1 1/2 | cups | beef stock | "
+    - "2 | sprigs | rosemary | "
+  steps:
+    - "Heat the oven to 325 F. Season the pork with the salt."
+    - "Heat the oil in a Dutch oven over medium-high heat and brown the pork well on all sides, then set it aside."
+    - "Cook the onion and carrots in the same pot for 8 minutes, add the garlic and tomato paste and cook 1 minute more."
+    - "Pour in the wine and simmer until reduced by half, scraping up the browned bits."
+    - "Add the tomatoes, stock and rosemary, return the pork, cover and braise in the oven for 3 hours, until it falls apart."
+    - "Shred the pork with two forks, discard the rosemary and stir the meat back into the sauce."
+reference:
+  title: Slow Cooker Pork Ragu
+  servings: 6
+  info: {Prep time: 25 min, Cook time: 8 hr, Total time: 8 hr 25 min}
+  ingredients:
+    - "2 1/2 | lb | boneless pork shoulder | cut into 3 large pieces"
+    - "1 | tsp | salt | "
+    - "2 | tbsp | olive oil | "
+    - "1 | | onion | finely chopped"
+    - "2 | | carrots | finely chopped"
+    - "3 | cloves | garlic | minced"
+    - "2 | tbsp | tomato paste | "
+    - "1 | cup | dry red wine | "
+    - "1 | can (28 oz) | crushed tomatoes | "
+    - "1/2 | cup | beef stock | "
+    - "2 | sprigs | rosemary | "
+  steps:
+    - "Season the pork with the salt."
+    - "Heat the oil in a large skillet over medium-high heat and brown the pork well on all sides, then move it to the slow cooker."
+    - "Cook the onion and carrots in the same skillet for 8 minutes, add the garlic and tomato paste and cook 1 minute more."
+    - "Pour in the wine and simmer until reduced by half, scraping up the browned bits, then scrape everything into the slow cooker."
+    - "Add the tomatoes, stock and rosemary, cover and cook on LOW for 8 hours, until the pork reaches at least 195 F and falls apart."
+    - "Shred the pork with two forks, discard the rosemary and stir the meat back into the sauce."
+  changes:
+    - "Cooked in the slow cooker on LOW for 8 hours instead of braising in the oven at 325 F for 3 hours."
+    - "Reduced the beef stock from 1 1/2 cups to 1/2 cup because a slow cooker loses very little liquid."
+    - "Browned the pork and softened the vegetables in a skillet before moving them to the slow cooker."
+wrong:
+  - ["| 1/2 | cup | beef stock |", "| 1 1/2 | cups | beef stock |"]
+checks:
+  - {type: format}
+  - {type: technique, id: brown-pork, terms: ["brown*", "sear*"], with: [pork]}
+  - {type: present, id: heat-setting, terms: ["on low", "on high", "low setting", "high setting"], where: instructions}
+  - {type: time, id: slow-cook-time, near: [low, high], min: 240, max: 600}
+  - {type: amount, id: less-stock, terms: [stock, broth], between: [0.25, 1], unit: cup, why: "a slow cooker barely evaporates; 1 1/2 cups gives a watery ragu"}
+  - {type: temperature, id: pork-done, near: [pork], min: 145, max: 210, critical: true, why: "pork needs at least 145 F"}
+  - {type: changes, mentions: [[stock, broth, liquid], [low, slow cooker]]}

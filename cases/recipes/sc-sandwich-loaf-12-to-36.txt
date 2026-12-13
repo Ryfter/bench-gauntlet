@@ -1,0 +1,45 @@
+Scale the recipe below from 12 to 36 servings. Bake it as three separate loaves.
+
+Recalculate every amount and round to measures a home cook can use. Eggs must stay practical: round to whole eggs or say how much beaten egg to use. If the pan no longer fits, give a new pan size, and adjust bake or cook times the new size changes; say so when a time stays the same.
+
+Keep every ingredient and change only what scaling requires, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Everyday White Sandwich Loaf
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 12 |
+| Prep time | 20 min plus 1 hr 45 min rising |
+| Cook time | 35 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 500 | g | bread flour |  |
+| 7 | g | instant yeast |  |
+| 10 | g | salt |  |
+| 15 | g | sugar |  |
+| 320 | ml | warm water |  |
+| 25 | g | butter | softened |
+
+## Instructions
+
+1. Mix everything into a dough and knead for 10 minutes until smooth.
+2. Cover and rise for 1 hour, until doubled.
+3. Shape into a loaf, put it in a greased 2-lb loaf pan and rise for 45 minutes.
+4. Bake at 400 F for 30 to 35 minutes, until it sounds hollow underneath.

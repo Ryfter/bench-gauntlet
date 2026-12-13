@@ -185,24 +185,40 @@ def compute_instruction_deltas(
 
     Tasks with only one arm (every battery except prompt-lab) yield nothing,
     so ordinary cells stay empty. `quality` on the cell is untouched.
+
+    Cases that carry a `pair` id (the recipe battery's twin prompts) are
+    compared pair by pair: only twins where both arms scored count, so the
+    raw mean is never taken over cases the other arm did not see.
     """
+    # (task, compared arm) -> (raw scores, compared scores)
+    series: dict[tuple[str, str], tuple[list[float], list[float]]] = {}
     by_task_arm: dict[tuple[str, str], list[float]] = {}
+    twins: dict[tuple[str, str], dict[str, float]] = {}
     for r in results:
         if not r.dimension or r.score is None:
             continue
-        by_task_arm.setdefault((r.dimension, r.arm), []).append(r.score)
-    tasks = sorted({task for task, _arm in by_task_arm})
-    out: list[InstructionDelta] = []
-    for task in tasks:
-        arms = {arm for (t, arm) in by_task_arm if t == task}
-        if "raw" not in arms or len(arms) < 2:
+        if r.pair:
+            twins.setdefault((r.dimension, r.pair), {})[r.arm] = r.score
+        else:
+            by_task_arm.setdefault((r.dimension, r.arm), []).append(r.score)
+    for (task, arm), scores in by_task_arm.items():
+        if arm in _COMPARED_ARMS and (task, "raw") in by_task_arm:
+            series[(task, arm)] = (by_task_arm[(task, "raw")], scores)
+    for (task, _pair), arms in sorted(twins.items()):
+        if "raw" not in arms:
             continue
-        raw_scores = by_task_arm[(task, "raw")]
-        baseline = sum(raw_scores) / len(raw_scores)
         for compared in _COMPARED_ARMS:
-            if compared not in arms:
+            if compared in arms:
+                raw_list, other_list = series.setdefault((task, compared), ([], []))
+                raw_list.append(arms["raw"])
+                other_list.append(arms[compared])
+    out: list[InstructionDelta] = []
+    for task in sorted({task for task, _arm in series}):
+        for compared in _COMPARED_ARMS:
+            if (task, compared) not in series:
                 continue
-            other = by_task_arm[(task, compared)]
+            raw_scores, other = series[(task, compared)]
+            baseline = sum(raw_scores) / len(raw_scores)
             arm_q = sum(other) / len(other)
             delta = arm_q - baseline
             out.append(InstructionDelta(

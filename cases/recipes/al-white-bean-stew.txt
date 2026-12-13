@@ -1,0 +1,48 @@
+Adapt the recipe below for cooking at 9,000 feet (2,740 m) above sea level.
+
+Water boils at a lower temperature up high, liquids evaporate faster, and batters and doughs rise faster. Adjust leavening, sugar, liquid, temperatures and times as this recipe needs, and give the new amounts and times.
+
+Keep every ingredient and amount unless the altitude truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Smoky White Bean and Kale Stew
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 15 min plus overnight soak |
+| Cook time | 1 hr 45 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 | lb | dried cannellini beans | soaked overnight and drained |
+| 2 | tbsp | olive oil |  |
+| 1 |  | onion | chopped |
+| 2 |  | carrots | chopped |
+| 4 | cloves | garlic | sliced |
+| 1 | tsp | smoked paprika |  |
+| 8 | cups | water |  |
+| 2 |  | bay leaves |  |
+| 4 | cups | kale | chopped |
+| 1 1/2 | tsp | salt |  |
+
+## Instructions
+
+1. Soften the onion and carrots in the oil in a large pot for 8 minutes, then add the garlic and paprika for 1 minute.
+2. Add the beans, water and bay leaves, bring to a boil and simmer, partly covered, for 1 to 1 1/2 hours, until the beans are creamy.
+3. Stir in the kale and salt and simmer 10 minutes more.

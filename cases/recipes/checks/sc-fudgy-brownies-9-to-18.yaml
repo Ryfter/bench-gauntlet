@@ -1,0 +1,54 @@
+checks:
+- type: format
+- type: present
+  id: bigger-pan
+  terms:
+  - 9x13
+  - 9 x 13
+  - 9-by-13
+  - 9 by 13
+  - 13x9
+  - 13 x 9
+  - two 8-inch
+  - two 8x8
+  - 2 8-inch
+- type: amount
+  id: butter
+  terms:
+  - butter
+  amount: 1
+  unit: cup
+  tolerance: 0.05
+- type: amount
+  id: eggs
+  terms:
+  - egg
+  between:
+  - 3
+  - 4
+  unit: ''
+- type: amount
+  id: flour
+  terms:
+  - flour
+  amount: 1
+  unit: cup
+  tolerance: 0.05
+- type: time
+  id: bake-time
+  near:
+  - bake*
+  min: 25
+  max: 40
+  why: a doubled batch in a 9x13 is deeper and needs longer than 22-25 minutes
+- type: temperature
+  id: oven-temp
+  near:
+  - oven
+  min: 325
+  max: 350
+- type: changes
+  mentions:
+  - - pan
+  - - time
+    - minutes

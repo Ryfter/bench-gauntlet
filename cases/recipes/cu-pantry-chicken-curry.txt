@@ -1,0 +1,51 @@
+Rewrite the recipe below using only what is in this cupboard: chicken breasts, onion, garlic, curry powder, canned diced tomatoes, plain yogurt, vegetable oil, salt, rice. Water is always available.
+
+Swap each missing ingredient for something on the list, or leave it out if nothing fits and the dish still works. Use nothing that is not on the list, and adjust amounts and steps for each swap.
+
+Keep every amount for what is on the list unless a swap truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Coconut Chicken Curry
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 15 min |
+| Cook time | 35 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | lb | chicken thighs | cut into chunks |
+| 2 | tbsp | vegetable oil |  |
+| 1 |  | onion | finely chopped |
+| 3 | cloves | garlic | minced |
+| 1 | tbsp | fresh ginger | grated |
+| 2 | tsp | garam masala |  |
+| 1 | tsp | ground cumin |  |
+| 1 | tsp | ground turmeric |  |
+| 1 | can (14.5 oz) | diced tomatoes |  |
+| 1 | can (13.5 oz) | coconut milk |  |
+| 1 | tsp | salt |  |
+| 1/4 | cup | cilantro | chopped |
+
+## Instructions
+
+1. Cook the onion in the oil over medium heat for 8 minutes, then add the garlic, ginger and spices for 1 minute.
+2. Add the chicken and stir to coat, then the tomatoes, coconut milk and salt.
+3. Simmer for 25 minutes, until the chicken reads 175 F and the sauce thickens.
+4. Scatter with the cilantro.

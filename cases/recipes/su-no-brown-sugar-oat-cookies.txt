@@ -1,0 +1,50 @@
+Rewrite the recipe below for a cook who has no brown sugar.
+
+Pick a substitute that does the same job in this recipe (acid, fat, moisture, structure, binding or flavour), give its amount, and change any step that depends on it. Use only common ingredients.
+
+Keep every other ingredient and amount unless the substitute truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Chewy Oatmeal Raisin Cookies
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 24 |
+| Prep time | 15 min |
+| Cook time | 12 min per batch |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1/2 | cup | butter | softened |
+| 3/4 | cup | brown sugar | packed |
+| 1/4 | cup | white sugar |  |
+| 1 | large | egg |  |
+| 1 | tsp | vanilla extract |  |
+| 1 | cup | flour |  |
+| 1/2 | tsp | baking soda |  |
+| 1 | tsp | cinnamon |  |
+| 1/2 | tsp | salt |  |
+| 1 1/2 | cups | rolled oats |  |
+| 3/4 | cup | raisins |  |
+
+## Instructions
+
+1. Heat the oven to 350 F.
+2. Beat the butter and both sugars until fluffy, then beat in the egg and vanilla.
+3. Stir in the flour, baking soda, cinnamon and salt, then the oats and raisins.
+4. Scoop tablespoons onto lined sheets and bake for 10 to 12 minutes.

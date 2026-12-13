@@ -1,0 +1,48 @@
+Scale the recipe below from 9 to 18 servings.
+
+Recalculate every amount and round to measures a home cook can use. Eggs must stay practical: round to whole eggs or say how much beaten egg to use. If the pan no longer fits, give a new pan size, and adjust bake or cook times the new size changes; say so when a time stays the same.
+
+Keep every ingredient and change only what scaling requires, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Fudgy Cocoa Brownies
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 9 |
+| Prep time | 15 min |
+| Cook time | 25 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1/2 | cup | butter |  |
+| 1 | cup | sugar |  |
+| 2 | large | eggs |  |
+| 1 | tsp | vanilla extract |  |
+| 1/3 | cup | cocoa powder |  |
+| 1/2 | cup | flour |  |
+| 1/4 | tsp | salt |  |
+| 1/4 | tsp | baking powder |  |
+
+## Instructions
+
+1. Heat the oven to 350 F and line an 8-inch square pan with parchment.
+2. Melt the butter, then stir in the sugar, eggs and vanilla.
+3. Stir in the cocoa, flour, salt and baking powder until just combined.
+4. Spread in the pan and bake for 22 to 25 minutes, until a toothpick comes out with moist crumbs.
+5. Cool completely in the pan before cutting into 9 squares.

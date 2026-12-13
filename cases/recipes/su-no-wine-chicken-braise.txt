@@ -1,0 +1,50 @@
+Rewrite the recipe below for a cook who has no red wine.
+
+Pick a substitute that does the same job in this recipe (acid, fat, moisture, structure, binding or flavour), give its amount, and change any step that depends on it. Use only common ingredients.
+
+Keep every other ingredient and amount unless the substitute truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Red Wine Braised Chicken with Mushrooms
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 20 min |
+| Cook time | 1 hr |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 8 |  | bone-in chicken thighs |  |
+| 1 | tsp | salt |  |
+| 1 | tbsp | olive oil |  |
+| 4 | slices | bacon | chopped |
+| 8 | oz | mushrooms | quartered |
+| 12 |  | pearl onions | peeled |
+| 2 | cloves | garlic | minced |
+| 1 | tbsp | flour |  |
+| 1 1/2 | cups | dry red wine |  |
+| 1/2 | cup | chicken stock |  |
+| 2 | sprigs | thyme |  |
+
+## Instructions
+
+1. Season the chicken with the salt and brown it in the oil in a Dutch oven, then set aside.
+2. Cook the bacon until crisp, add the mushrooms and onions and cook for 6 minutes, then the garlic and flour for 1 minute.
+3. Pour in the wine and stock, add the thyme and return the chicken, skin side up.
+4. Cover and simmer gently for 40 minutes, until the chicken reads 175 F.

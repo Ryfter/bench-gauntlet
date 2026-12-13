@@ -1,0 +1,49 @@
+Scale the recipe below from 4 to 7 servings.
+
+Recalculate every amount and round to measures a home cook can use. Eggs must stay practical: round to whole eggs or say how much beaten egg to use. If the pan no longer fits, give a new pan size, and adjust bake or cook times the new size changes; say so when a time stays the same.
+
+Keep every ingredient and change only what scaling requires, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Red Lentil and Carrot Soup
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 35 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 | cup | red lentils | rinsed |
+| 1 | tbsp | olive oil |  |
+| 1 |  | onion | chopped |
+| 2 |  | carrots | diced |
+| 2 | cloves | garlic | minced |
+| 1 | tsp | ground cumin |  |
+| 1 | can (14.5 oz) | diced tomatoes |  |
+| 4 | cups | vegetable stock |  |
+| 1/2 |  | lemon | juiced |
+| 1/2 | tsp | salt |  |
+
+## Instructions
+
+1. Soften the onion and carrots in the oil in a pot over medium heat for 8 minutes.
+2. Stir in the garlic and cumin for 1 minute.
+3. Add the lentils, tomatoes and stock, bring to a boil and simmer for 25 minutes, until the lentils collapse.
+4. Blend until smooth, then stir in the lemon juice and salt.

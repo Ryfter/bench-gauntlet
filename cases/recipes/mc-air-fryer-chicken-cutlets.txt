@@ -1,0 +1,48 @@
+Convert the recipe below for an Air fryer.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for the Air fryer.
+
+Give the air fryer temperature and time (usually about 25 F lower than an oven), cook in a single layer and in batches if needed, shake or turn halfway, and note target safe internal temperatures for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Crispy Parmesan Chicken Cutlets
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 15 min |
+| Cook time | 20 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 |  | boneless skinless chicken breasts | halved horizontally |
+| 1/2 | cup | flour |  |
+| 2 | large | eggs | beaten |
+| 1 | cup | panko breadcrumbs |  |
+| 1/2 | cup | grated parmesan |  |
+| 1 | tsp | garlic powder |  |
+| 1/2 | tsp | salt |  |
+| 2 | tbsp | olive oil |  |
+
+## Instructions
+
+1. Heat the oven to 425 F and line a baking sheet with foil.
+2. Dredge the cutlets in flour, dip in egg, then press into the panko mixed with the parmesan, garlic powder and salt.
+3. Lay the cutlets on the sheet, drizzle with the oil and bake for 18 to 20 minutes, turning once, until golden and cooked through.

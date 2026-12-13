@@ -1,0 +1,44 @@
+checks:
+- type: format
+- type: temperature
+  id: fish-145
+  near:
+  - reads
+  - internal
+  - thermometer
+  - thickest
+  min: 140
+  max: 150
+  critical: true
+  why: fish is safe at 145 F
+- type: present
+  id: heat-level
+  terms:
+  - medium-high
+  - medium high
+  - medium heat
+  - medium-low
+  where: instructions
+- type: present
+  id: skin-side
+  terms:
+  - skin side down
+  - skin-side down
+  where: instructions
+- type: absent
+  id: no-oven
+  terms:
+  - oven
+  - roast*
+  where: instructions
+- type: time
+  id: skin-time
+  near:
+  - skin
+  min: 3
+  max: 7
+- type: changes
+  mentions:
+  - - skillet
+    - pan
+    - sear*

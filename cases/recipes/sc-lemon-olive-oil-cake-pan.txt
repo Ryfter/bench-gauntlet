@@ -1,0 +1,47 @@
+Scale the recipe below from 12 to 5 servings. Bake it in one 6-inch round pan instead of one 9-inch round pan.
+
+Recalculate every amount and round to measures a home cook can use. Eggs must stay practical: round to whole eggs or say how much beaten egg to use. If the pan no longer fits, give a new pan size, and adjust bake or cook times the new size changes; say so when a time stays the same.
+
+Keep every ingredient and change only what scaling requires, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Lemon Olive Oil Cake
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 12 |
+| Prep time | 15 min |
+| Cook time | 45 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | cups | flour |  |
+| 2 | tsp | baking powder |  |
+| 1/2 | tsp | salt |  |
+| 1 1/4 | cups | sugar |  |
+| 3 | large | eggs |  |
+| 3/4 | cup | olive oil |  |
+| 3/4 | cup | milk |  |
+| 2 |  | lemons | zested, plus 3 tbsp juice |
+
+## Instructions
+
+1. Heat the oven to 350 F and line a 9-inch round pan.
+2. Whisk the flour, baking powder and salt.
+3. Whisk the sugar, eggs and lemon zest until pale, then whisk in the oil, milk and lemon juice.
+4. Fold in the dry ingredients, pour into the pan and bake for 40 to 45 minutes, until a skewer comes out clean.

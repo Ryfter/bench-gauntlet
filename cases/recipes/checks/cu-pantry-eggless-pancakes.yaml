@@ -1,0 +1,45 @@
+checks:
+- type: format
+- type: only-ingredients
+  id: cupboard-only
+  allowed:
+  - flour
+  - sugar
+  - baking powder
+  - salt
+  - vegetable oil
+  - oil
+  - bananas
+  - banana
+  - cinnamon
+  - water
+  critical: true
+- type: absent
+  id: no-missing-items-in-steps
+  terms:
+  - milk
+  - egg
+  - butter
+  where: instructions
+- type: amount
+  id: liquid
+  terms:
+  - water
+  between:
+  - 1
+  - 1.5
+  unit: cup
+- type: present
+  id: binder
+  terms:
+  - banana
+  where: ingredients
+  why: without the egg the batter needs something to bind it
+- type: changes
+  mentions:
+  - - milk
+    - water
+  - - egg
+    - banana
+  - - butter
+    - oil
