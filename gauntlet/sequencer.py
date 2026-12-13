@@ -8,6 +8,8 @@ before the next profile. Busy boxes defer; broad models run exclusively; tight
 models co-reside up to the box VRAM budget."""
 from __future__ import annotations
 
+import re
+
 from pydantic import BaseModel, Field
 
 from gauntlet.battery import Battery
@@ -15,8 +17,16 @@ from gauntlet.config import GauntletConfig
 
 
 def model_family(model_id: str) -> str:
-    """Coarse family key for judge same-family avoidance: the segment before ':'."""
-    return model_id.split(":", 1)[0].lower()
+    """Coarse family key so a judge never grades its own family.
+
+    The leading letters of the name, without publisher or `:tag`, so
+    `gemma3:1b` and `google/gemma-4-31b` are both `gemma`. Deliberately broad:
+    over-matching leaves a case unscored, under-matching breaks scoring honesty.
+    A renamed derivative (dolphin built on llama) is not detectable from its id.
+    """
+    name = model_id.split(":", 1)[0].rsplit("/", 1)[-1].lower()
+    stem = re.match(r"[a-z]+", name)
+    return stem.group() if stem else name
 
 
 class PlannedCell(BaseModel):
@@ -35,7 +45,7 @@ def build_cells(
     batteries: list[Battery],
     only_models: list[str] | None = None,
 ) -> list[PlannedCell]:
-    """The work matrix: profile x applicable batteries. keep_list models are
+    """The work matrix: profile × applicable batteries. keep_list models are
     excluded unless explicitly named in `only_models`. Profile order is preserved
     (it drives the outer loop)."""
     cells: list[PlannedCell] = []

@@ -1,10 +1,10 @@
-from gauntlet.models import Cell, RunMeta, Scorecard
+from gauntlet.models import Cell, Scorecard
 from gauntlet.scorecard import render_markdown
 
 
 def _sc() -> Scorecard:
     return Scorecard(
-        run=RunMeta(id="r1", date="2026-06-13", gauntlet_version="0.1.0"),
+        run={"id": "r1", "date": "2026-06-13", "gauntlet_version": "0.1.0"},
         cells=[
             Cell(model="gemma3:1b", target="box-b-ollama", box="RTX 2070 Super laptop",
                  context=8192, capability="extract-json", quality=0.91, pass_rate=0.86,
@@ -19,7 +19,7 @@ def _sc() -> Scorecard:
 def test_markdown_has_run_header_and_rows():
     md = render_markdown(_sc(), share=True)
     assert "# Gauntlet scorecard" in md
-    assert "r1" in md and "2026-06-13" in md
+    assert "**run:** <redacted>" in md and "2026-06-13" in md
     assert "gemma3:1b" in md
     assert "RTX 2070 Super laptop" in md
     # share mode must not print the hostname label

@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["score", "passed"],
+  "properties": {
+    "score": { "type": "number", "minimum": 0.3, "maximum": 0.7 },
+    "passed": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

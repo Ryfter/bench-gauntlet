@@ -7,12 +7,6 @@ from __future__ import annotations
 from gauntlet.models import BaselineGap, Cell
 
 
-def _quality(cell: Cell) -> float:
-    if cell.quality is None:
-        raise ValueError(f"{cell.model} {cell.capability} is unscored and cannot be a champion")
-    return cell.quality
-
-
 def compute_gaps(local: list[Cell], frontier: list[Cell]) -> list[BaselineGap]:
     frontier_by_cap = {c.capability: c for c in frontier if c.quality is not None}
     gaps: list[BaselineGap] = []
@@ -21,11 +15,11 @@ def compute_gaps(local: list[Cell], frontier: list[Cell]) -> list[BaselineGap]:
                       if c.capability == capability and c.quality is not None]
         if not candidates:
             continue
-        champion = max(candidates, key=_quality)
+        champion = max(candidates, key=lambda c: c.quality or 0.0)
         gaps.append(BaselineGap(
             capability=capability,
             local_champion=champion.model,
             frontier=fcell.model,
-            gap=_quality(fcell) - _quality(champion),
+            gap=(fcell.quality or 0.0) - (champion.quality or 0.0),  # both scored
         ))
     return gaps

@@ -5,9 +5,9 @@ your GPUs are otherwise idle — *which local model is best at which job, at wha
 resource cost*, so model-selection decisions rest on measured data instead of
 reputation or vibes.
 
-> Consumed by [Baton](https://github.com/Ryfter/baton) (which uses the scores to
-> pick local LLMs as tools), but **standalone by design** — all it asks of a target
-> is an OpenAI-compatible endpoint. No dependency on any other repo.
+> **Standalone by design** — all it asks of a target is an OpenAI-compatible
+> endpoint. No dependency on any other repo. Routers and agents can use the scores
+> to pick local LLMs: see [scorecard consumption](docs/scorecard-consumption.md).
 
 **Version:** 0.6.0 — full-spec build (phases 0–10) plus post-release additions:
 think-tag stripping for thinking models, parallel `orchestrate` command, SSE streaming
@@ -37,9 +37,9 @@ throughput, and an error count. Run it overnight; read the scorecard in the morn
 0.88 on X at 38 tok/s on the RTX 2070, vs 0.91 for the frontier — close enough to
 make X a permanent $0 local route." That last judgment — *when a small local model
 has closed the gap with a paid frontier model* — is the high-value output, and it's
-what Baton consumes to route work.
+what a task router needs to send work to it.
 
-**What it is not:** not a router (Baton does that), not a leaderboard scraper, not a
+**What it is not:** not a router (it only measures), not a leaderboard scraper, not a
 trainer or a model downloader. It runs trials and reports numbers.
 
 ---
@@ -161,8 +161,12 @@ cp targets.example.yaml targets.yaml                 # then edit; targets.yaml i
 # 4. Run the batteries and write a scorecard
 .venv/Scripts/gauntlet run --out scorecards/$(date +%F).json
 
-# 5. Read it
+# 5. Read it (Markdown to the terminal, or an offline HTML report with cost calculator)
 .venv/Scripts/gauntlet report scorecards/$(date +%F).json
+.venv/Scripts/gauntlet report scorecards/$(date +%F).json --html-out scorecards/$(date +%F).html
+
+# Quick smoke test (1 case × fast batteries) before an overnight run
+.venv/Scripts/gauntlet run --smoke --out scorecards/smoke.json
 ```
 
 ### Configuration
@@ -180,13 +184,13 @@ variables only** — never in YAML.
 | command | what it does |
 |---|---|
 | `gauntlet targets` | list configured targets + models (metadata only, no model loads) |
-| `gauntlet run` | sequence the work matrix and run batteries against live targets; resumable (`--resume <run-id>`) |
+| `gauntlet run` | sequence the work matrix and run batteries against live targets; resumable (`--resume <run-id>`); `--smoke` for a fast endpoint check |
 | `gauntlet orchestrate` | run batteries across multiple targets in parallel; prints a compact summary table |
 | `gauntlet depth` | measure effective context via needle-at-depth retrieval (special battery) |
 | `gauntlet embed` | evaluate an embedding model by retrieval recall@k |
 | `gauntlet baseline` | opt-in frontier comparison (gated by `GAUNTLET_FRONTIER_API_KEY`) |
 | `gauntlet add-case` | interactively add a new test case to an existing battery |
-| `gauntlet report` | render a scorecard JSON to Markdown (`--share` to sanitize) |
+| `gauntlet report` | render a scorecard JSON to Markdown; `--html` / `--html-out` for an offline interactive HTML report with a monthly local-vs-cloud cost calculator (`--share` to sanitize; `--compare` to pick frontier tiers) |
 
 See [batteries/README.md](batteries/README.md) for how to author a battery.
 
@@ -236,7 +240,7 @@ endpoints, and scores never ship with the engine. Concretely:
   → OS user-config dir (`%APPDATA%\gauntlet\` / `~/.config/gauntlet/`) →
   repo-local `./targets.yaml` (gitignored fallback only).
 - The scorecard schema has no base_url/IP field; `--share` drops the hostname; a
-  pre-write leak guard rejects any IP/URL in emitted output.
+  pre-write leak guard rejects any IP/URL in emitted JSON **and HTML** reports.
 - In docs and tests, use placeholders (`<box-b-host>`) and TEST-NET addresses
   (`203.0.113.0/24`) — never a real host.
 
@@ -266,6 +270,18 @@ python -m venv .venv
 Live tests are opt-in and metadata-only or headless-box-only:
 `GAUNTLET_LIVE_OLLAMA=http://<box-b-host>:11434 .venv/Scripts/python -m pytest -m live`.
 Never point inference tests at a box someone is gaming on.
+
+<!-- local-ai-benchmark-suite:start -->
+## Local AI Benchmark Suite
+
+Part of a three-repo suite for benchmarking local AI models on your own hardware and your own files:
+
+| Repo | What it benchmarks |
+|---|---|
+| **[ocr-bench](https://github.com/Ryfter/ocr-bench)** | Local OCR & PDF-to-Markdown: benchmarks local PDF-to-Markdown and OCR engines on your own documents, scoring quality (unit checks, text similarity, tables, math, scholarly references, optional VLM judge) alongside warm latency, Total Wall, and VRAM/RSS. |
+| **[asr-bench](https://github.com/Ryfter/asr-bench)** | Local Speech-to-Text (ASR): benchmarks local speech recognition models on your own audio files with CLI execution and Markdown scorecards. |
+| **[bench-gauntlet](https://github.com/Ryfter/bench-gauntlet)** | Local LLMs: standalone, privacy-aware benchmarking harness for OpenAI-compatible endpoints that empirically rates which local LLM is best at which job and at what resource cost on your hardware. |
+<!-- local-ai-benchmark-suite:end -->
 
 ## License
 
