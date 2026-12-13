@@ -207,7 +207,7 @@ models on the machine a target points at. For every remote machine:
 - give its target that machine's address (not `localhost`) and set `enrich:` to
   `lmstudio` or `ollama`, which is how Gauntlet knows how to unload there;
 - let the server accept network connections (LM Studio: *Serve on Local
-  Network*, version 0.4.0 or later; Ollama: `OLLAMA_HOST=0.0.0.0`);
+  Network*, version 0.4.0 or later; Ollama: set `OLLAMA_HOST` to listen on the network);
 - the controlling computer needs the `ollama` command to stop Ollama models.
 
 `busy: true` is re-read before each model loads, so setting it during a run stops
