@@ -1,6 +1,9 @@
 """Tests for compact_summary — pure logic, no network."""
+import pytest
+
+from gauntlet.config import GauntletConfig
 from gauntlet.models import Cell
-from gauntlet.orchestrate import compact_summary
+from gauntlet.orchestrate import compact_summary, orchestrate
 
 
 def _cell(cap, model, quality, pass_rate, tps=None, box="RTX 5090"):
@@ -65,3 +68,17 @@ def test_compact_summary_truncates_long_model_names():
     out = compact_summary(cells)
     assert long_name not in out      # truncated
     assert "a" * 33 in out           # prefix present
+
+
+def test_orchestrate_without_callback_reraises_target_failure(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("target failed")
+
+    monkeypatch.setattr("gauntlet.orchestrate._run_target", boom)
+    config = GauntletConfig.model_validate({
+        "boxes": [{"id": "box-a", "hardware": "h", "vram_gb": 8}],
+        "targets": [{"name": "box-a", "base_url": "http://203.0.113.10:1", "box": "box-a"}],
+        "models": [{"target": "box-a", "id": "m:1", "context": 4096}],
+    })
+    with pytest.raises(RuntimeError, match="target failed"):
+        orchestrate(config, [], "run-1", ".", None)
