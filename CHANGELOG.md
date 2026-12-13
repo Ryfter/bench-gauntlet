@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### One model per machine
+- A run with LM Studio targets is refused while LM Link is connected to another machine: a model
+  could load there, and the model list does not say which machine holds what.
 - Fix: Ollama models were loaded with LM Studio's `lms`, which fails, so every Ollama cell in a
   default run was recorded as a load failure. Ollama now loads on first request.
 - Fix: `orchestrate` ran two servers on one GPU at the same time; they now take turns.

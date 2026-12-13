@@ -8,7 +8,7 @@ import time
 import httpx
 import pytest
 
-from gauntlet import orchestrate, vram
+from gauntlet import errors, orchestrate, vram
 from gauntlet.battery import Battery, Case
 from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
 from gauntlet.runner import RunPaths, execute_plan
@@ -189,3 +189,33 @@ def test_busy_is_read_from_the_file_as_it_is_now(tmp_path):
     assert is_busy("a") is True
     path.write_text("targets: [", encoding="utf-8")   # half-saved by an editor
     assert is_busy("a") is True
+
+
+# --- LM Link puts other machines' models behind one LM Studio ----------------
+
+_LINK = json.dumps({"status": "online", "deviceName": "here", "peers": [
+    {"deviceName": "box-b", "status": "connected", "loadedModels": ["m"]},
+    {"deviceName": "box-c", "status": "disconnected", "loadedModels": []},
+]})
+
+
+def test_only_connected_link_devices_count():
+    assert vram.parse_link_status(_LINK) == ["box-b"]
+    assert vram.parse_link_status("LM Link is disabled") == []
+
+
+@pytest.mark.parametrize("url", ["http://localhost:1234", "http://h:1234"])
+def test_lm_studio_run_is_refused_while_machines_are_linked(
+        tmp_path, servers, monkeypatch, url):
+    monkeypatch.setattr(vram, "linked_devices", lambda: ["box-b"])
+    requests: list = []
+    with pytest.raises(errors.GauntletError, match="box-b"):
+        _remote_run(_config(("lms", url, "a", "lmstudio")), tmp_path, requests)
+    # Refused before anything was unloaded, anywhere.
+    assert requests == [] and servers == []
+
+
+def test_ollama_runs_while_machines_are_linked(tmp_path, servers, monkeypatch):
+    monkeypatch.setattr(vram, "linked_devices", lambda: ["box-b"])
+    cells = _run(_config(("oll", "http://localhost:11434", "a", "ollama")), tmp_path)
+    assert [c.quality for c in cells] == [1.0]

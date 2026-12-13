@@ -523,6 +523,16 @@ def execute_plan(
     # layers to CPU, and the number that comes out then describes the
     # contention rather than the model -- which is not a benchmark result. One
     # model resident at a time also keeps power draw to what the work needs.
+    # Before anything is unloaded or measured.
+    if any(_manager(config, t) in ("lms", "lms-http")
+           for g in plan.groups for t, _m, _c in g.profiles):
+        linked = vram.linked_devices()
+        if linked:
+            raise errors.GauntletError(
+                f"LM Link is connected to {', '.join(linked)}. LM Studio results could "
+                "come from another machine, and unloading could reach it. Disconnect "
+                "with `lms link disable` and run again.")
+
     clients: dict[str, Any] = {}  # whatever client_factory returns
 
     def client_for(name: str) -> Any:

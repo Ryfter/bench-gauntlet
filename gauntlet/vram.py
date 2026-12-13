@@ -15,6 +15,7 @@ Unloading shells out to the `lms` CLI rather than issuing HTTP, which keeps the
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -218,6 +219,32 @@ def ollama_loaded(host: str | None = None) -> list[str] | None:
 
 def ollama_stop(model: str, host: str | None = None) -> bool:
     return _ollama(["stop", model], host) is not None
+
+
+def parse_link_status(output: str) -> list[str]:
+    """Names of the machines LM Link is connected to, from
+    `lms link status --json`. Unreadable output means none."""
+    try:
+        peers = json.loads(output).get("peers") or []
+        return [p["deviceName"] for p in peers if p.get("status") == "connected"]
+    except (ValueError, AttributeError, KeyError, TypeError):
+        return []
+
+
+def linked_devices() -> list[str]:
+    """Other machines whose models this LM Studio can see and load.
+
+    While any are connected, "load on localhost" may run on another card, and a
+    model list cannot say which machine an entry belongs to.
+    """
+    if not lms_available():
+        return []
+    try:
+        proc = subprocess.run(["lms", "link", "status", "--json"], capture_output=True,
+                              **_TEXT, timeout=_TIMEOUT_S, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return parse_link_status(proc.stdout) if proc.returncode == 0 else []
 
 
 def release_after_run(before: list[str] | None, ran: list[str]) -> list[str]:

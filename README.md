@@ -210,6 +210,10 @@ models on the machine a target points at. For every remote machine:
   Network*, version 0.4.0 or later; Ollama: set `OLLAMA_HOST` to listen on the network);
 - the controlling computer needs the `ollama` command to stop Ollama models.
 
+Turn LM Link off first (`lms link disable`). With machines linked, one LM Studio can
+load and unload models on another, so Gauntlet refuses to run LM Studio targets.
+This is checked on the computer running Gauntlet, and only there.
+
 `busy: true` is re-read before each model loads, so setting it during a run stops
 new models on that box; `--resume` picks the skipped ones up later. Gauntlet does
 not detect whether someone is using a computer.

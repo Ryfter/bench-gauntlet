@@ -295,7 +295,7 @@ def run(
     """Run the gauntlet: sequence the work matrix and execute it against live targets."""
     from datetime import datetime
 
-    from gauntlet import __version__
+    from gauntlet import __version__, errors
     from gauntlet.battery import load_batteries
     from gauntlet.client import OpenAIClient
     from gauntlet.config import busy_checker, load_config
@@ -375,6 +375,11 @@ def run(
                              is_busy=busy_checker(config),
                              planner=planner,
                              critical_models=list(critical_models) if critical_models else None)
+    except errors.GauntletError as exc:
+        if lamp is not None:
+            _stop_overlay(lamp)
+        typer.echo(str(exc))
+        raise typer.Exit(code=1) from None
     except BaseException:
         # Close the lamp on Ctrl-C or a crash too, not just on the happy path.
         # Every interrupted run today orphaned its overlay, and they stack

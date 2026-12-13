@@ -48,6 +48,9 @@ def _block_lms_and_remote_network(request, monkeypatch):
     if request.node.get_closest_marker("live"):
         return
 
+    # Whatever this computer is linked to must not decide how tests behave.
+    monkeypatch.setattr("gauntlet.vram.linked_devices", lambda: [])
+
     real_popen = subprocess.Popen
     real_run = subprocess.run
     def guarded_popen(args=None, **kwargs):
