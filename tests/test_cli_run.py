@@ -4,7 +4,7 @@ import re
 import pytest
 from typer.testing import CliRunner
 
-from gauntlet import vram
+from gauntlet import errors, vram
 from gauntlet.cli import app
 
 runner = CliRunner()
@@ -260,3 +260,15 @@ def test_resume_refuses_a_different_suite(tmp_path, monkeypatch):
     assert result.exit_code == 1, result.output
     assert "quick" in result.output
     assert seen == [2]
+
+
+def test_run_reports_a_refusal_without_a_traceback(tmp_path, monkeypatch):
+    args, _seen = _suite_fixture(tmp_path, monkeypatch)
+
+    def refuse(*a, **k):
+        raise errors.GauntletError("LM Link is connected to box-b")
+
+    monkeypatch.setattr("gauntlet.runner.execute_plan", refuse)
+    result = runner.invoke(app, [*args, "--run-id", "linked"])
+    assert result.exit_code == 1
+    assert "LM Link is connected to box-b" in result.output
