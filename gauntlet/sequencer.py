@@ -133,9 +133,7 @@ def plan_run(
             continue
 
         footprint = estimate_footprint_gb(footprints.get(model), context)
-        tight = box is not None and box.usage_class == "tight" and footprint is not None
-
-        if not tight:
+        if box is None or box.usage_class != "tight" or footprint is None:
             plan.groups.append(LoadGroup(
                 box_id=box.id if box else None,
                 box_hardware=box.hardware if box else "(no box)",

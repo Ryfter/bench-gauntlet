@@ -34,7 +34,7 @@ def test_parse_verdict_strips_think_tags():
 
 def test_parse_verdict_strips_think_tags_with_inner_braces():
     text = "<think>I'll use {rubric} carefully to decide {score: high}</think>{\"score\": 0.5}"
-    score, passed = parse_verdict(text)
+    score, _passed = parse_verdict(text)
     assert score == 0.5
 
 

@@ -38,7 +38,7 @@ def aggregate_cell(
     errors: int = 0,
 ) -> Cell:
     scored_results = [r for r in results if r.score is not None]
-    scored = [r.score for r in scored_results]
+    scored = [r.score for r in scored_results if r.score is not None]
     quality = sum(scored) / len(scored) if scored else None
     pass_rate = (sum(1 for r in scored_results if r.passed) / len(scored_results)
                  if scored_results else None)

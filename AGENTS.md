@@ -41,6 +41,8 @@ to any external knowledge base.
 Pure-logic TDD is the default suite (`.venv/Scripts/python -m pytest`, no network).
 Live integration is opt-in (`pytest -m live`) and is metadata-only or
 headless-box-only — the live suite never targets a gaming box.
+CI also runs `ruff check gauntlet tests` and `mypy gauntlet tests` (both in the
+`[dev]` extra); run them before opening a PR.
 
 ## Branch state and code-gen scoring (2026-12-12)
 

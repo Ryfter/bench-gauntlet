@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 
-from gauntlet.overlay import IN_USE, FREE, IDLE, indicator_state
+from gauntlet.overlay import FREE, IDLE, IN_USE, indicator_state
 from gauntlet.runstatus import RunStatus
 
 

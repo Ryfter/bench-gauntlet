@@ -18,7 +18,6 @@ from gauntlet import vram
 from gauntlet.runstatus import RunStatus, clear_status, read_status, write_status
 from gauntlet.vram import models_to_unload, parse_lms_ps
 
-
 # --- the indicator -------------------------------------------------------------
 
 def test_status_round_trips(tmp_path):

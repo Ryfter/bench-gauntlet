@@ -8,7 +8,6 @@ from pydantic import BaseModel
 
 from gauntlet import errors, integrity
 
-
 _VALID_FINISH_REASONS = frozenset({
     "content_filter", "function_call", "length", "stop", "tool_calls",
 })

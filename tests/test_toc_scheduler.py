@@ -391,7 +391,6 @@ def test_mixed_queue_respects_critical_then_heavy_then_cheap():
         _cell("crit", cost=25.0, critical=True, vram_gb=6.0),
     ]
     plan = plan_placement(boxes, cells)
-    order = [b.cells[0].model for b in plan.batches if len(b.cells) == 1]
     # critical first (exclusive on broad), heavy second, cheap may pack on tight
     assert plan.batches[0].cells[0].model == "crit"
     assert plan.batches[0].box_id == "broad"

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from gauntlet import __version__, errors
@@ -19,8 +19,8 @@ if TYPE_CHECKING:
 
 def _run_target(
     target_name: str,
-    config: "GauntletConfig",
-    batteries: list["Battery"],
+    config: GauntletConfig,
+    batteries: list[Battery],
     run_id: str,
     base_dir: str,
     api_key: str | None,
@@ -40,7 +40,7 @@ def _run_target(
                          client_factory=factory)
     meta = RunMeta(
         id=run_id,
-        date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        date=datetime.now(UTC).strftime("%Y-%m-%d"),
         gauntlet_version=__version__,
     )
     write_meta(paths, meta)
@@ -48,8 +48,8 @@ def _run_target(
 
 
 def orchestrate(
-    config: "GauntletConfig",
-    batteries: list["Battery"],
+    config: GauntletConfig,
+    batteries: list[Battery],
     run_id: str,
     base_dir: str,
     api_key: str | None,

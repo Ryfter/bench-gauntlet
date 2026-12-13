@@ -1,4 +1,3 @@
-from tests.helpers import sse
 from gauntlet.batteries.context_depth import (
     DEFAULT_ANSWER,
     approx_tokens,
@@ -6,6 +5,7 @@ from gauntlet.batteries.context_depth import (
     effective_context,
     score_retrieval,
 )
+from tests.helpers import sse
 
 
 def test_approx_tokens_scales_with_length():
@@ -46,8 +46,9 @@ def test_effective_context_zero_when_never_meets_threshold():
 
 def test_run_context_depth_finds_cutoff():
     import json
-    import httpx
     import re
+
+    import httpx
 
     from gauntlet.batteries.context_depth import run_context_depth
     from gauntlet.client import OpenAIClient
@@ -57,7 +58,9 @@ def test_run_context_depth_finds_cutoff():
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         prompt = body["messages"][0]["content"]
-        answer = re.search(r"passcode for the vault is (GAUNTLET-[0-9a-f]+)", prompt).group(1)
+        found = re.search(r"passcode for the vault is (GAUNTLET-[0-9a-f]+)", prompt)
+        assert found is not None
+        answer = found.group(1)
         text = answer if len(request.content) <= 6000 else "I could not find it."
         return httpx.Response(200, text=sse(text, completion_tokens=5))
     client = OpenAIClient(base_url="http://w:1", transport=httpx.MockTransport(handler))

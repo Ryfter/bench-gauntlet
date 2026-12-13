@@ -18,9 +18,9 @@ import ast
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
-import re
 import subprocess
 import sys
 import tempfile
@@ -30,7 +30,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from gauntlet.scoring import _strip_fences
 from gauntlet.scoring._guard import GUARD_SRC
 
 DEFAULT_TIMEOUT_S = 5.0
