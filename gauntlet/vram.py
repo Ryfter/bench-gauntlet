@@ -188,6 +188,38 @@ def loaded_models_by_device() -> list[tuple[str, str]] | None:
     return parse_lms_ps_rows(output)
 
 
+# Ollama keeps its own models resident and `lms` cannot see them, so "one model
+# at a time" needs both runtimes. Gauntlet never loads an Ollama model itself:
+# the first request does that. `host` is None for this machine.
+
+def parse_ollama_ps(output: str) -> list[str]:
+    """Names of the currently-loaded models, from `ollama ps` output."""
+    return [line.split()[0] for line in output.splitlines()
+            if line.strip() and not line.startswith("NAME")]
+
+
+def _ollama(args: list[str], host: str | None) -> str | None:
+    """Output of an `ollama` command, or None if it could not be run."""
+    if shutil.which("ollama") is None:
+        return None
+    env = {**os.environ, "OLLAMA_HOST": host} if host else None
+    try:
+        proc = subprocess.run(["ollama", *args], capture_output=True, env=env,
+                              **_TEXT, timeout=_TIMEOUT_S, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def ollama_loaded(host: str | None = None) -> list[str] | None:
+    output = _ollama(["ps"], host)
+    return None if output is None else parse_ollama_ps(output)
+
+
+def ollama_stop(model: str, host: str | None = None) -> bool:
+    return _ollama(["stop", model], host) is not None
+
+
 def release_after_run(before: list[str] | None, ran: list[str]) -> list[str]:
     """Unload what this run is responsible for, and report what was released.
 

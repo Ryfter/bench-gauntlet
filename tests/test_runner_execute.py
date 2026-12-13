@@ -19,7 +19,7 @@ def _no_real_vram(monkeypatch):
 
 def _cfg():
     return GauntletConfig(
-        targets=[Target(name="box-b", base_url="http://w:1", box="box-b")],
+        targets=[Target(name="box-b", base_url="http://localhost:1", box="box-b")],
         boxes=[Box(id="box-b", hardware="RTX 2070 Super laptop", vram_gb=8, usage_class="broad")],
         models=[ModelProfile(target="box-b", id="gemma3:1b", context=4096)],
     )

@@ -13,8 +13,10 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit
 
-from gauntlet import errors, integrity, persist, vram
+from gauntlet import errors, integrity, lms_http, persist, vram
+from gauntlet.config import machine_of
 from gauntlet.models import CaseResult, Cell, RunMeta, Scorecard
 from gauntlet.runstatus import RunStatus, clear_status, now_iso, write_status
 from gauntlet.scorecard import aggregate_cell
@@ -407,6 +409,62 @@ def _judge_pool_for(config: GauntletConfig, target_name: str) -> list[tuple[str,
 _PLANNERS = frozenset({"sequencer", "toc"})
 
 
+def _manager(config: GauntletConfig, target_name: str) -> str | None:
+    """How models are loaded and unloaded for a target.
+
+    `ollama`: the server loads on first request; stopped with the ollama CLI.
+    `lms`: LM Studio on this machine, through the `lms` CLI.
+    `lms-http`: LM Studio on another machine, through its own API.
+    None: another machine of unknown type, which is left alone.
+    """
+    target = config.target_by_name(target_name)
+    if target is None:
+        return None
+    if target.enrich == "ollama":
+        return "ollama"
+    if machine_of(target.base_url) == "localhost":
+        return "lms"
+    return "lms-http" if target.enrich == "lmstudio" else None
+
+
+def _ollama_host(config: GauntletConfig, target_name: str) -> str | None:
+    """None for an Ollama server on this machine, else its URL."""
+    target = config.target_by_name(target_name)
+    assert target is not None
+    if machine_of(target.base_url) == "localhost":
+        return None
+    parts = urlsplit(target.base_url)
+    return f"{parts.scheme}://{parts.netloc}"
+
+
+def _clear_cards(config: GauntletConfig, target_names: list[str],
+                 client_for: Callable[[str], Any]) -> None:
+    """Empty the card on every machine this plan will use, through every server
+    configured there, and touch no other machine."""
+    machines = set()
+    for name in target_names:
+        target = config.target_by_name(name)
+        if target is not None:
+            machines.add(machine_of(target.base_url))
+    ollama_hosts: set[str | None] = set()
+    if "localhost" in machines:
+        vram.unload_all_local()
+        ollama_hosts.add(None)   # Ollama may be holding a model beside LM Studio
+    for target in config.targets:
+        if machine_of(target.base_url) not in machines:
+            continue
+        manager = _manager(config, target.name)
+        if manager == "ollama":
+            ollama_hosts.add(_ollama_host(config, target.name))
+        elif manager == "lms-http":
+            client = client_for(target.name)
+            for instance in lms_http.loaded(client):
+                lms_http.unload(client, instance)
+    for host in sorted(ollama_hosts, key=str):
+        for model in vram.ollama_loaded(host) or []:
+            vram.ollama_stop(model, host)
+
+
 def execute_plan(
     config: GauntletConfig,
     batteries,
@@ -419,6 +477,7 @@ def execute_plan(
     status_path: str | Path | None = None,
     release_gpu: bool = True,
     exclusive_vram: bool = True,
+    is_busy: Callable[[str], bool] | None = None,
     planner: str = "sequencer",
     critical_models: list[str] | None = None,
 ) -> list[Cell]:
@@ -464,8 +523,18 @@ def execute_plan(
     # layers to CPU, and the number that comes out then describes the
     # contention rather than the model -- which is not a benchmark result. One
     # model resident at a time also keeps power draw to what the work needs.
+    clients: dict[str, Any] = {}  # whatever client_factory returns
+
+    def client_for(name: str) -> Any:
+        if name not in clients:
+            tgt = config.target_by_name(name)
+            assert tgt is not None  # config validation resolves model targets
+            clients[name] = client_factory(tgt.base_url)
+        return clients[name]
+
     if exclusive_vram:
-        vram.unload_all_local()
+        _clear_cards(config, [t for g in plan.groups for t, _m, _c in g.profiles],
+                     client_for)
     # Snapshot after clearing, so the diff still only ever claims our own loads.
     vram_before = vram.loaded_models() if release_gpu else None
     ran_models: list[str] = []
@@ -475,11 +544,27 @@ def execute_plan(
     if status_path:
         write_status(status_path, status)
 
-    clients: dict[str, Any] = {}  # whatever client_factory returns
+    pinged: set[str] = set()
+    remote_loaded: dict[tuple[str, str, int], str] = {}  # profile -> instance id
+    skipped_profiles: set[tuple[str, str, int]] = set()
     dead_targets: set[str] = set()
     attempted_profiles: set[tuple[str, str, int]] = set()
     failed_profiles: set[tuple[str, str, int]] = set()
     produced: list[Cell] = []
+
+    def connect(name: str) -> Any:
+        client = client_for(name)
+        # Check the endpoint is serving before committing a model's worth of
+        # work to it. A dead server refuses every request instantly, so without
+        # this a whole battery burns through in seconds and lands as cells that
+        # look measured. The run still continues -- an unreachable target is a
+        # cell outcome, never an abort.
+        if name not in pinged:
+            pinged.add(name)
+            if not client.ping():
+                dead_targets.add(name)
+        return client
+
     try:
         for group in plan.groups:
             for (target, model, context) in group.profiles:
@@ -494,16 +579,36 @@ def execute_plan(
                         status.capability = cell_plan.capability
                         write_status(status_path, status)
                     profile = (target, model, context)
+                    if profile in skipped_profiles:
+                        continue
                     if profile not in attempted_profiles:
                         attempted_profiles.add(profile)
+                        box = config.box_for_target(target)
+                        if is_busy is not None and box is not None and is_busy(box.id):
+                            # Not recorded as cells, so --resume picks them up.
+                            skipped_profiles.add(profile)
+                            print(f"box {box.id} is now busy: skipping {model}",
+                                  file=sys.stderr)
+                            continue
                         if model not in ran_models:
                             ran_models.append(model)
                         # Load explicitly at the context we actually use.
                         # Otherwise LM Studio JIT-loads at its own defaults and
                         # sizes the KV cache for many times the work in hand.
                         if exclusive_vram:
-                            if not vram.load(model, context=context):
-                                failed_profiles.add(profile)
+                            manager = _manager(config, target)
+                            if manager == "lms":
+                                if not vram.load(model, context=context):
+                                    failed_profiles.add(profile)
+                            elif manager == "lms-http":
+                                connect(target)
+                                if target not in dead_targets:
+                                    instance = lms_http.load(
+                                        client_for(target), model, context=context)
+                                    if instance is None:
+                                        failed_profiles.add(profile)
+                                    else:
+                                        remote_loaded[profile] = instance
                         if status_path:
                             status.models_ran = list(ran_models)
                             write_status(status_path, status)
@@ -516,20 +621,7 @@ def execute_plan(
                         done.add(key)
                         produced.append(cell)
                         continue
-                    tgt = config.target_by_name(target)
-                    client = clients.get(target)
-                    if client is None:
-                        assert tgt is not None  # config validation resolves model targets
-                        client = client_factory(tgt.base_url)
-                        clients[target] = client
-                        # Check the endpoint is serving before committing a
-                        # model's worth of work to it. A dead server refuses
-                        # every request instantly, so without this a whole
-                        # battery burns through in seconds and lands as cells
-                        # that look measured. The run still continues -- an
-                        # unreachable target is a cell outcome, never an abort.
-                        if not client.ping():
-                            dead_targets.add(target)
+                    client = connect(target)
                     if target in dead_targets:
                         battery = battery_by_cap[cell_plan.capability]
                         cell = _unreachable_cell(
@@ -556,9 +648,19 @@ def execute_plan(
                         write_status(status_path, status)
                 # Every battery for this model is done; free it before the next
                 # one loads rather than holding it for the rest of the run.
-                if exclusive_vram:
-                    vram.unload(model)
+                profile = (target, model, context)
+                if exclusive_vram and profile not in skipped_profiles:
+                    manager = _manager(config, target)
+                    if manager == "ollama":
+                        vram.ollama_stop(model, _ollama_host(config, target))
+                    elif manager == "lms":
+                        vram.unload(model)
+                    elif profile in remote_loaded:
+                        lms_http.unload(client_for(target), remote_loaded.pop(profile))
     finally:
+        # An interrupted run must not leave a model resident on another machine.
+        for (name, _model, _context), instance in remote_loaded.items():
+            lms_http.unload(client_for(name), instance)
         for client in clients.values():
             client.close()
         # Hand the GPU back. A loaded-but-idle model costs power for nothing,

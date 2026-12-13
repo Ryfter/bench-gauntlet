@@ -198,6 +198,20 @@ class OpenAIClient:
             raise errors.Unreachable("target metadata response was malformed")
         return payload
 
+    def post_json(self, path: str, body: dict) -> dict:
+        """A native management call (load / unload), not a completion."""
+        try:
+            resp = self._http.post(path, json=body)
+            resp.raise_for_status()
+            payload = resp.json()
+        except httpx.HTTPError as exc:
+            raise errors.Unreachable("target management request failed") from exc
+        except (json.JSONDecodeError, ValueError, TypeError) as exc:
+            raise errors.Unreachable("target management response was malformed") from exc
+        if not isinstance(payload, dict):
+            raise errors.Unreachable("target management response was malformed")
+        return payload
+
     def embeddings(self, model: str, inputs: list[str]) -> list[list[float]]:
         payload = {"model": model, "input": inputs}
         try:

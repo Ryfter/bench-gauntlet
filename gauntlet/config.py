@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import fnmatch
+import ipaddress
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 import yaml
 from pydantic import BaseModel, Field, ValidationError, model_validator
@@ -87,6 +90,33 @@ class GauntletConfig(BaseModel):
         """True if a keep_list glob matches (case-insensitive)."""
         mid = model_id.lower()
         return any(fnmatch.fnmatch(mid, pat.lower()) for pat in self.keep_list)
+
+
+def machine_of(base_url: str) -> str:
+    """The host a target's URL points at, with every spelling of "here" as one."""
+    host = (urlsplit(base_url).hostname or base_url).lower()
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return host
+    return "localhost" if address.is_loopback or address.is_unspecified else host
+
+
+def busy_checker(path: str | None) -> Callable[[str], bool]:
+    """Ask whether a box is busy *now*, by re-reading the config file, so that
+    setting `busy: true` stops a run that is already going. An unreadable file
+    (an editor mid-save) keeps the last answer."""
+    last: dict[str, bool] = {}
+
+    def is_busy(box_id: str) -> bool:
+        try:
+            box = load_config(path).box_by_id(box_id)
+        except (errors.GauntletError, OSError, ValueError, yaml.YAMLError):
+            return last.get(box_id, False)
+        last[box_id] = bool(box and box.busy)
+        return last[box_id]
+
+    return is_busy
 
 
 def _user_config_dir() -> Path:
