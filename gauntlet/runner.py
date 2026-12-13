@@ -10,8 +10,9 @@ import os
 import re
 import statistics
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING, Any
 
 from gauntlet import errors, integrity, persist, vram
 from gauntlet.models import CaseResult, Cell, RunMeta, Scorecard
@@ -76,7 +77,7 @@ class RunPaths:
         *,
         namespace: str | None = None,
         private_root: str | Path | None = None,
-    ) -> "RunPaths":
+    ) -> RunPaths:
         base = (Path(private_root) if private_root is not None
                 else globals()["private_run_root"]())
         root = base / validate_run_component(run_id)
@@ -175,7 +176,7 @@ _DEAD_ENDPOINT_HINT = (
 
 
 def _unreachable_cell(*, model: str, target: str, box: str, context: int,
-                      battery: "Battery") -> Cell:
+                      battery: Battery) -> Cell:
     """A cell for a target that was not serving, without calling it case by case.
 
     Recorded rather than skipped so the gap is visible in the scorecard, and
@@ -193,7 +194,7 @@ def _unreachable_cell(*, model: str, target: str, box: str, context: int,
 
 
 def _load_failed_cell(*, model: str, target: str, box: str, context: int,
-                      battery: "Battery") -> Cell:
+                      battery: Battery) -> Cell:
     results = [CaseResult(
         case_id=case.id, method=case.scoring, score=None, passed=False,
         detail="unscored: requested model profile failed to load",
@@ -262,7 +263,7 @@ def write_meta(paths: RunPaths, run: RunMeta) -> None:
     persist.atomic_write_text(paths.meta, run.model_dump_json(indent=2))
 
 
-def load_prompt(case: "Case", base_dir) -> str:
+def load_prompt(case: Case, base_dir) -> str:
     """Read the case prompt from disk. A case with no prompt_file has an empty prompt."""
     if not case.prompt_file:
         return ""
@@ -270,16 +271,16 @@ def load_prompt(case: "Case", base_dir) -> str:
 
 
 def run_cell(
-    client: "OpenAIClient",
+    client: OpenAIClient,
     model: str,
     target: str | None,
     box: str,
     context: int,
-    battery: "Battery",
+    battery: Battery,
     base_dir,
     judge_pool: list[tuple[str, str]] | None = None,
-    case_sink: "Callable[[list[CaseResult]], None] | None" = None,
-    on_case: "Callable[[int, int], None] | None" = None,
+    case_sink: Callable[[list[CaseResult]], None] | None = None,
+    on_case: Callable[[int, int], None] | None = None,
 ) -> Cell:
     """Fire every case of one battery against one loaded profile, score, and
     aggregate into a Cell. Per-case transport failures are counted as errors and
@@ -394,7 +395,7 @@ def run_cell(
     return cell
 
 
-def _judge_pool_for(config: "GauntletConfig", target_name: str) -> list[tuple[str, str]]:
+def _judge_pool_for(config: GauntletConfig, target_name: str) -> list[tuple[str, str]]:
     """Other models configured on the same target, as (model_id, family) — the
     candidate judges for a cell on that target (cross-target judging is future work)."""
     return [(p.id, _model_family(p.id)) for p in config.models
@@ -402,7 +403,7 @@ def _judge_pool_for(config: "GauntletConfig", target_name: str) -> list[tuple[st
 
 
 def execute_plan(
-    config: "GauntletConfig",
+    config: GauntletConfig,
     batteries,
     paths: RunPaths,
     base_dir,
@@ -451,7 +452,7 @@ def execute_plan(
     if status_path:
         write_status(status_path, status)
 
-    clients: dict[str, object] = {}
+    clients: dict[str, Any] = {}  # whatever client_factory returns
     dead_targets: set[str] = set()
     attempted_profiles: set[tuple[str, str, int]] = set()
     failed_profiles: set[tuple[str, str, int]] = set()
@@ -495,6 +496,7 @@ def execute_plan(
                     tgt = config.target_by_name(target)
                     client = clients.get(target)
                     if client is None:
+                        assert tgt is not None  # config validation resolves model targets
                         client = client_factory(tgt.base_url)
                         clients[target] = client
                         # Check the endpoint is serving before committing a
@@ -518,7 +520,7 @@ def execute_plan(
                                     box=cell_plan.box_hardware, context=context,
                                     battery=battery_by_cap[cell_plan.capability], base_dir=base_dir,
                                     judge_pool=_judge_pool_for(config, target),
-                                    case_sink=lambda results, _t=target, _m=model, _c=context,
+                                    case_sink=lambda results, _t=target, _m=model, _c=context,  # type: ignore[misc]
                                                      _cap=cell_plan.capability: append_case_rows(
                                         paths, model=_m, target=_t, context=_c,
                                         capability=_cap, results=results),

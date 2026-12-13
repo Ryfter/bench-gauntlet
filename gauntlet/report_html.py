@@ -9,6 +9,7 @@ from gauntlet import persist
 from gauntlet.champions import champions_by_capability
 from gauntlet.models import Cell, Scorecard
 from gauntlet.pricing import (
+    DEFAULT_COMPARE,
     DEFAULT_FRONTIER_CALC,
     DEFAULT_GPU_WATTS,
     DEFAULT_MONTHLY_INPUT_M,
@@ -17,9 +18,8 @@ from gauntlet.pricing import (
     DEFAULT_USD_PER_KWH,
     FRONTIER_DISPLAY,
     FRONTIER_PRICING,
-    DEFAULT_COMPARE,
 )
-from gauntlet.scorecard import assert_no_leak, to_dict, _fmt
+from gauntlet.scorecard import _fmt, assert_no_leak, to_dict
 
 
 def _cell_row_payload(c: Cell, share: bool) -> dict:

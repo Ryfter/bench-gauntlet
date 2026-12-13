@@ -91,8 +91,8 @@ def allocate_monthly_tokens(
 
     out: list[tuple[int, int]] = []
     for share in shares:
-        p = int(round(monthly_input_tokens * share))
-        o = int(round(monthly_output_tokens * share))
+        p = round(monthly_input_tokens * share)
+        o = round(monthly_output_tokens * share)
         out.append((p, o))
     return out
 
@@ -130,8 +130,8 @@ def savings_summary(cells: list, compare: list[str] | None = None) -> str | None
         "",
         "## Cost savings (local inference vs frontier API)",
         "",
-        f"- **Tokens used:** {total_prompt:,} prompt / {total_completion:,} completion"
-        f" ({total_prompt + total_completion:,} total)",
+        (f"- **Tokens used:** {total_prompt:,} prompt / {total_completion:,} completion"
+         f" ({total_prompt + total_completion:,} total)"),
         "",
         "| Frontier | Equivalent cost | You saved |",
         "|---|---|---|",

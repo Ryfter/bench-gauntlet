@@ -15,11 +15,11 @@ def compute_gaps(local: list[Cell], frontier: list[Cell]) -> list[BaselineGap]:
                       if c.capability == capability and c.quality is not None]
         if not candidates:
             continue
-        champion = max(candidates, key=lambda c: c.quality)
+        champion = max(candidates, key=lambda c: c.quality or 0.0)
         gaps.append(BaselineGap(
             capability=capability,
             local_champion=champion.model,
             frontier=fcell.model,
-            gap=fcell.quality - champion.quality,
+            gap=(fcell.quality or 0.0) - (champion.quality or 0.0),  # both scored
         ))
     return gaps

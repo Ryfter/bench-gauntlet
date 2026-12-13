@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CI runs ruff and mypy; `httpx` imports outside the listed modules fail lint.
+
 - Judge same-family exclusion now ignores publisher, version, size and role in model ids,
   so fewer models qualify to judge each other; `compilable-code` rejects empty output.
 - Baton is archived: removed `BATON.md`, renamed `docs/baton-consumption.md` to

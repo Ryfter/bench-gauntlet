@@ -25,3 +25,7 @@ jobs:
           pip install -e ".[dev]"
       - name: Run tests (offline suite; live tests are opt-in and deselected by default)
         run: pytest
+      - name: Ruff
+        run: ruff check gauntlet tests
+      - name: Mypy
+        run: mypy gauntlet tests

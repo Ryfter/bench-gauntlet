@@ -43,7 +43,7 @@ class GauntletConfig(BaseModel):
     keep_list: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
-    def validate_references(self) -> "GauntletConfig":
+    def validate_references(self) -> GauntletConfig:
         # Lookups take the first match, so a duplicate would hide a `busy: true` entry.
         for kind, names in (("box id", [box.id for box in self.boxes]),
                             ("target name", [target.name for target in self.targets])):

@@ -25,8 +25,15 @@ from pathlib import Path
 from gauntlet import telemetry, vram
 from gauntlet.runstatus import DEFAULT_STATUS_PATH, RunStatus, read_status
 
-__all__ = ["IN_USE", "IDLE", "FREE", "IndicatorState", "indicator_state",
-           "run_overlay", "existing_overlay_pid"]
+__all__ = [
+    "FREE",
+    "IDLE",
+    "IN_USE",
+    "IndicatorState",
+    "existing_overlay_pid",
+    "indicator_state",
+    "run_overlay",
+]
 
 POLL_MS = 2000          # status file: a cheap local read
 TELEMETRY_EVERY = 5     # nvidia-smi is a subprocess -- every 5th tick, not every tick
@@ -127,7 +134,7 @@ def release_overlay_lock() -> None:
         pass
 
 
-def format_load(gpu: "telemetry.GpuLoad | None") -> str:
+def format_load(gpu: telemetry.GpuLoad | None) -> str:
     """The physical readout: temperature, fan, VRAM.
 
     These are the numbers Kevin judges by -- he hears the fan and feels the
@@ -210,10 +217,10 @@ def run_overlay(status_path: str | Path = DEFAULT_STATUS_PATH) -> None:
     # window does not jump to the cursor's corner.
     drag = {"x": 0, "y": 0}
 
-    def press(event: "tk.Event") -> None:
+    def press(event: tk.Event) -> None:
         drag["x"], drag["y"] = event.x_root - root.winfo_x(), event.y_root - root.winfo_y()
 
-    def motion(event: "tk.Event") -> None:
+    def motion(event: tk.Event) -> None:
         root.geometry(f"+{event.x_root - drag['x']}+{event.y_root - drag['y']}")
 
     for widget in (frame, label, detail, dot):
@@ -256,7 +263,7 @@ def run_overlay(status_path: str | Path = DEFAULT_STATUS_PATH) -> None:
                     fg="#f39c12" if (gpu and gpu.is_stressed) else "#9aa0a6")
         root.after(POLL_MS, tick)
 
-    def _shutdown(win: "tk.Tk") -> None:
+    def _shutdown(win: tk.Tk) -> None:
         save_position(win.winfo_x(), win.winfo_y())
         release_overlay_lock()
         win.destroy()

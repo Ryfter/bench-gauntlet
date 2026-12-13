@@ -1,7 +1,6 @@
 """Tests for `gauntlet add-case` — interactive case addition to an existing battery."""
 from pathlib import Path
 
-import pytest
 from typer.testing import CliRunner
 
 from gauntlet.battery import load_battery

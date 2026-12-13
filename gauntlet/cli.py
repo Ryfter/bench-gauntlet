@@ -1,5 +1,6 @@
 import os
 import sys
+from datetime import UTC
 from pathlib import Path
 
 import typer
@@ -14,7 +15,7 @@ def main() -> None:
     # garbling on legacy Windows code pages. Guarded — no-op if unsupported.
     for stream in (sys.stdout, sys.stderr):
         try:
-            stream.reconfigure(encoding="utf-8")
+            stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
         except (AttributeError, ValueError):
             pass
 
@@ -47,7 +48,7 @@ def targets(config: str = typer.Option(None, "--config", "-c", help="Path to tar
                 ctx = f"ctx={m.max_context}" if m.max_context else "ctx=?"
                 size = f"{m.size_bytes / 1e9:.1f}GB" if m.size_bytes else "?GB"
                 typer.echo(f"  - {m.id:40s} {m.quant or '?':8s} {size:8s} {ctx}")
-        except Exception:  # unreachable target must not crash or disclose its endpoint
+        except Exception:  # noqa: BLE001 - unreachable target must not crash or disclose its endpoint
             typer.echo("  ! unreachable (details suppressed)")
 
 
@@ -62,6 +63,7 @@ def report(
 ) -> None:
     """Render a Markdown report from a scorecard JSON (optionally sanitized for sharing)."""
     import json as _json
+
     from gauntlet.models import Scorecard
     from gauntlet.report_html import write_html
     from gauntlet.scorecard import render_markdown, write_json
@@ -264,18 +266,17 @@ def run(
     smoke: bool = typer.Option(False, "--smoke", help="Fast smoke run: tiny battery subset to verify endpoints"),
 ) -> None:
     """Run the gauntlet: sequence the work matrix and execute it against live targets."""
-    from datetime import datetime, timezone
-    from pathlib import Path
+    from datetime import datetime
 
     from gauntlet import __version__
     from gauntlet.battery import load_batteries
-    from gauntlet.smoke import batteries_for_smoke
     from gauntlet.client import OpenAIClient
     from gauntlet.config import load_config
     from gauntlet.models import RunMeta
     from gauntlet.runner import RunPaths, assemble_scorecard, execute_plan, write_meta
     from gauntlet.runstatus import DEFAULT_STATUS_PATH
     from gauntlet.scorecard import render_markdown, write_json
+    from gauntlet.smoke import batteries_for_smoke
 
     cfg = load_config(config)
     bats = load_batteries(batteries)
@@ -288,7 +289,7 @@ def run(
         n_cases = sum(len(b.cases) for b in bats)
         typer.echo(f"Smoke mode: {len(bats)} battery/ies ({caps}), {n_cases} case(s) total.")
 
-    rid = resume_id or run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    rid = resume_id or run_id or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     paths = RunPaths.for_run_id(rid)
 
     def factory(base_url: str, api_key=None) -> OpenAIClient:
@@ -319,7 +320,7 @@ def run(
     if lamp is not None:
         _stop_overlay(lamp)
 
-    meta = RunMeta(id=rid, date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+    meta = RunMeta(id=rid, date=datetime.now(UTC).strftime("%Y-%m-%d"),
                    gauntlet_version=__version__)
     write_meta(paths, meta)
     scorecard = assemble_scorecard(meta, paths)
@@ -342,7 +343,7 @@ def depth(
 ) -> None:
     """Measure effective context via needle-at-depth retrieval (special battery)."""
     import os
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from gauntlet import __version__
     from gauntlet.batteries.context_depth import run_context_depth
@@ -376,8 +377,8 @@ def depth(
         merge_into_scorecard(into, context_depth=[cd], share=share)
         typer.echo(f"Merged into {into}")
     if out:
-        meta = RunMeta(id=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-                       date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        meta = RunMeta(id=datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"),
+                       date=datetime.now(UTC).strftime("%Y-%m-%d"),
                        gauntlet_version=__version__)
         write_json(Scorecard(run=meta, context_depth=[cd]), out, share=share)
         typer.echo(f"Scorecard written to {out}")
@@ -397,7 +398,7 @@ def embed(
 ) -> None:
     """Evaluate an embedding model by retrieval recall@k over a small corpus."""
     import os
-    from datetime import datetime, timezone
+    from datetime import datetime
     from pathlib import Path
 
     import yaml
@@ -438,8 +439,8 @@ def embed(
         merge_into_scorecard(into, cells=[cell], share=share)
         typer.echo(f"Merged into {into}")
     if out:
-        meta = RunMeta(id=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-                       date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        meta = RunMeta(id=datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"),
+                       date=datetime.now(UTC).strftime("%Y-%m-%d"),
                        gauntlet_version=__version__)
         write_json(Scorecard(run=meta, cells=[cell]), out, share=share)
         typer.echo(f"Scorecard written to {out}")
@@ -456,7 +457,7 @@ def orchestrate(
 ) -> None:
     """Fan out to ALL configured targets in parallel, then print a compact best-per-capability summary."""
     import os
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from gauntlet import __version__
     from gauntlet.battery import load_batteries
@@ -472,12 +473,11 @@ def orchestrate(
         typer.echo(f"No batteries found in {batteries}/ — nothing to run.")
         raise typer.Exit(code=0)
 
-    rid = run_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    rid = run_id or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     api_key = os.environ.get("GAUNTLET_API_KEY")
 
     targets = list(dict.fromkeys(m.target for m in cfg.models))
     n_models = len(cfg.models)
-    n_cells = n_models * len(bats)
     typer.echo(
         f"Orchestrating {n_models} model(s) × {len(bats)} battery/ies"
         f" across {len(targets)} target(s)  [run: {rid}]"
@@ -502,7 +502,7 @@ def orchestrate(
     if out:
         meta = RunMeta(
             id=rid,
-            date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            date=datetime.now(UTC).strftime("%Y-%m-%d"),
             gauntlet_version=__version__,
         )
         sc = Scorecard(run=meta, cells=cells)
@@ -534,9 +534,8 @@ def baseline(
     """Opt-in frontier comparison. Costs money — gated behind GAUNTLET_FRONTIER_API_KEY;
     with no key set it prints guidance and exits without calling anything."""
     import os
+    from datetime import datetime
     from pathlib import Path
-
-    from datetime import datetime, timezone
 
     from gauntlet import __version__
     from gauntlet.baseline import compute_gaps
@@ -586,8 +585,8 @@ def baseline(
             out_sc = local_sc
         else:
             out_sc = Scorecard(run=RunMeta(
-                id=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
-                date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                id=datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"),
+                date=datetime.now(UTC).strftime("%Y-%m-%d"),
                 gauntlet_version=__version__))
         out_sc.cells.append(fcell)
         out_sc.baseline_gaps.extend(gaps)

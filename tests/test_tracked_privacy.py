@@ -8,7 +8,6 @@ import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 IPV4_RE = re.compile(r"(?<![0-9.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9.])")
 TOKEN_RE = re.compile(r"[A-Za-z0-9_-]+")

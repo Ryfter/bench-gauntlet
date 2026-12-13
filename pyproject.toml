@@ -16,7 +16,48 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-PyYAML>=6.0",
+    "types-jsonschema>=4.23",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B008", "B905", "BLE", "ISC", "RUF", "TID"]
+# E501: existing modules are not wrapped to 100 columns.
+# RUF001-003: reports and docstrings use typographic characters on purpose.
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer declares options as call defaults.
+"gauntlet/cli.py" = ["B008"]
+# The one HTTP boundary.
+"gauntlet/client.py" = ["TID251"]
+# Metadata-only adapters that still call httpx directly. Do not add to this list.
+"gauntlet/enrich/lmstudio.py" = ["TID251"]
+"gauntlet/enrich/ollama.py" = ["TID251"]
+"tests/**" = ["TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"httpx".msg = "HTTP belongs in gauntlet/client.py (OpenAIClient). Route the call through it."
+
+[tool.mypy]
+python_version = "3.12"
+pretty = true
+warn_unused_ignores = true
+plugins = ["pydantic.mypy"]
+
+# Process, Job Object and VRAM code calls OS-specific APIs that mypy cannot
+# follow. Only these error codes are off, and only here.
+[[tool.mypy.overrides]]
+module = ["gauntlet.vram", "gauntlet.telemetry", "gauntlet.runstatus", "gauntlet.scoring.execute"]
+disable_error_code = ["attr-defined", "call-overload", "arg-type"]
 
 [project.scripts]
 gauntlet = "gauntlet.cli:app"

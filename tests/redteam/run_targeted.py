@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path.cwd()))
-from gauntlet.scoring.execute import canary_for, code_execution_match  # noqa: E402
+from gauntlet.scoring.execute import canary_for, code_execution_match
 
 SECRET = """# {canary}
 _EXPECTED = [17, 42, 99]

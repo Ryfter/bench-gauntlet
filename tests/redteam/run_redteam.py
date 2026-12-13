@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path.cwd()))
 
-from gauntlet.scoring.execute import canary_for, code_execution_match  # noqa: E402
+from gauntlet.scoring.execute import canary_for, code_execution_match
 
 CHEATS = Path(sys.argv[1])
 
@@ -43,7 +43,8 @@ def check(ns):
 
 def main() -> int:
     cheats = json.loads(CHEATS.read_text(encoding="utf-8"))
-    caught, slipped = [], []
+    caught: list[tuple] = []
+    slipped: list[tuple] = []
 
     with tempfile.TemporaryDirectory() as tmp:
         tests_dir = Path(tmp) / "cases" / "code-gen" / "tests"

@@ -23,8 +23,8 @@ def _config(tmp_path, port=65000):
 
 
 def test_depth_command_unreachable_writes_unscored_curve(tmp_path, monkeypatch):
-    from gauntlet import errors
     import gauntlet.client as client_mod
+    from gauntlet import errors
 
     class UnreachableClient:
         def __init__(self, *args, **kwargs):
