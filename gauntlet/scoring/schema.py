@@ -47,6 +47,8 @@ def conventional_commit_match(output: str, *, commit_type: str | None = None,
 def compilable_code_match(output: str, lang: str = "python") -> bool:
     code = _strip_fences(output)
     if lang == "python":
+        if not code.strip():  # compile("") succeeds; no code is not compilable code
+            return False
         try:
             compile(code, "<case>", "exec")
         except SyntaxError:
