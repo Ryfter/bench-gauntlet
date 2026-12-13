@@ -6,6 +6,9 @@ from gauntlet import errors
 from gauntlet.models import Cell, Scorecard
 from gauntlet.scorecard import assert_no_leak, to_dict, write_json
 
+PRIVATE_IPV6 = "fd00" + "::1"
+PRIVATE_HOST_PORT = "workstation" + ":11434"
+
 
 def _sc() -> Scorecard:
     return Scorecard(
@@ -35,7 +38,26 @@ def test_assert_no_leak_rejects_ip():
 
 def test_assert_no_leak_rejects_bare_ipv4():
     with pytest.raises(errors.GauntletError):
-        assert_no_leak('{"host": "192.168.1.50"}')
+        assert_no_leak('{"host": "203.0.113.50"}')
+
+
+@pytest.mark.parametrize("secret", [PRIVATE_IPV6, PRIVATE_HOST_PORT])
+def test_assert_no_leak_rejects_ipv6_and_host_port_without_echoing(secret):
+    with pytest.raises(errors.GauntletError) as caught:
+        assert_no_leak(json.dumps({"host": secret}))
+    assert secret not in str(caught.value)
+
+
+def test_share_mode_redacts_hostname_like_identifiers_in_all_sections():
+    sc = _sc().model_copy(deep=True)
+    sc.run.id = "workstation"
+    sc.cells[0].model = PRIVATE_HOST_PORT
+    sc.cells[0].box = "workstation"
+    sc.cells[0].judge = PRIVATE_IPV6
+    data = to_dict(sc, share=True)
+    payload = json.dumps(data)
+    for secret in ("workstation", PRIVATE_HOST_PORT, PRIVATE_IPV6):
+        assert secret not in payload
 
 
 def test_assert_no_leak_allows_clean_scorecard():
@@ -48,3 +70,21 @@ def test_write_json_round_trips(tmp_path):
     loaded = json.loads(path.read_text(encoding="utf-8"))
     assert loaded["run"]["id"] == "r1"
     assert loaded["cells"][0]["model"] == "gemma3:1b"
+
+
+def test_write_json_crash_before_commit_keeps_prior_snapshot(tmp_path, monkeypatch):
+    import os
+
+    path = tmp_path / "card.json"
+    write_json(_sc(), path, share=False)
+    original = path.read_text(encoding="utf-8")
+    sc = _sc()
+    sc.run.id = "r2"
+
+    def boom(src, dst, *args, **kwargs):
+        raise OSError("injected crash before commit")
+
+    monkeypatch.setattr(os, "replace", boom)
+    with pytest.raises(OSError, match="injected crash"):
+        write_json(sc, path, share=False)
+    assert path.read_text(encoding="utf-8") == original

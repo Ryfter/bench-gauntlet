@@ -9,8 +9,8 @@ from gauntlet.scoring import _extract_json, _strip_fences
 
 # type[(scope)][!]: description
 _CONVENTIONAL_RE = re.compile(
-    r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)"
-    r"(\([^)]+\))?!?: .+",
+    r"^(?P<type>feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)"
+    r"(?P<scope>\([^)]+\))?(?P<breaking>!)?: .+",
 )
 
 
@@ -26,17 +26,28 @@ def json_schema_match(output: str, schema: dict) -> bool:
     return True
 
 
-def conventional_commit_match(output: str) -> bool:
-    lines = _strip_fences(output).splitlines()
-    if not lines:
+def conventional_commit_match(output: str, *, commit_type: str | None = None,
+                              required_terms: list[str] | None = None,
+                              require_breaking: bool = False) -> bool:
+    text = _strip_fences(output)
+    first_line = text.splitlines()[0] if text.strip() else ""
+    match = _CONVENTIONAL_RE.fullmatch(first_line)
+    if match is None:
         return False
-    return _CONVENTIONAL_RE.match(lines[0]) is not None
+    if commit_type is not None and match.group("type") != commit_type:
+        return False
+    lowered = text.lower()
+    if any(term.lower() not in lowered for term in (required_terms or [])):
+        return False
+    if require_breaking:
+        return bool(match.group("breaking")) and "breaking change:" in lowered
+    return True
 
 
 def compilable_code_match(output: str, lang: str = "python") -> bool:
     code = _strip_fences(output)
     if lang == "python":
-        if not code.strip():
+        if not code.strip():  # compile("") succeeds; no code is not compilable code
             return False
         try:
             compile(code, "<case>", "exec")

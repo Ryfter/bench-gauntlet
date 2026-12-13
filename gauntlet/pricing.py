@@ -51,6 +51,70 @@ def cost_usd(frontier: str, prompt_tokens: int, completion_tokens: int) -> float
             completion_tokens / 1_000_000 * p["output_per_m"])
 
 
+# Reference defaults for the offline HTML cost calculator (editable in-browser).
+DEFAULT_MONTHLY_INPUT_M = 10.0
+DEFAULT_MONTHLY_OUTPUT_M = 5.0
+DEFAULT_SYSTEM_WATTS = 150.0
+DEFAULT_GPU_WATTS = 250.0
+DEFAULT_USD_PER_KWH = 0.15
+# Primary frontier tier for monthly savings column (aligned with DEFAULT_COMPARE[0]).
+DEFAULT_FRONTIER_CALC = "claude-sonnet-4-6"
+
+
+def allocate_monthly_tokens(
+    cells: list,
+    monthly_input_tokens: int,
+    monthly_output_tokens: int,
+) -> list[tuple[int, int]]:
+    """Split monthly token budgets across cells proportionally to measured benchmark usage.
+
+    Returns one (prompt_tokens, completion_tokens) pair per cell. When no usage data
+    exists, splits evenly across cells with positive case counts.
+    """
+    if not cells:
+        return []
+
+    weights = []
+    for c in cells:
+        p, o = c.prompt_tokens or 0, c.completion_tokens or 0
+        w = p + o
+        if w == 0:
+            w = c.cases or 0
+        weights.append(float(w))
+
+    total_w = sum(weights)
+    if total_w <= 0:
+        per = 1.0 / len(cells)
+        shares = [per] * len(cells)
+    else:
+        shares = [w / total_w for w in weights]
+
+    out: list[tuple[int, int]] = []
+    for share in shares:
+        p = int(round(monthly_input_tokens * share))
+        o = int(round(monthly_output_tokens * share))
+        out.append((p, o))
+    return out
+
+
+def local_runtime_hours(completion_tokens: int, tokens_per_s: float | None) -> float | None:
+    if tokens_per_s is None or tokens_per_s <= 0:
+        return None
+    return completion_tokens / tokens_per_s / 3600.0
+
+
+def electricity_cost_usd(runtime_hours: float, total_watts: float, usd_per_kwh: float) -> float:
+    return runtime_hours * (total_watts / 1000.0) * usd_per_kwh
+
+
+def cloud_cost_usd(
+    frontier_id: str,
+    prompt_tokens: int,
+    completion_tokens: int,
+) -> float | None:
+    return cost_usd(frontier_id, prompt_tokens, completion_tokens)
+
+
 def savings_summary(cells: list, compare: list[str] | None = None) -> str | None:
     """Return a Markdown cost-savings section for a list of Cells, or None if no
     token data is available. compare is a list of frontier IDs to show."""
