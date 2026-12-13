@@ -1,7 +1,7 @@
 """Per-dimension quality aggregation, and the per-case row written alongside it.
 
 The tier profile says how *hard* a model can go; the dimension profile says what
-it is good *at*. Baton routes on the second one — "use this model for bug-fix,
+it is good *at*. A router acts on the second one — "use this model for bug-fix,
 that one for refactors" — so a run that only records the aggregate is a run that
 cannot answer the question it was launched to answer.
 """

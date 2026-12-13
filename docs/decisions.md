@@ -320,3 +320,10 @@ over a specific path, and test controls with real attacks before trusting them.
 `failure_modes`, `integrity`. Test suite 144 -> 611. Red-team corpus at
 `tests/redteam/`; authoring pipeline at `scripts/battery-authoring/`. A full
 9-model run is ~970 cells.
+
+## 2026-12-12 — Baton archived
+
+Baton, the first consumer of Gauntlet's scorecards, is archived. The scorecard
+JSON is unchanged and stays the contract for any router
+(`docs/scorecard-consumption.md`, renamed from `baton-consumption.md`). Earlier
+entries, specs, plans and reviews keep their Baton references as written.

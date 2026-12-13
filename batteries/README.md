@@ -82,7 +82,7 @@ A bug in the hidden test file itself (not the candidate's fault) is recorded as
 
 This split matters more than the score. A model that emits no code at all has a
 different problem from one that writes plausible code with an off-by-one, and
-Baton needs to tell them apart: scaffolding and atomisation help a
+A router needs to tell them apart: scaffolding and atomisation help a
 working-memory failure and do nothing for a capability gap (D-2026-06-30c).
 
 ## The code-gen difficulty ladder

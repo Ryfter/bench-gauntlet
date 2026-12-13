@@ -1,7 +1,7 @@
 # bench-gauntlet — agent guide
 
 This is a standalone app: it autonomously benchmarks local LLMs and emits a
-scorecard. It is consumed by Baton (https://github.com/Ryfter/baton) but has no
+scorecard. Routers consume its scorecard, but it has no
 dependency on any other repo. All design and decisions live in this repo — do not
 reference or write to any external knowledge base.
 
