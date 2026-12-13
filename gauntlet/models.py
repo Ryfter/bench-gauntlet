@@ -52,7 +52,7 @@ class Cell(BaseModel):
     # than the mean — clearing T1-T2 then collapsing at T3 is a different
     # proposition from scoring evenly across all four.
     quality_by_tier: dict[str, float] | None = None
-    # Capability profile: mean quality per dimension. This is the axis Baton
+    # Capability profile: mean quality per dimension. This is the axis a router
     # routes on -- "best at bug-fix" is an actionable claim in a way that
     # "best at code-gen" is not.
     quality_by_dimension: dict[str, float] | None = None

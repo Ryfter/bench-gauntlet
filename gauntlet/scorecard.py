@@ -95,7 +95,7 @@ def quality_by_dimension(results: list[CaseResult]) -> dict[str, float] | None:
     """Mean quality per capability axis (bug-fix, multi-function, …).
 
     Where the tier profile says how hard a model can go, this says what it is
-    good *at* — and that is the axis Baton actually routes on. A single
+    good *at* — and that is the axis a router actually routes on. A single
     code-gen number cannot distinguish a model that fixes bugs well but cannot
     hold a multi-file refactor from its exact opposite. Unscored cases are
     excluded rather than counted as 0.
@@ -112,7 +112,7 @@ def quality_by_dimension(results: list[CaseResult]) -> dict[str, float] | None:
 def failure_mode_counts(results: list[CaseResult]) -> dict[str, int] | None:
     """How many cases failed each way (`none` — i.e. clean passes — excluded).
 
-    This is what lets Baton distinguish a capability gap from a working-memory
+    This is what lets a router distinguish a capability gap from a working-memory
     problem: `no_code_emitted` and `syntax_error` say the model cannot engage
     with the task at all, while `wrong_answer` says it produced plausible code
     with a defect. Only the latter is a candidate for scaffolding
