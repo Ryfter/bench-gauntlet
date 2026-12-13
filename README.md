@@ -189,7 +189,7 @@ variables only** — never in YAML.
 | `gauntlet targets` | list configured targets + models (metadata only, no model loads) |
 | `gauntlet run` | sequence the work matrix and run batteries against live targets; `--suite quick\|medium\|full`; `--theme coding` (repeatable; default all); `--model` to pick models; resumable (`--resume <run-id>`); `--smoke` for a fast endpoint check; `--planner toc` opt-in |
 | `gauntlet themes` | list topic groups (coding, writing, summarization, …) |
-| `gauntlet orchestrate` | run batteries across multiple targets in parallel; prints a compact summary table |
+| `gauntlet orchestrate` | run every target: different machines at once, one model at a time on each; prints a compact summary table |
 | `gauntlet depth` | measure effective context via needle-at-depth retrieval (special battery) |
 | `gauntlet embed` | evaluate an embedding model by retrieval recall@k |
 | `gauntlet baseline` | opt-in frontier comparison (gated by `GAUNTLET_FRONTIER_API_KEY`) |
@@ -197,6 +197,22 @@ variables only** — never in YAML.
 | `gauntlet report` | render a scorecard JSON to Markdown; `--html` / `--html-out` for an offline interactive HTML report with a monthly local-vs-cloud cost calculator (`--share` to sanitize; `--compare` to pick frontier tiers) |
 
 See [batteries/README.md](batteries/README.md) for how to author a battery.
+
+### Several machines, one model each
+
+`gauntlet orchestrate` runs from one computer and drives the others at the same
+time. Each machine holds one model at a time, and Gauntlet only loads or unloads
+models on the machine a target points at. For every remote machine:
+
+- give its target that machine's address (not `localhost`) and set `enrich:` to
+  `lmstudio` or `ollama`, which is how Gauntlet knows how to unload there;
+- let the server accept network connections (LM Studio: *Serve on Local
+  Network*, version 0.4.0 or later; Ollama: set `OLLAMA_HOST` to listen on the network);
+- the controlling computer needs the `ollama` command to stop Ollama models.
+
+`busy: true` is re-read before each model loads, so setting it during a run stops
+new models on that box; `--resume` picks the skipped ones up later. Gauntlet does
+not detect whether someone is using a computer.
 
 ### Overnight run (example)
 

@@ -298,7 +298,7 @@ def run(
     from gauntlet import __version__
     from gauntlet.battery import load_batteries
     from gauntlet.client import OpenAIClient
-    from gauntlet.config import load_config
+    from gauntlet.config import busy_checker, load_config
     from gauntlet.models import RunMeta
     from gauntlet.runner import RunPaths, assemble_scorecard, execute_plan, write_meta
     from gauntlet.runstatus import DEFAULT_STATUS_PATH
@@ -372,6 +372,7 @@ def run(
                              resume=bool(resume_id),
                              status_path=DEFAULT_STATUS_PATH,
                              exclusive_vram=exclusive_vram,
+                             is_busy=busy_checker(config),
                              planner=planner,
                              critical_models=list(critical_models) if critical_models else None)
     except BaseException:
@@ -526,13 +527,13 @@ def orchestrate(
     ),
     suite: str = typer.Option("full", "--suite", help="Run size: quick, medium, full"),
 ) -> None:
-    """Fan out to ALL configured targets in parallel, then print a compact best-per-capability summary."""
+    """Run ALL configured targets (one at a time per machine), then print a compact best-per-capability summary."""
     import os
     from datetime import datetime
 
     from gauntlet import __version__
     from gauntlet.battery import load_batteries
-    from gauntlet.config import load_config
+    from gauntlet.config import busy_checker, load_config
     from gauntlet.models import RunMeta, Scorecard
     from gauntlet.orchestrate import compact_summary
     from gauntlet.orchestrate import orchestrate as _orchestrate
@@ -574,7 +575,7 @@ def orchestrate(
             typer.echo(f"  ✓ {target_name}: {n} cell(s)")
 
     cells = _orchestrate(cfg, bats, rid, base_dir=prompts, api_key=api_key,
-                         progress_cb=progress)
+                         progress_cb=progress, is_busy=busy_checker(config))
 
     typer.echo(f"\n{'═' * 60}")
     typer.echo(f"Compact summary — {rid}")
