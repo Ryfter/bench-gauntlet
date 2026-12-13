@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Baton is archived: removed `BATON.md`, renamed `docs/baton-consumption.md` to
+  `docs/scorecard-consumption.md`, and reworded current docs and comments.
 - Config loading rejects duplicate box ids and target names; `orchestrate()` without a
   progress callback now raises a target's failure instead of dropping it.
 

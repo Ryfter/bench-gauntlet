@@ -5,9 +5,9 @@ your GPUs are otherwise idle — *which local model is best at which job, at wha
 resource cost*, so model-selection decisions rest on measured data instead of
 reputation or vibes.
 
-> Consumed by [Baton](https://github.com/Ryfter/baton) (which uses the scores to
-> pick local LLMs as tools), but **standalone by design** — all it asks of a target
-> is an OpenAI-compatible endpoint. No dependency on any other repo.
+> **Standalone by design** — all it asks of a target is an OpenAI-compatible
+> endpoint. No dependency on any other repo. Routers and agents can use the scores
+> to pick local LLMs: see [scorecard consumption](docs/scorecard-consumption.md).
 
 **Version:** 0.6.0 — full-spec build (phases 0–10) plus post-release additions:
 think-tag stripping for thinking models, parallel `orchestrate` command, SSE streaming
@@ -37,9 +37,9 @@ throughput, and an error count. Run it overnight; read the scorecard in the morn
 0.88 on X at 38 tok/s on the RTX 2070, vs 0.91 for the frontier — close enough to
 make X a permanent $0 local route." That last judgment — *when a small local model
 has closed the gap with a paid frontier model* — is the high-value output, and it's
-what Baton consumes to route work.
+what a task router needs to send work to it.
 
-**What it is not:** not a router (Baton does that), not a leaderboard scraper, not a
+**What it is not:** not a router (it only measures), not a leaderboard scraper, not a
 trainer or a model downloader. It runs trials and reports numbers.
 
 ---
