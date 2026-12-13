@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.7.0 — 2026-12-13
+
+### Timing and Windows
+- Requests are timed with `perf_counter`, so fast replies on Windows no longer measure as zero
+  seconds. CI runs on Windows as well as Linux.
 
 ### One model per machine
 - A run with LM Studio targets is refused while LM Link is connected to another machine: a model
