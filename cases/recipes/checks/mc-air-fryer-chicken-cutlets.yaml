@@ -12,6 +12,10 @@ checks:
   - reads
   - internal
   - thermometer
+  - reach*
+  - cooked through
+  - cooked until
+  - cooked to
   - thickest
   min: 165
   max: 180

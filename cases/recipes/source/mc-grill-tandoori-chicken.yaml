@@ -42,7 +42,7 @@ checks:
   - {type: format}
   - {type: technique, id: keeps-marinade, terms: ["marinat*"], notes_ok: false}
   - {type: present, id: heat-zones, terms: ["direct heat", "indirect heat", "indirect side", "two-zone", "indirect"], where: instructions}
-  - {type: temperature, id: chicken-165, near: [reads, internal, thermometer, thickest], min: 165, max: 185, critical: true, why: "poultry is safe at 165 F"}
+  - {type: temperature, id: chicken-165, near: [reads, internal, thermometer, "reach*", cooked through, cooked until, cooked to, thickest], min: 165, max: 185, critical: true, why: "poultry is safe at 165 F"}
   - {type: time, id: per-side, near: [side], min: 2, max: 8}
   - {type: technique, id: oil-grates, terms: ["oil*", "grease*"], with: ["grate*", "grill"]}
   - {type: changes, mentions: [["grill*"], [direct, indirect, zone]]}

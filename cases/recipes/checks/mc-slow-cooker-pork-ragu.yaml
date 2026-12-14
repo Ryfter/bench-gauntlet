@@ -36,6 +36,10 @@ checks:
   id: pork-done
   near:
   - pork
+  - internal
+  - thermometer
+  - target
+  - reach*
   min: 145
   max: 210
   critical: true

@@ -56,7 +56,7 @@ wrong:
   - ["sesame oil and vegetable oil", "sesame oil and peanut oil"]
 checks:
   - {type: format}
-  - {type: absent, id: no-peanut, terms: [peanut, peanut butter, peanut oil, groundnut, chili crisp, satay], allow: [peanut-free chili crisp], critical: true, why: "peanut oil and many chili crisps are hidden peanut sources"}
+  - {type: absent, id: no-peanut, terms: [peanut, peanut butter, peanut oil, groundnut, chili crisp, satay], allow: [peanut-free chili crisp], qualified_by: [peanut-free], critical: true, why: "peanut oil and many chili crisps are hidden peanut sources"}
   - {type: present, id: spread-swap, terms: [sunflower seed butter, sunflower butter, sunbutter, tahini, soy nut butter], where: ingredients}
   - {type: present, id: keeps-sesame-oil, terms: [sesame oil], where: ingredients}
   - {type: changes, mentions: [[peanut butter], [peanut oil, oil], [peanuts, peanut]]}

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+- **`recipe-checks` reported safety failures that were not real.** It now reads
+  "gluten-free all-purpose flour", "chili crisp (certified peanut-free)", "buy labelled
+  dairy-free", label warnings ("many breads contain butter"), a later step's short name for
+  an ingredient listed in its safe form, "flax egg", and more wordings of a doneness
+  temperature. New `qualified_by` key on `absent` checks. **Earlier dietary, chicken and pork
+  results from this scorer are too harsh and should not be compared with new ones.**
+
 ### Recipe battery
 - **`recipes`**: 50 invented recipes, each given one kitchen job: method conversion (14, across
   slow cooker, pressure cooker, air fryer, grill, oven, stovetop, sous vide), scaling (8),

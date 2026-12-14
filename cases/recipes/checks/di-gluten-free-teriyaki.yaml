@@ -19,6 +19,10 @@ checks:
   - gluten-free flour
   - buckwheat flour
   - cornflour
+  qualified_by:
+  - gluten-free
+  - coeliac-safe
+  - celiac-safe
   critical: true
   why: ordinary soy sauce is brewed with wheat
 - type: present
@@ -43,6 +47,8 @@ checks:
   - arrowroot
   - tapioca
   - gluten-free flour
+  - gluten-free all-purpose flour
+  - gluten-free plain flour
   where: ingredients
 - type: temperature
   id: chicken-done
@@ -50,6 +56,10 @@ checks:
   - reads
   - internal
   - thermometer
+  - reach*
+  - cooked through
+  - cooked until
+  - cooked to
   min: 165
   max: 185
   critical: true

@@ -25,6 +25,9 @@ checks:
   - cashew cream
   - dairy-free cheese
   - vegan parmesan
+  qualified_by:
+  - dairy-free
+  - vegan
   critical: true
   why: a parmesan rind is cheese, even though it is fished out
 - type: present
