@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import pytest
 
-from gauntlet.battery import Battery, Case
-from gauntlet.models import Cell, Scorecard
-from gauntlet.scorecard import render_markdown
-from gauntlet.themes import (
+from llm_bench_local.battery import Battery, Case
+from llm_bench_local.models import Cell, Scorecard
+from llm_bench_local.scorecard import render_markdown
+from llm_bench_local.themes import (
     THEMES,
     resolve_themes,
     select_batteries,
@@ -66,7 +66,7 @@ def test_select_batteries_unions_repeatable_themes():
 def test_every_seeded_capability_belongs_to_a_concrete_theme():
     from pathlib import Path
 
-    from gauntlet.battery import load_batteries
+    from llm_bench_local.battery import load_batteries
     bats = load_batteries(Path(__file__).resolve().parents[1] / "batteries")
     covered = {cap for theme in THEMES.values() if theme.id != "all"
                for cap in theme.capabilities}

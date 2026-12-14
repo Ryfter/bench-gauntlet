@@ -1,9 +1,9 @@
-"""Surface-form constraint checking (gauntlet/scoring/constraints.py)."""
+"""Surface-form constraint checking (llm_bench_local/scoring/constraints.py)."""
 from __future__ import annotations
 
 import pytest
 
-from gauntlet.scoring.constraints import (
+from llm_bench_local.scoring.constraints import (
     UnknownConstraint,
     check_constraints,
 )

@@ -5,7 +5,8 @@ from pathlib import Path
 
 
 def test_only_openai_client_module_imports_http_libraries():
-    package = Path(__file__).resolve().parents[1] / "gauntlet"
+    package = Path(__file__).resolve().parents[1] / "llm_bench_local"
+    assert list(package.rglob("*.py")), "nothing to scan"
     violations = []
     for path in package.rglob("*.py"):
         if path.name == "client.py":
@@ -19,4 +20,4 @@ def test_only_openai_client_module_imports_http_libraries():
                 names = [node.module.split(".")[0]]
             if set(names) & {"httpx", "requests", "urllib3", "aiohttp"}:
                 violations.append(str(path.relative_to(package.parent)))
-    assert not violations, f"HTTP imports outside gauntlet/client.py: {violations}"
+    assert not violations, f"HTTP imports outside llm_bench_local/client.py: {violations}"

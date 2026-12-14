@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from gauntlet.enrich.ollama import parse_ollama
+from llm_bench_local.enrich.ollama import parse_ollama
 
 FIX = Path(__file__).parent / "fixtures" / "ollama_tags.json"
 

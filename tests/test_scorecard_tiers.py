@@ -1,8 +1,8 @@
 """Per-tier quality and failure-mode aggregation on a cell."""
 from __future__ import annotations
 
-from gauntlet.models import CaseResult
-from gauntlet.scorecard import (
+from llm_bench_local.models import CaseResult
+from llm_bench_local.scorecard import (
     aggregate_cell,
     failure_mode_counts,
     quality_by_tier,

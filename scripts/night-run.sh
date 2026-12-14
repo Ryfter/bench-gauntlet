@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Finish a Gauntlet fleet run inside the quiet window (2am–6am).
+# Finish a llm-bench-local fleet run inside the quiet window (2am–6am).
 #
 # Kevin's desktop is near-silent in normal use, so long benchmarks belong at
 # night rather than being started opportunistically during the day. This resumes
@@ -44,7 +44,7 @@ done
 # Refuse to start if a run is already going. This exists as a safety net for a
 # run started earlier in the day, so it must never become a second writer to the
 # same run directory — two processes appending to cells.jsonl would corrupt it.
-existing=$("$PYTHON" -m gauntlet.cli status 2>&1 || true)
+existing=$("$PYTHON" -m llm_bench_local.cli status 2>&1 || true)
 if [[ "$existing" == *RUNNING* ]]; then
     log "a run is already in progress — nothing to do"
     echo "$existing"
@@ -54,7 +54,7 @@ fi
 log "resuming $RUN_ID (quiet window, stop by $STOP_AT)"
 
 # --no-overlay: nobody is at the machine, and the lamp would only add a poll loop.
-"$PYTHON" -m gauntlet.cli run --resume "$RUN_ID" --no-overlay "${model_args[@]}" &
+"$PYTHON" -m llm_bench_local.cli run --resume "$RUN_ID" --no-overlay "${model_args[@]}" &
 proc_pid=$!
 
 stop_hhmm="${STOP_AT//:/}"
@@ -71,7 +71,7 @@ while kill -0 "$proc_pid" 2>/dev/null; do
         wait "$proc_pid" 2>/dev/null || true
         sleep 5
         # A hard stop skips the in-process cleanup, so free the GPU explicitly.
-        "$PYTHON" -m gauntlet.cli release
+        "$PYTHON" -m llm_bench_local.cli release
         break
     fi
     sleep 60
@@ -80,4 +80,4 @@ done
 wait "$proc_pid" 2>/dev/null || true
 
 log "done"
-"$PYTHON" -m gauntlet.cli status
+"$PYTHON" -m llm_bench_local.cli status

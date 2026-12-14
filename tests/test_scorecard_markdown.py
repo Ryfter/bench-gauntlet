@@ -1,5 +1,5 @@
-from gauntlet.models import Cell, Scorecard
-from gauntlet.scorecard import render_markdown
+from llm_bench_local.models import Cell, Scorecard
+from llm_bench_local.scorecard import render_markdown
 
 
 def _sc() -> Scorecard:
@@ -18,7 +18,7 @@ def _sc() -> Scorecard:
 
 def test_markdown_has_run_header_and_rows():
     md = render_markdown(_sc(), share=True)
-    assert "# Gauntlet scorecard" in md
+    assert "# llm-bench-local scorecard" in md
     assert "**run:** <redacted>" in md and "2026-06-13" in md
     assert "gemma3:1b" in md
     assert "RTX 2070 Super laptop" in md

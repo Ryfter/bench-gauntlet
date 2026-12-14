@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-from gauntlet.scoring.execute import extract_code
+from llm_bench_local.scoring.execute import extract_code
 
 FUNC = "def solve(x):\n    return x + 1"
 

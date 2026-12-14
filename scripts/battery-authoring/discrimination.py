@@ -11,7 +11,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from gauntlet.scoring.execute import code_execution_match
+from llm_bench_local.scoring.execute import code_execution_match
 
 REPO = Path.cwd()
 CASES = REPO / "cases" / "code-gen"

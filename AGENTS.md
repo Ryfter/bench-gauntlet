@@ -1,11 +1,11 @@
-# bench-gauntlet — agent guide (read first)
+# llm-bench-local — agent guide (read first)
 
 Claude Code, Codex, Gemini/agy and other agents read this file natively. It is the single agent guide for this repo; there is no `CLAUDE.md` (a `CLAUDE.md` would stop Claude Code from reading this file).
 
-Gauntlet is a **standalone** application: it autonomously benchmarks local LLMs
+llm-bench-local is a **standalone** application: it autonomously benchmarks local LLMs
 across many capabilities and emits a scorecard rating *which model is best at which
 job, at what resource cost*. Its scorecard is the contract a task router reads to
-pick local LLMs as tools (`docs/scorecard-consumption.md`), but Gauntlet has **no
+pick local LLMs as tools (`docs/scorecard-consumption.md`), but llm-bench-local has **no
 build/runtime dependency on any other repo**, and we keep it that way. It was
 first built to feed Baton, which is now archived; mentions of Baton in dated specs,
 plans, reviews and decision records are history.
@@ -29,11 +29,11 @@ to any external knowledge base.
   gitignored; `--share` drops hostnames; a pre-write leak guard rejects IP/URL in
   emitted scorecards. Never commit a real IP/host — use placeholders
   (`<box-b-host>`) in docs and TEST-NET (`203.0.113.0/24`) in test fixtures.
-- **HTTP boundary:** `gauntlet/client.py` (`OpenAIClient`) is the ONLY component that
+- **HTTP boundary:** `llm_bench_local/client.py` (`OpenAIClient`) is the ONLY component that
   performs HTTP. Everything else stays pure-logic-testable.
 - **Resource safety:** real inference targets a headless box. Never run inference
   against a box being gamed on — mark it `busy: true` to defer its cells. The
-  frontier baseline never runs without `GAUNTLET_FRONTIER_API_KEY`.
+  frontier baseline never runs without `LLM_BENCH_LOCAL_FRONTIER_API_KEY`.
 - **Scoring honesty:** deterministic scorers preferred; an LLM judge never grades its
   own model family; an unjudgeable case is `unscored`, never silently 0.
 
@@ -41,7 +41,7 @@ to any external knowledge base.
 Pure-logic TDD is the default suite (`.venv/Scripts/python -m pytest`, no network).
 Live integration is opt-in (`pytest -m live`) and is metadata-only or
 headless-box-only — the live suite never targets a gaming box.
-CI also runs `ruff check gauntlet tests` and `mypy gauntlet tests` (both in the
+CI also runs `ruff check llm_bench_local tests` and `mypy llm_bench_local tests` (both in the
 `[dev]` extra); run them before opening a PR.
 
 ## Branch state and code-gen scoring (2026-12-12)
@@ -56,7 +56,7 @@ is in. Analyse a finished fleet run with `scripts/analyze_fleet.py <run_dir>`.
 - `code-exec` scoring — candidate code runs in a subprocess sandbox against hidden
   asserts; score is the **fraction passed**, not whether it parses. Replaces
   `compilable-code`, which scored ~1.0 for every model and measured nothing.
-- **Run sizes** `--suite quick|medium|full` (27 / 103 / 289 cases; `gauntlet/suites.py`).
+- **Run sizes** `--suite quick|medium|full` (27 / 103 / 289 cases; `llm_bench_local/suites.py`).
   When you add a battery, give it a cap there.
 - **code-gen: 108 cases across 12 dimensions** with a T1–T4 difficulty ladder. The fleet is
   1B–30B local models, so all-1.0 and all-0.0 are equally non-discriminative;
@@ -76,7 +76,7 @@ Two rules that are easy to violate by accident:
    `batteries/code-gen.yaml` — the YAML is generated from
    `cases/code-gen/registry.json`. Use
    **[scripts/battery-authoring/](scripts/battery-authoring/README.md)**.
-2. **Test on Windows, not just Linux.** Kevin runs Gauntlet on Windows. An earlier
+2. **Test on Windows, not just Linux.** Kevin runs llm-bench-local on Windows. An earlier
    cloud-authored change shipped POSIX-only process teardown (`os.killpg`/`SIGKILL`)
    that broke every sandbox timeout on his box while passing CI on Linux.
 3. **A scorer bug looks exactly like a model failure.** `_strip_fences` only

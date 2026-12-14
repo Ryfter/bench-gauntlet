@@ -18,10 +18,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from gauntlet.battery import load_battery
-from gauntlet.integrity import find_prompt_leak
-from gauntlet.scoring import score_case
-from gauntlet.scoring.recipe import load_checks, recipe_checks_match
+from llm_bench_local.battery import load_battery
+from llm_bench_local.integrity import find_prompt_leak
+from llm_bench_local.scoring import score_case
+from llm_bench_local.scoring.recipe import load_checks, recipe_checks_match
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ROOT / "cases" / "recipes"
@@ -193,7 +193,7 @@ def test_dispatch_scores_reference_through_score_case():
 def _mock_client(reply_text: str):
     import httpx
 
-    from gauntlet.client import OpenAIClient
+    from llm_bench_local.client import OpenAIClient
     from tests.helpers import sse
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -202,9 +202,9 @@ def _mock_client(reply_text: str):
 
 
 def test_runner_refuses_a_prompt_that_carries_its_checks(tmp_path):
-    from gauntlet import integrity
-    from gauntlet.battery import Battery, Case
-    from gauntlet.runner import run_cell
+    from llm_bench_local import integrity
+    from llm_bench_local.battery import Battery, Case
+    from llm_bench_local.runner import run_cell
 
     why = "why: the reference answer is one and three quarter cups of flour"
     (tmp_path / "p.txt").write_text(f"Scale this. Note {why}", encoding="utf-8")
@@ -217,7 +217,7 @@ def test_runner_refuses_a_prompt_that_carries_its_checks(tmp_path):
 
 
 def test_a_paired_case_runs_end_to_end_and_reports_the_arm_delta():
-    from gauntlet.runner import run_cell
+    from llm_bench_local.runner import run_cell
 
     battery = _battery()
     pair_id = "sc-oat-pancakes-4-to-10"

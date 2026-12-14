@@ -25,6 +25,16 @@
 - The runner's prompt-leak guard now covers `recipe-checks` checks files as well as code-exec
   hidden tests.
 
+## v0.8.0 — 2026-12-14
+
+### bench-gauntlet is now llm-bench-local
+- Command `llm-bench-local`, package `llm_bench_local`, variables `LLM_BENCH_LOCAL_*`.
+- Still working: the `gauntlet` command, `GAUNTLET_*` variables, settings in the old `gauntlet/`
+  folder, and `--resume` of runs saved under the old name (they continue where they are).
+- `--suite gauntlet` means the full run.
+- Breaking: `python -m gauntlet…` and `import gauntlet` no longer work.
+- Unchanged: the `gauntlet_version` scorecard field.
+
 ## v0.7.0 — 2026-12-13
 
 ### Timing and Windows

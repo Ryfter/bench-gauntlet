@@ -3,8 +3,8 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from gauntlet import vram
-from gauntlet.cli import app
+from llm_bench_local import vram
+from llm_bench_local.cli import app
 
 runner = CliRunner()
 
@@ -16,7 +16,7 @@ def _no_real_vram(monkeypatch, tmp_path):
     monkeypatch.setattr(vram, "load", lambda *a, **k: True)
     monkeypatch.setattr(vram, "unload", lambda *a, **k: True)
     monkeypatch.setattr(vram, "release_after_run", lambda *a, **k: [])
-    monkeypatch.setenv("GAUNTLET_PRIVATE_RUN_ROOT", str(tmp_path / "private-runs"))
+    monkeypatch.setenv("LLM_BENCH_LOCAL_PRIVATE_RUN_ROOT", str(tmp_path / "private-runs"))
 
 
 def _write_config(tmp_path):
@@ -59,7 +59,7 @@ class _UnreachableClient:
 
 
 def test_run_smoke_limits_batteries_and_cases(tmp_path, monkeypatch):
-    import gauntlet.client as client_mod
+    import llm_bench_local.client as client_mod
 
     monkeypatch.setattr(client_mod, "OpenAIClient", _UnreachableClient)
     monkeypatch.chdir(tmp_path)

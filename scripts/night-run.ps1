@@ -1,4 +1,4 @@
-# Finish a Gauntlet fleet run inside the quiet window (2am-6am).
+# Finish a llm-bench-local fleet run inside the quiet window (2am-6am).
 #
 # Kevin's desktop is near-silent in normal use, so long benchmarks belong at
 # night rather than being started opportunistically during the day. This resumes
@@ -28,7 +28,7 @@ foreach ($m in $models) { $modelArgs += @("--model", $m) }
 # Refuse to start if a run is already going. This exists as a safety net for a
 # run started earlier in the day, so it must never become a second writer to the
 # same run directory -- two processes appending to cells.jsonl would corrupt it.
-$existing = & $python -m gauntlet.cli status 2>&1 | Out-String
+$existing = & $python -m llm_bench_local.cli status 2>&1 | Out-String
 if ($existing -match "RUNNING") {
     Write-Host "[$(Get-Date -Format 'HH:mm:ss')] a run is already in progress - nothing to do"
     Write-Host $existing.Trim()
@@ -39,7 +39,7 @@ Write-Host "[$(Get-Date -Format 'HH:mm:ss')] resuming $RunId (quiet window, stop
 
 # --no-overlay: nobody is at the machine, and the lamp would only add a poll loop.
 $proc = Start-Process -FilePath $python -PassThru -NoNewWindow -ArgumentList (
-    @("-m", "gauntlet.cli", "run", "--resume", $RunId, "--no-overlay") + $modelArgs
+    @("-m", "llm_bench_local.cli", "run", "--resume", $RunId, "--no-overlay") + $modelArgs
 )
 
 # Hard stop at the end of the window: being finished matters less than the
@@ -54,11 +54,11 @@ while (-not $proc.HasExited) {
         Stop-Process -Id $proc.Id -Force -Confirm:$false
         Start-Sleep -Seconds 5
         # A hard stop skips the in-process cleanup, so free the GPU explicitly.
-        & $python -m gauntlet.cli release
+        & $python -m llm_bench_local.cli release
         break
     }
     Start-Sleep -Seconds 60
 }
 
 Write-Host "[$(Get-Date -Format 'HH:mm:ss')] done"
-& $python -m gauntlet.cli status
+& $python -m llm_bench_local.cli status

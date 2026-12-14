@@ -3,10 +3,10 @@ import re
 
 import pytest
 
-from gauntlet import errors
-from gauntlet.models import Cell, Scorecard
-from gauntlet.report_html import render_html, write_html
-from gauntlet.scorecard import assert_no_leak
+from llm_bench_local import errors
+from llm_bench_local.models import Cell, Scorecard
+from llm_bench_local.report_html import render_html, write_html
+from llm_bench_local.scorecard import assert_no_leak
 
 
 def _sc(**kwargs) -> Scorecard:
@@ -38,7 +38,7 @@ def test_html_includes_champions_and_calculator():
     assert "<!DOCTYPE html>" in html
     assert "hardware winners" in html.lower()
     assert "Monthly local vs cloud" in html
-    assert "gauntlet-data" in html
+    assert "bench-data" in html
     assert "gemma3:1b" in html
     assert "function recalc" in html
     assert "cdn" not in html.lower() or "no external" in html.lower()
@@ -56,7 +56,7 @@ def test_html_private_includes_target_in_table():
 
 def test_html_leak_guard_rejects_ip(tmp_path):
     sc = _sc(box="http://203.0.113.99 bad")
-    with pytest.raises(errors.GauntletError):
+    with pytest.raises(errors.LLMBenchError):
         write_html(sc, tmp_path / "x.html", share=False)
     write_html(sc, tmp_path / "shared.html", share=True)
     assert "203.0.113.99" not in (tmp_path / "shared.html").read_text(encoding="utf-8")
@@ -88,7 +88,7 @@ def test_frontier_baseline_cells_are_not_local_hardware():
         "model": "frontier-x", "target": None, "box": "frontier", "quality": 1.0}))
     page = render_html(sc, share=True)
     data = json.loads(re.search(
-        r'id="gauntlet-data">(.*?)</script>', page, re.S)[1])
+        r'id="bench-data">(.*?)</script>', page, re.S)[1])
     assert [c["model"] for c in data["champions"]] == ["gemma3:1b"]
     assert [c["model"] for c in data["cells"]] == ["gemma3:1b"]
 
@@ -96,7 +96,7 @@ def test_frontier_baseline_cells_are_not_local_hardware():
 def test_compare_sets_calculator_default_tier():
     page = render_html(_sc(), share=True, compare=["gpt-5.5"])
     data = json.loads(re.search(
-        r'id="gauntlet-data">(.*?)</script>', page, re.S)[1])
+        r'id="bench-data">(.*?)</script>', page, re.S)[1])
     assert data["defaults"]["frontier"] == "gpt-5.5"
 
 

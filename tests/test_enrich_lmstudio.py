@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from gauntlet.enrich import ModelMeta
-from gauntlet.enrich.lmstudio import parse_lmstudio
+from llm_bench_local.enrich import ModelMeta
+from llm_bench_local.enrich.lmstudio import parse_lmstudio
 
 FIX = Path(__file__).parent / "fixtures" / "lmstudio_models.json"
 

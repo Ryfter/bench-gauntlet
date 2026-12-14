@@ -1,12 +1,12 @@
 import pytest
 from pydantic import ValidationError
 
-from gauntlet import errors
-from gauntlet.config import GauntletConfig
+from llm_bench_local import errors
+from llm_bench_local.config import LLMBenchConfig
 
 
-def _cfg() -> GauntletConfig:
-    return GauntletConfig.model_validate(
+def _cfg() -> LLMBenchConfig:
+    return LLMBenchConfig.model_validate(
         {
             "targets": [
                 {"name": "box-a-lmstudio", "base_url": "http://localhost:1234",
@@ -40,7 +40,7 @@ def test_keep_list_globs_match_case_insensitively():
 
 
 def test_defaults_are_safe():
-    box = GauntletConfig.model_validate(
+    box = LLMBenchConfig.model_validate(
         {"boxes": [{"id": "x", "hardware": "h", "vram_gb": 8}]}
     ).boxes[0]
     assert box.usage_class == "broad"
@@ -53,18 +53,18 @@ def test_defaults_are_safe():
 ])
 def test_config_rejects_unresolved_target_and_box_references(data):
     with pytest.raises(ValidationError):
-        GauntletConfig.model_validate(data)
+        LLMBenchConfig.model_validate(data)
 
 
 def test_orchestrate_rejects_empty_model_fleet():
-    from gauntlet.orchestrate import orchestrate
+    from llm_bench_local.orchestrate import orchestrate
 
-    cfg = GauntletConfig.model_validate({
+    cfg = LLMBenchConfig.model_validate({
         "targets": [{"name": "t", "base_url": "http://localhost", "box": "x"}],
         "boxes": [{"id": "x", "hardware": "h", "vram_gb": 8}],
         "models": [],
     })
-    with pytest.raises(errors.GauntletError, match="model"):
+    with pytest.raises(errors.LLMBenchError, match="model"):
         orchestrate(cfg, batteries=[], run_id="r1", base_dir=".", api_key=None)
 
 
@@ -83,4 +83,4 @@ def test_require_runnable_target_fails_closed_for_busy_box():
 def test_duplicate_names_are_rejected(section, rows, message):
     data = {"boxes": [{"id": "box-a", "hardware": "h", "vram_gb": 8}], section: rows}
     with pytest.raises(ValidationError, match=message):
-        GauntletConfig.model_validate(data)
+        LLMBenchConfig.model_validate(data)

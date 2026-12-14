@@ -5,8 +5,8 @@ from collections import Counter
 
 import pytest
 
-from gauntlet.battery import Battery, Case, load_batteries
-from gauntlet.suites import SUITE_IDS, resolve_suite, select_suite
+from llm_bench_local.battery import Battery, Case, load_batteries
+from llm_bench_local.suites import SUITE_IDS, resolve_suite, select_suite
 
 
 def _seeded() -> list[Battery]:
@@ -72,3 +72,9 @@ def test_custom_battery_is_sampled_not_dropped():
 def test_unknown_suite_names_the_choices():
     with pytest.raises(ValueError, match="quick, medium, full"):
         resolve_suite("huge")
+
+
+def test_gauntlet_means_the_full_run():
+    from llm_bench_local.suites import resolve_suite
+
+    assert resolve_suite("gauntlet") == "full"

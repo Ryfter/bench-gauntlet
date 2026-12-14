@@ -12,7 +12,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from gauntlet.client import OpenAIClient
+from llm_bench_local.client import OpenAIClient
 
 
 def _client(handler) -> OpenAIClient:

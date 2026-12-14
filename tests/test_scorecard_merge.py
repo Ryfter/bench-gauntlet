@@ -1,7 +1,7 @@
 import json
 
-from gauntlet.models import ContextDepth, RunMeta, Scorecard
-from gauntlet.scorecard import merge_into_scorecard, write_json
+from llm_bench_local.models import ContextDepth, RunMeta, Scorecard
+from llm_bench_local.scorecard import merge_into_scorecard, write_json
 
 
 def test_merge_into_scorecard_adds_context_depth(tmp_path):

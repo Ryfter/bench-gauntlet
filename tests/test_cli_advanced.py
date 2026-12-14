@@ -2,7 +2,7 @@ import json
 
 from typer.testing import CliRunner
 
-from gauntlet.cli import app
+from llm_bench_local.cli import app
 from tests.helpers import sse
 
 runner = CliRunner()
@@ -23,8 +23,8 @@ def _config(tmp_path, port=65000):
 
 
 def test_depth_command_unreachable_writes_unscored_curve(tmp_path, monkeypatch):
-    import gauntlet.client as client_mod
-    from gauntlet import errors
+    import llm_bench_local.client as client_mod
+    from llm_bench_local import errors
 
     class UnreachableClient:
         def __init__(self, *args, **kwargs):
@@ -87,19 +87,19 @@ def _battery_dir(tmp_path):
 
 def test_baseline_without_key_is_skipped_not_crash(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv("GAUNTLET_FRONTIER_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_BENCH_LOCAL_FRONTIER_API_KEY", raising=False)
     bdir = _battery_dir(tmp_path)
     result = runner.invoke(app, ["baseline", "--capability", "commit-msg", "--sample", "1",
                                  "--batteries", str(bdir), "--prompts", str(tmp_path),
                                  "--frontier-url", "http://127.0.0.1:65000/v1",
                                  "--frontier-model", "frontier-x"])
     assert result.exit_code == 0
-    assert "GAUNTLET_FRONTIER_API_KEY" in result.output      # clear guidance
+    assert "LLM_BENCH_LOCAL_FRONTIER_API_KEY" in result.output      # clear guidance
 
 
 def test_baseline_with_key_runs_and_writes_gaps(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("GAUNTLET_FRONTIER_API_KEY", "sk-test")
+    monkeypatch.setenv("LLM_BENCH_LOCAL_FRONTIER_API_KEY", "sk-test")
     bdir = _battery_dir(tmp_path)
     # a local scorecard with one commit-msg cell to compare against
     local = tmp_path / "local.json"
@@ -115,12 +115,12 @@ def test_baseline_with_key_runs_and_writes_gaps(tmp_path, monkeypatch):
     # Patch the frontier client factory to a MockTransport returning a good commit.
     import httpx
 
-    import gauntlet.cli as cli_mod
+    import llm_bench_local.cli as cli_mod
 
     def fake_client(base_url, api_key=None):
         def handler(request):
             return httpx.Response(200, text=sse("feat: add x", completion_tokens=4))
-        from gauntlet.client import OpenAIClient
+        from llm_bench_local.client import OpenAIClient
         return OpenAIClient(base_url=base_url, transport=httpx.MockTransport(handler))
     monkeypatch.setattr(cli_mod, "_frontier_client", fake_client, raising=False)
 

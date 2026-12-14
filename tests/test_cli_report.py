@@ -2,7 +2,7 @@ import json
 
 from typer.testing import CliRunner
 
-from gauntlet.cli import app
+from llm_bench_local.cli import app
 
 runner = CliRunner()
 
@@ -22,7 +22,7 @@ def test_report_prints_markdown(tmp_path):
     src.write_text(json.dumps(CARD), encoding="utf-8")
     result = runner.invoke(app, ["report", str(src)])
     assert result.exit_code == 0
-    assert "# Gauntlet scorecard" in result.stdout
+    assert "# llm-bench-local scorecard" in result.stdout
     assert "gemma3:1b" in result.stdout
 
 

@@ -1,6 +1,6 @@
 import pytest
 
-from gauntlet.scoring.schema import (
+from llm_bench_local.scoring.schema import (
     compilable_code_match,
     conventional_commit_match,
     json_schema_match,

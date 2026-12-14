@@ -8,16 +8,16 @@ import time
 import httpx
 import pytest
 
-from gauntlet import errors, orchestrate, vram
-from gauntlet.battery import Battery, Case
-from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
-from gauntlet.runner import RunPaths, execute_plan
+from llm_bench_local import errors, orchestrate, vram
+from llm_bench_local.battery import Battery, Case
+from llm_bench_local.config import Box, LLMBenchConfig, ModelProfile, Target
+from llm_bench_local.runner import RunPaths, execute_plan
 from tests.helpers import sse
 
 
-def _config(*targets: tuple[str, str, str, str]) -> GauntletConfig:
+def _config(*targets: tuple[str, str, str, str]) -> LLMBenchConfig:
     """Each target is (name, url, box id, enrich)."""
-    return GauntletConfig(
+    return LLMBenchConfig(
         targets=[Target(name=n, base_url=u, box=b, enrich=e) for n, u, b, e in targets],
         boxes=[Box(id=b, hardware="RTX 5090 desktop", vram_gb=32, usage_class="broad")
                for b in dict.fromkeys(t[2] for t in targets)],
@@ -78,7 +78,7 @@ def _run(cfg, tmp_path):
                     cases=[Case(id="c", scoring="exact", expect="x", prompt_file="p.txt")])]
 
     def factory(url):
-        from gauntlet.client import OpenAIClient
+        from llm_bench_local.client import OpenAIClient
         return OpenAIClient(base_url=url, transport=httpx.MockTransport(
             lambda request: httpx.Response(200, text=sse("x"))))
 
@@ -136,7 +136,7 @@ def _remote_run(cfg, tmp_path, requests, **kwargs):
         return httpx.Response(200, json=body)
 
     def factory(url):
-        from gauntlet.client import OpenAIClient
+        from llm_bench_local.client import OpenAIClient
         return OpenAIClient(base_url=url, transport=httpx.MockTransport(handler))
 
     return execute_plan(cfg, bats, RunPaths(tmp_path / "run"), base_dir=tmp_path,
@@ -178,7 +178,7 @@ def test_a_box_marked_busy_mid_run_gets_no_further_models(tmp_path, servers):
 
 
 def test_busy_is_read_from_the_file_as_it_is_now(tmp_path):
-    from gauntlet.config import busy_checker
+    from llm_bench_local.config import busy_checker
     path = tmp_path / "targets.yaml"
     text = ("targets: [{name: t, base_url: 'http://h:1', box: a}]\n"
             "boxes: [{id: a, hardware: GPU, vram_gb: 8, usage_class: broad, busy: false}]\n")
@@ -209,7 +209,7 @@ def test_lm_studio_run_is_refused_while_machines_are_linked(
         tmp_path, servers, monkeypatch, url):
     monkeypatch.setattr(vram, "linked_devices", lambda: ["box-b"])
     requests: list = []
-    with pytest.raises(errors.GauntletError, match="box-b"):
+    with pytest.raises(errors.LLMBenchError, match="box-b"):
         _remote_run(_config(("lms", url, "a", "lmstudio")), tmp_path, requests)
     # Refused before anything was unloaded, anywhere.
     assert requests == [] and servers == []

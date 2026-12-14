@@ -1,10 +1,10 @@
 import httpx
 import pytest
 
-from gauntlet import integrity
-from gauntlet.battery import Battery, Case
-from gauntlet.client import OpenAIClient
-from gauntlet.runner import run_cell
+from llm_bench_local import integrity
+from llm_bench_local.battery import Battery, Case
+from llm_bench_local.client import OpenAIClient
+from llm_bench_local.runner import run_cell
 from tests.helpers import sse
 
 

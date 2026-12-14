@@ -4,7 +4,7 @@ from pathlib import Path
 import jsonschema
 import yaml
 
-from gauntlet.battery import load_batteries
+from llm_bench_local.battery import load_batteries
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -66,7 +66,7 @@ def test_seeded_json_schemas_are_valid():
 
 
 def test_extract_json_cases_accept_sources_and_reject_degenerate_constants():
-    from gauntlet.scoring import score_case
+    from llm_bench_local.scoring import score_case
     battery = next(b for b in load_batteries(ROOT / "batteries")
                    if b.capability == "extract-json")
     correct = {
@@ -96,7 +96,7 @@ def test_extract_json_cases_accept_sources_and_reject_degenerate_constants():
 
 
 def test_commit_message_cases_reject_one_generic_constant():
-    from gauntlet.scoring import score_case
+    from llm_bench_local.scoring import score_case
     battery = next(b for b in load_batteries(ROOT / "batteries")
                    if b.capability == "commit-msg")
     assert all(not score_case(case, "feat: x", base_dir=ROOT).passed
@@ -104,7 +104,7 @@ def test_commit_message_cases_reject_one_generic_constant():
 
 
 def test_code_debug_cases_reject_non_executable_pattern_answers():
-    from gauntlet.scoring import score_case
+    from llm_bench_local.scoring import score_case
     battery = next(b for b in load_batteries(ROOT / "batteries")
                    if b.capability == "code-debug")
     degenerate = {

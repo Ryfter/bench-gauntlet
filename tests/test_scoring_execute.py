@@ -1,9 +1,9 @@
-"""TDD for the code-exec scorer (gauntlet/scoring/execute.py): runs untrusted
+"""TDD for the code-exec scorer (llm_bench_local/scoring/execute.py): runs untrusted
 model-generated code against a hidden, maintainer-authored assert suite in an
 isolated subprocess. Correctness, not parseability — never crashes the runner."""
 from __future__ import annotations
 
-from gauntlet.scoring.execute import code_execution_match
+from llm_bench_local.scoring.execute import code_execution_match
 
 ADD_TESTS = """
 def check(ns):
@@ -265,7 +265,7 @@ def test_sandbox_memory_bomb_does_not_score_as_success(tmp_path):
 
 
 def test_sandbox_runner_arms_parent_death():
-    from gauntlet.scoring.execute import _RUNNER_SRC
+    from llm_bench_local.scoring.execute import _RUNNER_SRC
     assert "PR_SET_PDEATHSIG" in _RUNNER_SRC
     assert "getppid" in _RUNNER_SRC
 
@@ -275,7 +275,7 @@ def test_stale_sandbox_directories_are_removed(tmp_path, monkeypatch):
     import tempfile
 
     monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
-    stale = tmp_path / "gauntlet-codeexec-stale"
+    stale = tmp_path / "llm-bench-local-codeexec-stale"
     stale.mkdir()
     (stale / "leftover.py").write_text("x", encoding="utf-8")
     os.utime(stale, (0, 0))
@@ -289,7 +289,7 @@ def test_kill_tree_bounds_windows_taskkill(monkeypatch):
     """A wedged taskkill must not hang the parent indefinitely."""
     import subprocess as sp
 
-    import gauntlet.scoring.execute as ex
+    import llm_bench_local.scoring.execute as ex
 
     seen = {}
 
@@ -321,7 +321,7 @@ def test_windows_rss_query_declares_64bit_handle_signatures(monkeypatch):
     import ctypes
     from ctypes import wintypes
 
-    import gauntlet.scoring.execute as ex
+    import llm_bench_local.scoring.execute as ex
 
     class FakeFunction:
         def __init__(self, result):

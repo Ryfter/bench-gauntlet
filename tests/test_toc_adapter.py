@@ -7,11 +7,11 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from gauntlet.battery import Battery, Case
-from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
-from gauntlet.runner import RunPaths, execute_plan
-from gauntlet.sequencer import PlannedCell, SequencePlan
-from gauntlet.toc_adapter import box_to_toc, plan_toc_run, planned_cell_to_toc
+from llm_bench_local.battery import Battery, Case
+from llm_bench_local.config import Box, LLMBenchConfig, ModelProfile, Target
+from llm_bench_local.runner import RunPaths, execute_plan
+from llm_bench_local.sequencer import PlannedCell, SequencePlan
+from llm_bench_local.toc_adapter import box_to_toc, plan_toc_run, planned_cell_to_toc
 from tests.helpers import sse
 
 
@@ -30,8 +30,8 @@ def _planned(**kwargs) -> PlannedCell:
     return PlannedCell(**defaults)
 
 
-def _two_box_cfg(*, busy_a: bool = False) -> GauntletConfig:
-    return GauntletConfig(
+def _two_box_cfg(*, busy_a: bool = False) -> LLMBenchConfig:
+    return LLMBenchConfig(
         targets=[
             Target(name="t-a", base_url="http://h:1", box="box-a"),
             Target(name="t-b", base_url="http://j:1", box="box-b"),
@@ -64,7 +64,7 @@ def _client_factory(tracker: list[str] | None = None, text: str = "feat: x"):
         def handler(request):
             return httpx.Response(200, text=sse(text, completion_tokens=4))
 
-        from gauntlet.client import OpenAIClient
+        from llm_bench_local.client import OpenAIClient
         return OpenAIClient(base_url=base_url, transport=httpx.MockTransport(handler))
     return make
 
@@ -145,7 +145,7 @@ def test_plan_toc_run_does_not_reassign_across_boxes():
 
 
 def test_plan_toc_run_marks_code_gen_at_highest_context_critical():
-    cfg = GauntletConfig(
+    cfg = LLMBenchConfig(
         targets=[Target(name="t", base_url="http://t:1", box="box-a")],
         boxes=[Box(id="box-a", hardware="RTX 5090 desktop", vram_gb=32,
                    usage_class="broad")],
@@ -208,7 +208,7 @@ def test_execute_plan_toc_tight_copack_runs_both_cells(tmp_path):
 def test_execute_plan_default_planner_is_sequencer(tmp_path, monkeypatch):
     (tmp_path / "p.txt").write_text("go", encoding="utf-8")
     seen: dict = {}
-    real_plan_run = __import__("gauntlet.sequencer", fromlist=["plan_run"]).plan_run
+    real_plan_run = __import__("llm_bench_local.sequencer", fromlist=["plan_run"]).plan_run
 
     def spy_plan_run(*args, **kwargs):
         seen["sequencer"] = True
@@ -218,10 +218,10 @@ def test_execute_plan_default_planner_is_sequencer(tmp_path, monkeypatch):
         seen["toc"] = True
         raise AssertionError("toc planner must not run by default")
 
-    monkeypatch.setattr("gauntlet.sequencer.plan_run", spy_plan_run)
-    monkeypatch.setattr("gauntlet.runner.plan_run", spy_plan_run)
+    monkeypatch.setattr("llm_bench_local.sequencer.plan_run", spy_plan_run)
+    monkeypatch.setattr("llm_bench_local.runner.plan_run", spy_plan_run)
     try:
-        monkeypatch.setattr("gauntlet.toc_adapter.plan_toc_run", boom_toc)
+        monkeypatch.setattr("llm_bench_local.toc_adapter.plan_toc_run", boom_toc)
     except AttributeError:
         pass
     paths = RunPaths(tmp_path / "run-default")

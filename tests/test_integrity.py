@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from gauntlet import integrity
-from gauntlet.scoring.execute import (
+from llm_bench_local import integrity
+from llm_bench_local.scoring.execute import (
     CANARY_RE,
     canary_for,
     code_execution_match,

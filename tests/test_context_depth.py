@@ -1,4 +1,4 @@
-from gauntlet.batteries.context_depth import (
+from llm_bench_local.batteries.context_depth import (
     DEFAULT_ANSWER,
     approx_tokens,
     build_haystack,
@@ -50,8 +50,8 @@ def test_run_context_depth_finds_cutoff():
 
     import httpx
 
-    from gauntlet.batteries.context_depth import run_context_depth
-    from gauntlet.client import OpenAIClient
+    from llm_bench_local.batteries.context_depth import run_context_depth
+    from llm_bench_local.client import OpenAIClient
 
     # Simulate degradation: the model returns the needle only when the prompt is
     # short (<= 6000 chars). Longer haystacks "lose" it -> accuracy collapses.

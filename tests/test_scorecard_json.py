@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-from gauntlet import errors
-from gauntlet.models import Cell, Scorecard
-from gauntlet.scorecard import assert_no_leak, to_dict, write_json
+from llm_bench_local import errors
+from llm_bench_local.models import Cell, Scorecard
+from llm_bench_local.scorecard import assert_no_leak, to_dict, write_json
 
 PRIVATE_IPV6 = "fd00" + "::1"
 PRIVATE_HOST_PORT = "workstation" + ":11434"
@@ -32,18 +32,18 @@ def test_share_mode_drops_target_keeps_hardware():
 
 
 def test_assert_no_leak_rejects_ip():
-    with pytest.raises(errors.GauntletError):
+    with pytest.raises(errors.LLMBenchError):
         assert_no_leak('{"x": "see http://203.0.113.10:11434"}')
 
 
 def test_assert_no_leak_rejects_bare_ipv4():
-    with pytest.raises(errors.GauntletError):
+    with pytest.raises(errors.LLMBenchError):
         assert_no_leak('{"host": "203.0.113.50"}')
 
 
 @pytest.mark.parametrize("secret", [PRIVATE_IPV6, PRIVATE_HOST_PORT])
 def test_assert_no_leak_rejects_ipv6_and_host_port_without_echoing(secret):
-    with pytest.raises(errors.GauntletError) as caught:
+    with pytest.raises(errors.LLMBenchError) as caught:
         assert_no_leak(json.dumps({"host": secret}))
     assert secret not in str(caught.value)
 

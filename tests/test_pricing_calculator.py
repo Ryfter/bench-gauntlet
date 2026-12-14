@@ -1,5 +1,5 @@
-from gauntlet.models import Cell
-from gauntlet.pricing import (
+from llm_bench_local.models import Cell
+from llm_bench_local.pricing import (
     allocate_monthly_tokens,
     cloud_cost_usd,
     electricity_cost_usd,

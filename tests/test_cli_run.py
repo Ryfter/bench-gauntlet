@@ -4,8 +4,8 @@ import re
 import pytest
 from typer.testing import CliRunner
 
-from gauntlet import errors, vram
-from gauntlet.cli import app
+from llm_bench_local import errors, vram
+from llm_bench_local.cli import app
 
 runner = CliRunner()
 
@@ -48,7 +48,7 @@ def _write_battery(tmp_path):
 
 
 def test_run_unreachable_target_writes_scorecard_and_does_not_crash(tmp_path, monkeypatch):
-    import gauntlet.client as client_mod
+    import llm_bench_local.client as client_mod
 
     class UnreachableClient:
         def __init__(self, *args, **kwargs):
@@ -63,7 +63,7 @@ def test_run_unreachable_target_writes_scorecard_and_does_not_crash(tmp_path, mo
     monkeypatch.setattr(client_mod, "OpenAIClient", UnreachableClient)
     monkeypatch.chdir(tmp_path)
     private_root = tmp_path / "private-runs"
-    monkeypatch.setenv("GAUNTLET_PRIVATE_RUN_ROOT", str(private_root))
+    monkeypatch.setenv("LLM_BENCH_LOCAL_PRIVATE_RUN_ROOT", str(private_root))
     cfg = _write_config(tmp_path)
     bdir = _write_battery(tmp_path)
     out = tmp_path / "card.json"
@@ -119,7 +119,7 @@ def test_run_planner_defaults_to_sequencer(tmp_path, monkeypatch):
         paths.ensure()
         return []
 
-    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    monkeypatch.setattr("llm_bench_local.runner.execute_plan", fake_execute_plan)
     result = runner.invoke(app, [
         "run", "--config", str(cfg), "--batteries", str(bdir),
         "--prompts", str(tmp_path), "--run-id", "default-planner",
@@ -140,7 +140,7 @@ def test_run_planner_toc_is_passed_through(tmp_path, monkeypatch):
         paths.ensure()
         return []
 
-    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    monkeypatch.setattr("llm_bench_local.runner.execute_plan", fake_execute_plan)
     result = runner.invoke(app, [
         "run", "--config", str(cfg), "--batteries", str(bdir),
         "--prompts", str(tmp_path), "--run-id", "toc-planner",
@@ -198,7 +198,7 @@ def test_run_theme_coding_filters_batteries(tmp_path, monkeypatch):
         paths.ensure()
         return []
 
-    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    monkeypatch.setattr("llm_bench_local.runner.execute_plan", fake_execute_plan)
     result = runner.invoke(app, [
         "run", "--config", str(cfg), "--batteries", str(bdir),
         "--prompts", str(tmp_path), "--run-id", "theme-coding",
@@ -230,7 +230,7 @@ def _suite_fixture(tmp_path, monkeypatch):
         paths.ensure()
         return []
 
-    monkeypatch.setattr("gauntlet.runner.execute_plan", fake_execute_plan)
+    monkeypatch.setattr("llm_bench_local.runner.execute_plan", fake_execute_plan)
     args = ["run", "--config", str(cfg), "--batteries", str(bdir),
             "--prompts", str(tmp_path), "--no-overlay"]
     return args, seen
@@ -266,9 +266,9 @@ def test_run_reports_a_refusal_without_a_traceback(tmp_path, monkeypatch):
     args, _seen = _suite_fixture(tmp_path, monkeypatch)
 
     def refuse(*a, **k):
-        raise errors.GauntletError("LM Link is connected to box-b")
+        raise errors.LLMBenchError("LM Link is connected to box-b")
 
-    monkeypatch.setattr("gauntlet.runner.execute_plan", refuse)
+    monkeypatch.setattr("llm_bench_local.runner.execute_plan", refuse)
     result = runner.invoke(app, [*args, "--run-id", "linked"])
     assert result.exit_code == 1
     assert "LM Link is connected to box-b" in result.output

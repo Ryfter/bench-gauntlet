@@ -27,6 +27,6 @@ jobs:
       - name: Run tests (offline suite; live tests are opt-in and deselected by default)
         run: pytest
       - name: Ruff
-        run: ruff check gauntlet tests
+        run: ruff check llm_bench_local tests
       - name: Mypy
-        run: mypy gauntlet tests
+        run: mypy llm_bench_local tests

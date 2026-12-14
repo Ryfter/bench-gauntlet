@@ -1,8 +1,8 @@
 import httpx
 import pytest
 
-from gauntlet.client import OpenAIClient
-from gauntlet.scoring.judge import parse_verdict, score_with_judge, select_judge
+from llm_bench_local.client import OpenAIClient
+from llm_bench_local.scoring.judge import parse_verdict, score_with_judge, select_judge
 from tests.helpers import sse
 
 

@@ -1,4 +1,4 @@
-from gauntlet.scoring.exact import exact_match, regex_match
+from llm_bench_local.scoring.exact import exact_match, regex_match
 
 
 def test_exact_match_trims_and_compares():

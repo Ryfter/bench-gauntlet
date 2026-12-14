@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Analyze a Gauntlet fleet run into a model-routing report.
+"""Analyze a llm-bench-local fleet run into a model-routing report.
 
 Answers: which local model is best at which job, at what cost?
 
-Gauntlet scorecards deliberately distinguish *null* from *zero*. A score of
+llm-bench-local scorecards deliberately distinguish *null* from *zero*. A score of
 0.0 is a claim that the model failed the case. A null (or missing) score is an
 admission that we do not know — judge unavailable, integrity block, run error,
 etc. Treating null as 0.0 would invent failures and corrupt means used for
@@ -694,7 +694,7 @@ def build_report(
     parts = [
         title,
         "",
-        "Routing view over a Gauntlet run: which local model is best at which job, "
+        "Routing view over a llm-bench-local run: which local model is best at which job, "
         "at what cost. Null scores are never treated as 0.0.",
         "",
         section_run_summary(cells, cases, has_cases_file),
@@ -716,14 +716,14 @@ def build_report(
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description=(
-            "Turn a Gauntlet run directory into a model-routing Markdown report "
+            "Turn a llm-bench-local run directory into a model-routing Markdown report "
             "(which local model is best at which job, at what cost)."
         )
     )
     p.add_argument(
         "run_dir",
         type=Path,
-        help="Path to a Gauntlet run directory containing cells.jsonl",
+        help="Path to a llm-bench-local run directory containing cells.jsonl",
     )
     p.add_argument(
         "--capability",

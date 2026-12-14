@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gauntlet.scoring.execute import canary_for
+from llm_bench_local.scoring.execute import canary_for
 
 ROOT = Path(__file__).resolve().parents[1]
 

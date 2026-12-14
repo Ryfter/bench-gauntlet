@@ -1,6 +1,6 @@
 # Scorecard consumption
 
-How a task router or orchestrator seating local models should read Gauntlet
+How a task router or orchestrator seating local models should read llm-bench-local
 outputs without re-implementing join logic or leaking private topology.
 
 ## Where data lives
@@ -48,11 +48,11 @@ There is **no** `base_url` or IP field by design.
 
 ## Share / export
 
-- `gauntlet report <scorecard.json> --share` drops hostnames.
+- `llm-bench-local report <scorecard.json> --share` drops hostnames.
 - Pre-write leak guard rejects IPs/URLs in emitted output.
 - Commit **engine + docs** only; never commit `scorecards/` or `targets.yaml`.
 
 ## Related
 
 - `README.md` — scorecard contract and privacy boundary
-- `gauntlet report <scorecard.json> --html` — offline report with per-capability winners
+- `llm-bench-local report <scorecard.json> --html` — offline report with per-capability winners

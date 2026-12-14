@@ -39,7 +39,11 @@ def _connect_host(address) -> str:
 def _isolate_run_root(request, monkeypatch, tmp_path_factory):
     """Tests that start a run must never write into the real run directory."""
     if not request.node.get_closest_marker("live"):
-        monkeypatch.setenv("GAUNTLET_PRIVATE_RUN_ROOT",
+        for name in ("CONFIG", "API_KEY", "FRONTIER_API_KEY", "LMS_DEVICE"):
+            monkeypatch.delenv(f"LLM_BENCH_LOCAL_{name}", raising=False)
+            monkeypatch.delenv(f"GAUNTLET_{name}", raising=False)
+        monkeypatch.delenv("GAUNTLET_PRIVATE_RUN_ROOT", raising=False)
+        monkeypatch.setenv("LLM_BENCH_LOCAL_PRIVATE_RUN_ROOT",
                            str(tmp_path_factory.mktemp("private-runs")))
 
 
@@ -49,7 +53,7 @@ def _block_lms_and_remote_network(request, monkeypatch):
         return
 
     # Whatever this computer is linked to must not decide how tests behave.
-    monkeypatch.setattr("gauntlet.vram.linked_devices", lambda: [])
+    monkeypatch.setattr("llm_bench_local.vram.linked_devices", lambda: [])
 
     real_popen = subprocess.Popen
     real_run = subprocess.run
