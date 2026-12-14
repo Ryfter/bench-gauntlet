@@ -87,19 +87,19 @@ def _battery_dir(tmp_path):
 
 def test_baseline_without_key_is_skipped_not_crash(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv("GAUNTLET_FRONTIER_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_BENCH_LOCAL_FRONTIER_API_KEY", raising=False)
     bdir = _battery_dir(tmp_path)
     result = runner.invoke(app, ["baseline", "--capability", "commit-msg", "--sample", "1",
                                  "--batteries", str(bdir), "--prompts", str(tmp_path),
                                  "--frontier-url", "http://127.0.0.1:65000/v1",
                                  "--frontier-model", "frontier-x"])
     assert result.exit_code == 0
-    assert "GAUNTLET_FRONTIER_API_KEY" in result.output      # clear guidance
+    assert "LLM_BENCH_LOCAL_FRONTIER_API_KEY" in result.output      # clear guidance
 
 
 def test_baseline_with_key_runs_and_writes_gaps(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("GAUNTLET_FRONTIER_API_KEY", "sk-test")
+    monkeypatch.setenv("LLM_BENCH_LOCAL_FRONTIER_API_KEY", "sk-test")
     bdir = _battery_dir(tmp_path)
     # a local scorecard with one commit-msg cell to compare against
     local = tmp_path / "local.json"

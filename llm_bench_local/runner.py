@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from llm_bench_local import errors, integrity, lms_http, persist, vram
+from llm_bench_local import errors, integrity, legacy, lms_http, persist, vram
 from llm_bench_local.config import machine_of
 from llm_bench_local.models import CaseResult, Cell, RunMeta, Scorecard
 from llm_bench_local.runstatus import RunStatus, clear_status, now_iso, write_status
@@ -35,22 +35,31 @@ _REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 _SAFE_RUN_COMPONENT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z")
 
 
+def _default_run_base() -> Path:
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support"
+    return Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+
+
 def private_run_root() -> Path:
     """OS-private home for raw target-bearing run ledgers.
 
     ``scorecards/`` remains an intentional export location, not a checkpoint
     store. Tests and managed deployments may override this root explicitly.
     """
-    configured = os.environ.get("GAUNTLET_PRIVATE_RUN_ROOT")
+    configured = legacy.env("PRIVATE_RUN_ROOT")
     if configured:
         return Path(configured).expanduser()
-    if os.name == "nt":
-        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
-    elif sys.platform == "darwin":
-        base = Path.home() / "Library" / "Application Support"
-    else:
-        base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    return base / "bench-gauntlet" / "runs"
+    return _default_run_base() / legacy.RUN_DIR / "runs"
+
+
+def legacy_run_root() -> Path | None:
+    """Where runs lived before 0.8.0. None when the run folder was chosen explicitly."""
+    if legacy.env("PRIVATE_RUN_ROOT"):
+        return None
+    return _default_run_base() / legacy.OLD_RUN_DIR / "runs"
 
 
 def validate_run_component(value: str) -> str:
@@ -80,9 +89,16 @@ class RunPaths:
         namespace: str | None = None,
         private_root: str | Path | None = None,
     ) -> RunPaths:
-        base = (Path(private_root) if private_root is not None
-                else globals()["private_run_root"]())
-        root = base / validate_run_component(run_id)
+        run = validate_run_component(run_id)
+        if private_root is not None:
+            base = Path(private_root)
+        else:
+            base = globals()["private_run_root"]()
+            old = globals()["legacy_run_root"]()
+            # A run started before the rename resumes where it is.
+            if old is not None and not (base / run).exists() and (old / run).is_dir():
+                base = old
+        root = base / run
         if namespace is not None:
             root = root / validate_run_component(namespace)
         return cls(root, confinement_root=base)

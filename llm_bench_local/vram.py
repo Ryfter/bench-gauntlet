@@ -20,6 +20,8 @@ import os
 import shutil
 import subprocess
 
+from llm_bench_local import legacy
+
 _TIMEOUT_S = 60
 _LOAD_TIMEOUT_S = 600  # a 30B model off a cold cache is not quick
 
@@ -37,7 +39,7 @@ _HEADER_COLS = ("IDENTIFIER", "MODEL", "STATUS", "SIZE", "CONTEXT",
                 "PARALLEL", "DEVICE", "TTL")
 # The only safe implicit device identity is LM Studio's generic local token.
 # Linked-instance hostnames are private configuration and must be supplied at
-# runtime via GAUNTLET_LMS_DEVICE, never committed as source defaults.
+# runtime via LLM_BENCH_LOCAL_LMS_DEVICE, never committed as source defaults.
 _LOCAL_DEVICE_DEFAULTS = frozenset({"Local"})
 
 
@@ -48,10 +50,10 @@ def lms_available() -> bool:
 def is_local_device(device: str) -> bool:
     """Whether *device* is this bench box's GPU for unload purposes.
 
-    When ``GAUNTLET_LMS_DEVICE`` is set, only that exact private device name
+    When ``LLM_BENCH_LOCAL_LMS_DEVICE`` is set, only that exact private device name
     matches; otherwise only LM Studio's generic ``Local`` token is accepted.
     """
-    target = os.environ.get("GAUNTLET_LMS_DEVICE")
+    target = legacy.env("LMS_DEVICE")
     if target:
         return device == target
     return device in _LOCAL_DEVICE_DEFAULTS
@@ -114,7 +116,7 @@ def parse_lms_ps_rows(output: str) -> list[tuple[str, str]]:
 def local_loaded_models() -> list[str] | None:
     """Models resident on *this* machine's GPU, or None if we cannot tell.
 
-    Filters by ``GAUNTLET_LMS_DEVICE`` when set; otherwise keeps rows whose
+    Filters by ``LLM_BENCH_LOCAL_LMS_DEVICE`` when set; otherwise keeps rows whose
     device is the generic ``Local`` token.
     """
     output = _lms_ps_output()

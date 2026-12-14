@@ -63,7 +63,7 @@ def test_run_unreachable_target_writes_scorecard_and_does_not_crash(tmp_path, mo
     monkeypatch.setattr(client_mod, "OpenAIClient", UnreachableClient)
     monkeypatch.chdir(tmp_path)
     private_root = tmp_path / "private-runs"
-    monkeypatch.setenv("GAUNTLET_PRIVATE_RUN_ROOT", str(private_root))
+    monkeypatch.setenv("LLM_BENCH_LOCAL_PRIVATE_RUN_ROOT", str(private_root))
     cfg = _write_config(tmp_path)
     bdir = _write_battery(tmp_path)
     out = tmp_path / "card.json"

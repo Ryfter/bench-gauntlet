@@ -5,6 +5,8 @@ from pathlib import Path
 
 import typer
 
+from llm_bench_local import legacy
+
 app = typer.Typer(help="A gauntlet of trials for local models.")
 
 
@@ -353,8 +355,7 @@ def run(
     suite_file.write_text(suite_id, encoding="utf-8")
 
     def factory(base_url: str, api_key=None) -> OpenAIClient:
-        import os
-        return OpenAIClient(base_url=base_url, api_key=os.environ.get("GAUNTLET_API_KEY"))
+        return OpenAIClient(base_url=base_url, api_key=legacy.env("API_KEY"))
 
     mode = ("clearing the GPU first and keeping one model resident at a time"
             if exclusive_vram else "sharing the GPU with whatever else is loaded")
@@ -414,7 +415,6 @@ def depth(
     share: bool = typer.Option(False, "--share", help="Drop hostname labels when writing"),
 ) -> None:
     """Measure effective context via needle-at-depth retrieval (special battery)."""
-    import os
     from datetime import datetime
 
     from llm_bench_local import __version__
@@ -438,7 +438,7 @@ def depth(
         n *= 2
     lengths = lengths or [max_context]
 
-    client = OpenAIClient(base_url=tgt.base_url, api_key=os.environ.get("GAUNTLET_API_KEY"))
+    client = OpenAIClient(base_url=tgt.base_url, api_key=legacy.env("API_KEY"))
     try:
         cd = run_context_depth(client, model=model, advertised=max_context, lengths=lengths)
     finally:
@@ -469,7 +469,6 @@ def embed(
     share: bool = typer.Option(False, "--share", help="Drop hostname labels when writing"),
 ) -> None:
     """Evaluate an embedding model by retrieval recall@k over a small corpus."""
-    import os
     from datetime import datetime
     from pathlib import Path
 
@@ -496,7 +495,7 @@ def embed(
         typer.echo(str(exc))
         raise typer.Exit(code=1) from exc
 
-    client = OpenAIClient(base_url=tgt.base_url, api_key=os.environ.get("GAUNTLET_API_KEY"))
+    client = OpenAIClient(base_url=tgt.base_url, api_key=legacy.env("API_KEY"))
     try:
         cell = run_embed_cell(client, model=model, target=target,
                               box=box.hardware, context=0,
@@ -533,7 +532,6 @@ def orchestrate(
     suite: str = typer.Option("full", "--suite", help="Run size: quick, medium, full"),
 ) -> None:
     """Run ALL configured targets (one at a time per machine), then print a compact best-per-capability summary."""
-    import os
     from datetime import datetime
 
     from llm_bench_local import __version__
@@ -562,7 +560,7 @@ def orchestrate(
         raise typer.Exit(code=1)
 
     rid = run_id or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    api_key = os.environ.get("GAUNTLET_API_KEY")
+    api_key = legacy.env("API_KEY")
 
     targets = list(dict.fromkeys(m.target for m in cfg.models))
     n_models = len(cfg.models)
@@ -622,9 +620,8 @@ def baseline(
     into: str = typer.Option(None, "--into", help="Write baseline_gaps into this scorecard JSON"),
     share: bool = typer.Option(False, "--share", help="Drop hostname labels when writing"),
 ) -> None:
-    """Opt-in frontier comparison. Costs money — gated behind GAUNTLET_FRONTIER_API_KEY;
+    """Opt-in frontier comparison. Costs money — gated behind LLM_BENCH_LOCAL_FRONTIER_API_KEY;
     with no key set it prints guidance and exits without calling anything."""
-    import os
     from datetime import datetime
     from pathlib import Path
 
@@ -635,9 +632,9 @@ def baseline(
     from llm_bench_local.runner import run_cell
     from llm_bench_local.scorecard import write_json
 
-    key = os.environ.get("GAUNTLET_FRONTIER_API_KEY")
+    key = legacy.env("FRONTIER_API_KEY")
     if not key or not str(key).strip():
-        typer.echo("Frontier baseline is opt-in and costs money. Set GAUNTLET_FRONTIER_API_KEY "
+        typer.echo("Frontier baseline is opt-in and costs money. Set LLM_BENCH_LOCAL_FRONTIER_API_KEY "
                    "to enable it. Skipped.")
         raise typer.Exit(code=0)
 

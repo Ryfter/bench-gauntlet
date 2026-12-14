@@ -52,7 +52,7 @@ def test_is_local_device_defaults_only_to_generic_local_token():
 
 
 def test_is_local_device_respects_gauntlet_lms_device(monkeypatch):
-    monkeypatch.setenv("GAUNTLET_LMS_DEVICE", "<box-b-host>")
+    monkeypatch.setenv("LLM_BENCH_LOCAL_LMS_DEVICE", "<box-b-host>")
     assert is_local_device("<box-b-host>")
     assert not is_local_device("Local")
     assert not is_local_device("<box-c-host>")
@@ -72,7 +72,7 @@ def test_local_loaded_models_includes_all_local_rows(monkeypatch):
 
 
 def test_local_loaded_models_with_env_override(monkeypatch):
-    monkeypatch.setenv("GAUNTLET_LMS_DEVICE", "<box-c-host>")
+    monkeypatch.setenv("LLM_BENCH_LOCAL_LMS_DEVICE", "<box-c-host>")
     monkeypatch.setattr(vram, "_lms_ps_output", lambda: _PS_LINKED)
     assert local_loaded_models() == ["google--gemma-3-12b@q8_0"]
 

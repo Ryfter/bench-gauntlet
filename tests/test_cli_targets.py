@@ -14,7 +14,7 @@ def test_targets_lists_models(tmp_path, monkeypatch):
         "  - { id: box-b, hardware: 'RTX 2070 Super laptop', vram_gb: 8, usage_class: tight }\n",
         encoding="utf-8",
     )
-    monkeypatch.setenv("GAUNTLET_CONFIG", str(cfg))
+    monkeypatch.setenv("LLM_BENCH_LOCAL_CONFIG", str(cfg))
 
     # Patch the enrich registry so no network is touched in this unit test.
     from llm_bench_local import enrich

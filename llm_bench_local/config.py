@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import yaml
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from llm_bench_local import errors
+from llm_bench_local import errors, legacy
 
 
 class Target(BaseModel):
@@ -119,24 +119,26 @@ def busy_checker(path: str | None) -> Callable[[str], bool]:
     return is_busy
 
 
-def _user_config_dir() -> Path:
+def _user_config_dir(name: str = legacy.CONFIG_DIR) -> Path:
     if sys.platform == "win32":
         base = os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
-        return Path(base) / "gauntlet"
+        return Path(base) / name
     base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "gauntlet"
+    return Path(base) / name
 
 
 def config_path(explicit: str | None = None) -> Path:
-    """Resolution order: --config flag > $GAUNTLET_CONFIG > user-config dir > ./targets.yaml."""
+    """Resolution order: --config flag > $LLM_BENCH_LOCAL_CONFIG > user-config dir (new, then the
+    pre-0.8.0 one) > ./targets.yaml."""
     if explicit:
         return Path(explicit)
-    env = os.environ.get("GAUNTLET_CONFIG")
+    env = legacy.env("CONFIG")
     if env:
         return Path(env)
-    user = _user_config_dir() / "targets.yaml"
-    if user.exists():
-        return user
+    for name in (legacy.CONFIG_DIR, legacy.OLD_CONFIG_DIR):
+        user = _user_config_dir(name) / "targets.yaml"
+        if user.exists():
+            return user
     return Path("targets.yaml")
 
 

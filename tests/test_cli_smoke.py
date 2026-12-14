@@ -16,7 +16,7 @@ def _no_real_vram(monkeypatch, tmp_path):
     monkeypatch.setattr(vram, "load", lambda *a, **k: True)
     monkeypatch.setattr(vram, "unload", lambda *a, **k: True)
     monkeypatch.setattr(vram, "release_after_run", lambda *a, **k: [])
-    monkeypatch.setenv("GAUNTLET_PRIVATE_RUN_ROOT", str(tmp_path / "private-runs"))
+    monkeypatch.setenv("LLM_BENCH_LOCAL_PRIVATE_RUN_ROOT", str(tmp_path / "private-runs"))
 
 
 def _write_config(tmp_path):
