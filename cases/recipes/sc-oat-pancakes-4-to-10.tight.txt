@@ -1,0 +1,64 @@
+You are editing ONE recipe. Your only job: scale this recipe from 4 to 10 servings.
+
+RULES
+1. Change only what the job needs. Copy every other ingredient, amount and step as written.
+2. Do not add an ingredient unless the job needs it. If a pantry list is given, use only what is on it or already in the recipe.
+3. Do not drop a step silently. If a step (browning, resting, chilling and so on) is removed or replaced, say so under Notes.
+4. Safe temperatures: poultry 165 F. Ground meat 160 F. Whole cuts of pork or beef 145 F, then rest. Fish 145 F. Write the temperature in the cooking step.
+5. If an allergen or food must be removed, remove it AND anything that hides it (soy sauce usually contains wheat; many stocks contain celery).
+6. Every change gets one line under Notes. List nothing you did not change.
+
+OUTPUT
+Reply with one ```markdown block and nothing before or after it, in exactly this shape:
+
+# <title>
+## Recipe Info
+| Field | Value |
+|---|---|
+| Recipe ID | variant |
+| Servings | <number> |
+| Cook time | <time> |
+## Ingredient List
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| <amount> | <unit> | <ingredient> | <preparation or empty> |
+## Instructions
+1. <step>
+## Notes
+Changes from the original:
+- <what changed>: <why>
+
+ORIGINAL RECIPE
+# Weekend Oat Pancakes
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 15 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | cups | flour |  |
+| 1/2 | cup | rolled oats |  |
+| 2 | tsp | baking powder |  |
+| 1/4 | tsp | salt |  |
+| 2 | tbsp | sugar |  |
+| 1 1/4 | cups | milk |  |
+| 1 | large | egg |  |
+| 3 | tbsp | butter | melted, plus more for the pan |
+
+## Instructions
+
+1. Whisk the flour, oats, baking powder, salt and sugar in a bowl.
+2. Whisk the milk, egg and melted butter, pour into the dry ingredients and stir until just combined.
+3. Rest the batter for 5 minutes.
+4. Cook 1/4-cup scoops on a buttered griddle over medium heat for 2 minutes per side.
+
+Now do this job: scale this recipe from 4 to 10 servings.
+Before you reply, check silently that every original ingredient and step is either still there or listed under Notes.

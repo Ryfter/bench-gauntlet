@@ -20,12 +20,17 @@ _CAPS: dict[str, dict[str, int]] = {
         "judge": 0, "prompt-lab": 0, "summarize-short": 0, "summarize-long": 0,
         "synthesize": 0, "write-formal": 0, "write-personal": 0,
         "write-scientific": 0,
+        # 0 keeps quick runs comparable with cards made before the battery.
+        "recipes": 0,
     },
     "medium": {
         "code-gen": 24, "code-debug": 6, "code-transform": 6, "prompt-lab": 12,
         "judge": 4, "extract-json": 4, "ocr-repair": 4, "summarize-short": 4,
         "summarize-long": 3, "synthesize": 3, "write-formal": 2,
         "write-personal": 2, "write-scientific": 2,
+        # 12 of the 70 recipe cases: every job at least once across the
+        # tiers, with tight-prompt twins kept as pairs (see _units).
+        "recipes": 12,
     },
 }
 # For capabilities not listed above, including a user's own batteries.
@@ -40,11 +45,18 @@ def resolve_suite(name: str) -> str:
 
 
 def _units(cases: list[Case]) -> list[list[Case]]:
-    """Cases that must be taken together: every wrapper of one prompt-lab task."""
-    wrapped = {c.dimension for c in cases if c.arm != "raw" and c.dimension}
+    """Cases that must be taken together: every wrapper of one prompt-lab task,
+    and both twins of a paired case (`pair`)."""
+    wrapped = {c.dimension for c in cases
+               if c.arm != "raw" and c.dimension and not c.pair}
     units: dict[str, list[Case]] = {}
     for case in cases:
-        key = f"task:{case.dimension}" if case.dimension in wrapped else f"case:{case.id}"
+        if case.pair:
+            key = f"pair:{case.pair}"
+        elif case.dimension in wrapped:
+            key = f"task:{case.dimension}"
+        else:
+            key = f"case:{case.id}"
         units.setdefault(key, []).append(case)
     return list(units.values())
 

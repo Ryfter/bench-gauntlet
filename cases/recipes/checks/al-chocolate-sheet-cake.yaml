@@ -1,0 +1,55 @@
+checks:
+- type: format
+- type: amount
+  id: less-soda
+  terms:
+  - baking soda
+  between:
+  - 1
+  - 1.5
+  unit: tsp
+  why: full leavening at 7,000 feet rises and then collapses
+- type: amount
+  id: less-powder
+  terms:
+  - baking powder
+  between:
+  - 0.5
+  - 0.8
+  unit: tsp
+- type: amount
+  id: less-sugar
+  terms:
+  - sugar
+  between:
+  - 1.6
+  - 1.9
+  unit: cup
+- type: amount
+  id: more-liquid
+  terms:
+  - buttermilk
+  between:
+  - 1.1
+  - 1.3
+  unit: cup
+- type: temperature
+  id: hotter-oven
+  near:
+  - oven
+  min: 365
+  max: 375
+- type: time
+  id: shorter-bake
+  near:
+  - bake*
+  min: 25
+  max: 35
+- type: changes
+  mentions:
+  - - baking soda
+    - baking powder
+    - leavening
+  - - sugar
+  - - oven
+    - temperature

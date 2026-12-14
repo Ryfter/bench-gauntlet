@@ -1,0 +1,43 @@
+checks:
+- type: format
+- type: only-ingredients
+  id: cupboard-only
+  allowed:
+  - spaghetti
+  - crushed tomatoes
+  - tomatoes
+  - onion
+  - garlic
+  - olive oil
+  - salt
+  - black pepper
+  - pepper
+  - dried oregano
+  - oregano
+  - sugar
+  - water
+  critical: true
+  why: nothing outside the cupboard
+- type: absent
+  id: no-missing-items-in-steps
+  terms:
+  - basil
+  - parmesan
+  - wine
+  - shallot
+  - penne
+  - red pepper flakes
+  where: instructions
+- type: present
+  id: uses-spaghetti
+  terms:
+  - spaghetti
+  where: ingredients
+- type: changes
+  mentions:
+  - - penne
+    - spaghetti
+  - - basil
+    - oregano
+  - - wine
+  - - parmesan

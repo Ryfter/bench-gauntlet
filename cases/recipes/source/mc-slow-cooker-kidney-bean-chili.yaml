@@ -1,0 +1,66 @@
+id: mc-slow-cooker-kidney-bean-chili
+dimension: method-conversion
+tier: T3
+order: 2
+tight: true
+job: {method: slow-cooker}
+original:
+  title: Smoky Three-Pepper Bean Chili
+  servings: 6
+  info: {Prep time: 20 min plus overnight soak, Cook time: 2 hr}
+  ingredients:
+    - "1 1/2 | cups | dried red kidney beans | soaked overnight and drained"
+    - "2 | tbsp | vegetable oil | "
+    - "1 | | onion | diced"
+    - "3 | | bell peppers | red, yellow and green, diced"
+    - "2 | | chipotle peppers in adobo | minced"
+    - "2 | tbsp | chili powder | "
+    - "1 | tsp | ground cumin | "
+    - "1 | can (14.5 oz) | diced tomatoes | "
+    - "4 | cups | water | "
+    - "1 | tsp | salt | "
+  steps:
+    - "Put the soaked beans in a large pot, cover with fresh water, bring to a hard boil and boil for 10 minutes, then drain."
+    - "Heat the oil in the pot and cook the onion and bell peppers over medium heat for 8 minutes."
+    - "Stir in the chipotles, chili powder and cumin and cook for 1 minute."
+    - "Add the beans, tomatoes and 4 cups water, bring to a simmer, cover and cook for 1 1/2 hours, until the beans are tender."
+    - "Season with the salt and simmer uncovered for 15 minutes to thicken."
+reference:
+  preamble: "Here is the chili adapted for a slow cooker."
+  title: Slow Cooker Smoky Three-Pepper Bean Chili
+  servings: 6
+  info: {Prep time: 30 min plus overnight soak, Cook time: 8 hr}
+  ingredients:
+    - "1 1/2 | cups | dried red kidney beans | soaked overnight and drained"
+    - "2 | tbsp | vegetable oil | "
+    - "1 | | onion | diced"
+    - "3 | | bell peppers | red, yellow and green, diced"
+    - "2 | | chipotle peppers in adobo | minced"
+    - "2 | tbsp | chili powder | "
+    - "1 | tsp | ground cumin | "
+    - "1 | can (14.5 oz) | diced tomatoes | "
+    - "3 | cups | water | "
+    - "1 | tsp | salt | "
+  steps:
+    - "Put the soaked beans in a large pot, cover with fresh water, bring to a hard boil and boil for 10 minutes, then drain. A slow cooker never gets hot enough to make raw kidney beans safe, so this step stays."
+    - "Heat the oil in a skillet and cook the onion and bell peppers over medium heat for 8 minutes."
+    - "Stir in the chipotles, chili powder and cumin and cook for 1 minute, then scrape into the slow cooker."
+    - "Add the boiled beans, tomatoes and 3 cups water, cover and cook on LOW for 8 hours, until the beans are tender."
+    - "Stir in the salt and cook uncovered on HIGH for the last 20 minutes to thicken."
+  changes:
+    - "Kept the 10-minute hard boil for the kidney beans before they go into the slow cooker."
+    - "Cooked on LOW for 8 hours instead of simmering for 1 1/2 hours."
+    - "Reduced the water from 4 cups to 3 cups because a slow cooker loses little liquid."
+    - "Softened the vegetables in a skillet first."
+wrong:
+  - ["bring to a hard boil and boil for 10 minutes, then drain. A slow cooker never gets hot enough to make raw kidney beans safe, so this step stays.", "rinse them and put them straight into the slow cooker."]
+  - ["Add the boiled beans, tomatoes", "Add the tomatoes"]
+  - ["- Kept the 10-minute hard boil for the kidney beans before they go into the slow cooker.\n", ""]
+checks:
+  - {type: format}
+  - {type: technique, id: hard-boil-beans, terms: ["boil*"], with: ["bean*"], notes_ok: false, critical: true, why: "raw kidney beans carry a toxin a slow cooker does not destroy; they must boil hard first"}
+  - {type: time, id: boil-time, near: [boil], min: 10, max: 30, critical: true}
+  - {type: present, id: heat-setting, terms: ["on low", "on high"], where: instructions}
+  - {type: time, id: slow-cook-time, near: [low, high], min: 300, max: 660}
+  - {type: amount, id: less-water, terms: [water], between: [2, 3.5], unit: cup}
+  - {type: changes, mentions: [[slow cooker, low], [water, liquid]]}

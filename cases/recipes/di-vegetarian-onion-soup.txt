@@ -1,0 +1,47 @@
+Make the recipe below vegetarian (no meat, poultry, fish or seafood, including anything made from them; eggs and dairy are fine).
+
+Check every ingredient for hidden sources, such as stocks, sauces, seasonings and coatings, swap each one for a safe ingredient, and say on the ingredient line when it must be bought labelled (for example, certified gluten-free).
+
+Keep every other ingredient and amount unless the diet truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Classic French Onion Soup
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 15 min |
+| Cook time | 1 hr 15 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 4 |  | large onions | thinly sliced |
+| 3 | tbsp | butter |  |
+| 1 | tsp | sugar |  |
+| 1/2 | cup | dry white wine |  |
+| 6 | cups | beef stock |  |
+| 1 | tbsp | Worcestershire sauce |  |
+| 2 | sprigs | thyme |  |
+| 4 | slices | baguette | toasted |
+| 1 1/2 | cups | Gruyere | grated |
+
+## Instructions
+
+1. Cook the onions in the butter with the sugar over medium-low heat for 45 minutes, stirring often, until deep brown.
+2. Add the wine and boil for 2 minutes, then the stock, Worcestershire sauce and thyme, and simmer for 20 minutes.
+3. Ladle into ovenproof bowls, top with the toast and Gruyere and grill until bubbling.

@@ -1,0 +1,33 @@
+checks:
+- type: format
+- type: technique
+  id: soak-skewers
+  terms:
+  - soak*
+  with:
+  - skewer*
+- type: present
+  id: direct-heat
+  terms:
+  - direct heat
+  - medium-high
+  - medium high
+  where: instructions
+- type: time
+  id: grill-time
+  near:
+  - side
+  - grill
+  min: 6
+  max: 15
+- type: technique
+  id: oil-grates
+  terms:
+  - oil*
+  - grease*
+  with:
+  - grate*
+- type: changes
+  mentions:
+  - - soak*
+  - - grill*

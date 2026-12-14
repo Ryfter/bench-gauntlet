@@ -1,0 +1,47 @@
+Convert the recipe below for Sous vide.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for Sous vide.
+
+Give the water bath temperature and time, bag and seal the food, finish with a sear where the original browns the food, and note target safe internal temperatures and holding times for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Herb-Crusted Pork Tenderloin
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 25 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | lb | pork tenderloin | silver skin removed |
+| 1 | tsp | salt |  |
+| 1/2 | tsp | black pepper |  |
+| 2 | tbsp | Dijon mustard |  |
+| 2 | tbsp | mixed fresh herbs | chopped (thyme, rosemary, parsley) |
+| 1 | tbsp | olive oil |  |
+
+## Instructions
+
+1. Heat the oven to 425 F.
+2. Season the pork with the salt and pepper and sear it in the oil in an ovenproof skillet over medium-high heat until browned all over.
+3. Brush with the mustard, press on the herbs and roast for 15 to 20 minutes, until the centre reads 145 F.
+4. Rest for 5 minutes before slicing.

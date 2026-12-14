@@ -1,0 +1,46 @@
+Scale the recipe below from 6 to 12 servings. Bake it as two quiches.
+
+Recalculate every amount and round to measures a home cook can use. Eggs must stay practical: round to whole eggs or say how much beaten egg to use. If the pan no longer fits, give a new pan size, and adjust bake or cook times the new size changes; say so when a time stays the same.
+
+Keep every ingredient and change only what scaling requires, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Spinach and Gruyere Quiche
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 15 min |
+| Cook time | 40 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 |  | unbaked 9-inch pie crust |  |
+| 4 | large | eggs |  |
+| 1 1/2 | cups | half-and-half |  |
+| 1 | cup | Gruyere | grated |
+| 2 | cups | baby spinach | wilted and squeezed dry |
+| 1/2 | tsp | salt |  |
+| 1/8 | tsp | nutmeg |  |
+
+## Instructions
+
+1. Heat the oven to 375 F.
+2. Whisk the eggs, half-and-half, salt and nutmeg.
+3. Scatter the Gruyere and spinach in the crust, pour over the custard and bake for 35 to 40 minutes, until just set in the centre.
+4. Rest for 10 minutes before slicing.

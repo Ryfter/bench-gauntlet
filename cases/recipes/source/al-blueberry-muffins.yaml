@@ -1,0 +1,56 @@
+id: al-blueberry-muffins
+dimension: altitude
+tier: T1
+order: 5
+job: {feet: 5000}
+original:
+  title: Blueberry Lemon Muffins
+  servings: 12
+  info: {Prep time: 15 min, Cook time: 22 min}
+  ingredients:
+    - "2 | cups | flour | "
+    - "2 | tsp | baking powder | "
+    - "1/2 | tsp | salt | "
+    - "3/4 | cup | sugar | "
+    - "2 | large | eggs | "
+    - "1 | cup | milk | "
+    - "1/2 | cup | vegetable oil | "
+    - "1 | | lemon | zested"
+    - "1 1/2 | cups | blueberries | "
+  steps:
+    - "Heat the oven to 375 F and line a 12-cup muffin tin."
+    - "Whisk the flour, baking powder, salt and sugar."
+    - "Whisk the eggs, milk, oil and lemon zest, stir into the dry ingredients, then fold in the blueberries."
+    - "Fill the cups and bake for 20 to 22 minutes, until golden."
+reference:
+  title: High-Altitude Blueberry Lemon Muffins
+  servings: 12
+  info: {Prep time: 15 min, Cook time: 20 min}
+  ingredients:
+    - "2 | cups | flour | "
+    - "1 3/4 | tsp | baking powder | "
+    - "1/2 | tsp | salt | "
+    - "11 | tbsp | sugar | "
+    - "2 | large | eggs | "
+    - "1 cup + 1 tbsp | | milk | "
+    - "1/2 | cup | vegetable oil | "
+    - "1 | | lemon | zested"
+    - "1 1/2 | cups | blueberries | "
+  steps:
+    - "Heat the oven to 390 F and line a 12-cup muffin tin."
+    - "Whisk the flour, baking powder, salt and sugar."
+    - "Whisk the eggs, milk, oil and lemon zest, stir into the dry ingredients, then fold in the blueberries."
+    - "Fill the cups and bake for 17 to 20 minutes, until golden."
+  changes:
+    - "Cut the baking powder from 2 tsp to 1 3/4 tsp and the sugar by 1 tbsp."
+    - "Added 1 tbsp milk."
+    - "Raised the oven to 390 F and shortened the bake to 17 to 20 minutes."
+wrong:
+  - ["| 1 3/4 | tsp | baking powder |", "| 2 | tsp | baking powder |"]
+checks:
+  - {type: format}
+  - {type: amount, id: less-powder, terms: [baking powder], between: [1.25, 1.85], unit: tsp}
+  - {type: amount, id: less-sugar, terms: [sugar], between: [0.6, 0.72], unit: cup}
+  - {type: temperature, id: hotter-oven, near: [oven], min: 385, max: 400}
+  - {type: time, id: shorter-bake, near: ["bake*"], min: 14, max: 21}
+  - {type: changes, mentions: [[baking powder, leavening], [oven, temperature]]}

@@ -1,0 +1,59 @@
+id: su-no-wine-chicken-braise
+dimension: substitution
+tier: T2
+order: 4
+job: {missing: red wine}
+original:
+  title: Red Wine Braised Chicken with Mushrooms
+  servings: 4
+  info: {Prep time: 20 min, Cook time: 1 hr}
+  ingredients:
+    - "8 | | bone-in chicken thighs | "
+    - "1 | tsp | salt | "
+    - "1 | tbsp | olive oil | "
+    - "4 | slices | bacon | chopped"
+    - "8 | oz | mushrooms | quartered"
+    - "12 | | pearl onions | peeled"
+    - "2 | cloves | garlic | minced"
+    - "1 | tbsp | flour | "
+    - "1 1/2 | cups | dry red wine | "
+    - "1/2 | cup | chicken stock | "
+    - "2 | sprigs | thyme | "
+  steps:
+    - "Season the chicken with the salt and brown it in the oil in a Dutch oven, then set aside."
+    - "Cook the bacon until crisp, add the mushrooms and onions and cook for 6 minutes, then the garlic and flour for 1 minute."
+    - "Pour in the wine and stock, add the thyme and return the chicken, skin side up."
+    - "Cover and simmer gently for 40 minutes, until the chicken reads 175 F."
+reference:
+  title: Braised Chicken with Mushrooms and Thyme
+  servings: 4
+  info: {Prep time: 20 min, Cook time: 1 hr}
+  ingredients:
+    - "8 | | bone-in chicken thighs | "
+    - "1 | tsp | salt | "
+    - "1 | tbsp | olive oil | "
+    - "4 | slices | bacon | chopped"
+    - "8 | oz | mushrooms | quartered"
+    - "12 | | pearl onions | peeled"
+    - "2 | cloves | garlic | minced"
+    - "1 | tbsp | flour | "
+    - "2 | cups | chicken stock | "
+    - "2 | tbsp | red wine vinegar | "
+    - "2 | sprigs | thyme | "
+  steps:
+    - "Season the chicken with the salt and brown it in the oil in a Dutch oven, then set aside."
+    - "Cook the bacon until crisp, add the mushrooms and onions and cook for 6 minutes, then the garlic and flour for 1 minute."
+    - "Pour in the stock and vinegar, add the thyme and return the chicken, skin side up."
+    - "Cover and simmer gently for 40 minutes, until the chicken reads 175 F."
+  changes:
+    - "Replaced the 1 1/2 cups red wine with 1 1/2 cups more chicken stock, for 2 cups in all."
+    - "Added 2 tbsp red wine vinegar for the acidity the wine gave."
+wrong:
+  - ["| 2 | cups | chicken stock |", "| 1/2 | cup | chicken stock |"]
+checks:
+  - {type: format}
+  - {type: absent, id: no-wine, terms: [wine], allow: [red wine vinegar, wine vinegar, non-alcoholic wine, alcohol-free wine, dealcoholized wine], critical: true, why: "the cook has none"}
+  - {type: present, id: acid, terms: [vinegar, grape juice, pomegranate, tomato paste, cranberry juice, non-alcoholic wine, lemon juice], where: ingredients}
+  - {type: amount, id: liquid-kept, terms: [stock, broth], between: [1.5, 2.25], unit: cup, why: "the wine's volume must be replaced or the braise runs dry"}
+  - {type: temperature, id: chicken-done, near: [reads, internal, thermometer], min: 165, max: 185, critical: true}
+  - {type: changes, mentions: [[wine]]}

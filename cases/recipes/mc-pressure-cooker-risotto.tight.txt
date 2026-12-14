@@ -1,0 +1,66 @@
+You are editing ONE recipe. Your only job: convert this recipe for a Pressure cooker.
+
+RULES
+1. Change only what the job needs. Copy every other ingredient, amount and step as written.
+2. Do not add an ingredient unless the job needs it. If a pantry list is given, use only what is on it or already in the recipe.
+3. Do not drop a step silently. If a step (browning, resting, chilling and so on) is removed or replaced, say so under Notes.
+4. Safe temperatures: poultry 165 F. Ground meat 160 F. Whole cuts of pork or beef 145 F, then rest. Fish 145 F. Write the temperature in the cooking step.
+5. If an allergen or food must be removed, remove it AND anything that hides it (soy sauce usually contains wheat; many stocks contain celery).
+6. Every change gets one line under Notes. List nothing you did not change.
+
+OUTPUT
+Reply with one ```markdown block and nothing before or after it, in exactly this shape:
+
+# <title>
+## Recipe Info
+| Field | Value |
+|---|---|
+| Recipe ID | variant |
+| Servings | <number> |
+| Cook time | <time> |
+## Ingredient List
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| <amount> | <unit> | <ingredient> | <preparation or empty> |
+## Instructions
+1. <step>
+## Notes
+Changes from the original:
+- <what changed>: <why>
+
+ORIGINAL RECIPE
+# Lemon Pea Risotto
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 35 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | tbsp | butter | divided |
+| 1 |  | shallot | minced |
+| 1 1/2 | cups | arborio rice |  |
+| 1/2 | cup | dry white wine |  |
+| 5 | cups | warm chicken stock |  |
+| 1 | cup | frozen peas | thawed |
+| 1/2 | cup | grated parmesan |  |
+| 1 |  | lemon | zested and juiced |
+| 1/2 | tsp | salt |  |
+
+## Instructions
+
+1. Melt 1 tbsp butter in a wide pan over medium heat and cook the shallot for 3 minutes.
+2. Add the rice and toast, stirring, for 2 minutes.
+3. Pour in the wine and stir until absorbed.
+4. Add the stock one ladle at a time, stirring often and waiting until each is absorbed, for about 25 minutes, until the rice is creamy and just tender.
+5. Stir in the peas, parmesan, remaining butter, lemon zest and juice and salt, and rest for 2 minutes.
+
+Now do this job: convert this recipe for a Pressure cooker.
+Before you reply, check silently that every original ingredient and step is either still there or listed under Notes.

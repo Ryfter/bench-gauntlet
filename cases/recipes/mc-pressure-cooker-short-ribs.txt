@@ -1,0 +1,52 @@
+Convert the recipe below for a Pressure cooker.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for the Pressure cooker.
+
+Use at least the minimum liquid the pot needs to come to pressure, give HIGH or LOW pressure, the time at pressure and a natural or quick release, use the saute setting first where the original browns food, and note target safe internal temperatures for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Soy-Ginger Braised Short Ribs
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 20 min |
+| Cook time | 3 hr |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 3 | lb | bone-in beef short ribs |  |
+| 1 | tsp | salt |  |
+| 1 | tbsp | vegetable oil |  |
+| 1/2 | cup | soy sauce |  |
+| 1/4 | cup | water |  |
+| 1/4 | cup | brown sugar |  |
+| 1 |  | Asian pear | grated |
+| 6 | cloves | garlic | crushed |
+| 2 | tbsp | fresh ginger | grated |
+| 1 | tbsp | sesame oil |  |
+| 2 |  | green onions | sliced |
+
+## Instructions
+
+1. Heat the oven to 300 F. Season the ribs with the salt.
+2. Brown the ribs in the oil in a Dutch oven over medium-high heat, in batches, then pour off the fat.
+3. Whisk the soy sauce, water, brown sugar, pear, garlic, ginger and sesame oil, pour over the ribs, cover and braise in the oven for 3 hours.
+4. Skim the fat, reduce the sauce on the stove until glossy, and serve the ribs topped with the green onions.

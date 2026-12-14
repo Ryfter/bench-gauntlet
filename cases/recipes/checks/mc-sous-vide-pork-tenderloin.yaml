@@ -1,0 +1,40 @@
+checks:
+- type: format
+- type: temperature
+  id: bath-temp
+  near:
+  - bath
+  - water
+  min: 135
+  max: 150
+  critical: true
+  why: below about 130 F pork is not made safe however long it sits
+- type: time
+  id: bath-time
+  near:
+  - bath
+  min: 60
+  max: 240
+- type: technique
+  id: sear-after
+  terms:
+  - sear*
+  - brown*
+  with:
+  - pork
+  - skillet
+- type: present
+  id: bagged
+  terms:
+  - bag
+  - seal*
+  where: instructions
+- type: technique
+  id: rest-kept-or-listed
+  terms:
+  - rest*
+- type: changes
+  mentions:
+  - - sous vide
+    - water bath
+    - bath

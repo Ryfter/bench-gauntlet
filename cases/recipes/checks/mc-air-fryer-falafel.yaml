@@ -1,0 +1,45 @@
+checks:
+- type: format
+- type: amount
+  id: little-oil
+  terms:
+  - oil
+  between:
+  - 0.5
+  - 3
+  unit: tbsp
+- type: absent
+  id: no-deep-frying
+  terms:
+  - deep fry
+  - deep fried
+  - deep-fried
+  where: instructions
+- type: temperature
+  id: air-fryer-temp
+  near:
+  - air fryer
+  min: 350
+  max: 400
+- type: time
+  id: air-fry-time
+  near:
+  - air fry
+  min: 8
+  max: 20
+- type: technique
+  id: turn-halfway
+  terms:
+  - turn*
+  - flip*
+  - shak*
+- type: technique
+  id: keeps-chilling
+  terms:
+  - chill*
+  - refrigerat*
+- type: changes
+  mentions:
+  - - oil
+  - - air fry
+    - air fryer

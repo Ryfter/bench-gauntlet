@@ -1,0 +1,26 @@
+id: fu-thai-chicken-pot-pie
+dimension: fusion
+tier: T3
+order: 5
+job: {cuisine: Thai}
+original:
+  title: Puff-Topped Chicken Pot Pie
+  servings: 6
+  info: {Prep time: 25 min, Cook time: 45 min}
+  ingredients:
+    - "1 1/2 | lb | boneless chicken breasts | cubed"
+    - "3 | tbsp | butter | "
+    - "1 | | onion | diced"
+    - "2 | | carrots | diced"
+    - "2 | stalks | celery | diced"
+    - "1/4 | cup | flour | "
+    - "2 | cups | chicken stock | "
+    - "1/2 | cup | milk | "
+    - "1 | cup | frozen peas | "
+    - "1 | sheet | puff pastry | thawed"
+    - "1 | large | egg | beaten"
+  steps:
+    - "Heat the oven to 400 F."
+    - "Melt the butter in an ovenproof skillet and cook the chicken, onion, carrots and celery for 8 minutes."
+    - "Stir in the flour for 1 minute, then the stock and milk, and simmer until thick; add the peas."
+    - "Lay the pastry over the filling, brush with the egg, cut vents and bake for 25 to 30 minutes, until puffed and golden."

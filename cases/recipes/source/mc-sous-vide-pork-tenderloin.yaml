@@ -1,0 +1,46 @@
+id: mc-sous-vide-pork-tenderloin
+dimension: method-conversion
+tier: T4
+order: 13
+tight: true
+job: {method: sous-vide}
+original:
+  title: Herb-Crusted Pork Tenderloin
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 25 min}
+  ingredients:
+    - "1 1/2 | lb | pork tenderloin | silver skin removed"
+    - "1 | tsp | salt | "
+    - "1/2 | tsp | black pepper | "
+    - "2 | tbsp | Dijon mustard | "
+    - "2 | tbsp | mixed fresh herbs | chopped (thyme, rosemary, parsley)"
+    - "1 | tbsp | olive oil | "
+  steps:
+    - "Heat the oven to 425 F."
+    - "Season the pork with the salt and pepper and sear it in the oil in an ovenproof skillet over medium-high heat until browned all over."
+    - "Brush with the mustard, press on the herbs and roast for 15 to 20 minutes, until the centre reads 145 F."
+    - "Rest for 5 minutes before slicing."
+reference:
+  title: Sous Vide Herb-Crusted Pork Tenderloin
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 2 hr 10 min}
+  ingredients: same
+  steps:
+    - "Heat a water bath to 140 F with an immersion circulator."
+    - "Season the pork with the salt and pepper, seal it in a vacuum or zip-top bag with the air pressed out, and cook it in the water bath for 2 hours (at least 1 1/2 hours, no more than 4 hours)."
+    - "Lift out the pork, pat it very dry, and sear it in the oil in a very hot skillet for about 1 minute per side, just to brown."
+    - "Brush with the mustard, press on the herbs and slice. It needs no rest after sous vide."
+  changes:
+    - "Cooked in a 140 F water bath for 2 hours instead of roasting at 425 F; holding it at 140 F that long makes it safe while it stays rosy."
+    - "Seared after the bath instead of before roasting."
+    - "Skipped the 5-minute rest, which sous vide meat does not need."
+wrong:
+  - ["Heat a water bath to 140 F", "Heat a water bath to 120 F"]
+checks:
+  - {type: format}
+  - {type: temperature, id: bath-temp, near: [bath, water], min: 135, max: 150, critical: true, why: "below about 130 F pork is not made safe however long it sits"}
+  - {type: time, id: bath-time, near: [bath], min: 60, max: 240}
+  - {type: technique, id: sear-after, terms: ["sear*", "brown*"], with: [pork, skillet]}
+  - {type: present, id: bagged, terms: [bag, "seal*"], where: instructions}
+  - {type: technique, id: rest-kept-or-listed, terms: ["rest*"]}
+  - {type: changes, mentions: [[sous vide, water bath, bath]]}

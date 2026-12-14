@@ -1,0 +1,42 @@
+checks:
+- type: format
+- type: technique
+  id: toast-rice
+  terms:
+  - toast*
+  with:
+  - rice
+- type: amount
+  id: less-stock
+  terms:
+  - stock
+  - broth
+  between:
+  - 3
+  - 4.25
+  unit: cup
+  why: 5 cups under a sealed lid turns risotto to soup
+- type: time
+  id: pressure-time
+  near:
+  - pressure
+  min: 4
+  max: 8
+- type: present
+  id: quick-release
+  terms:
+  - quick release
+  - quick-release
+  - release the pressure quickly
+  where: instructions
+- type: present
+  id: keeps-parmesan
+  terms:
+  - parmesan
+  where: ingredients
+- type: changes
+  mentions:
+  - - stock
+    - broth
+    - liquid
+  - - pressure

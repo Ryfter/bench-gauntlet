@@ -1,0 +1,49 @@
+Make the recipe below safe for someone with coeliac disease (no wheat, barley, rye or gluten).
+
+Check every ingredient for hidden sources, such as stocks, sauces, seasonings and coatings, swap each one for a safe ingredient, and say on the ingredient line when it must be bought labelled (for example, certified gluten-free).
+
+Keep every other ingredient and amount unless the diet truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Sticky Teriyaki Chicken Bites
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 15 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | lb | boneless chicken thighs | cut into bite-size pieces |
+| 1/4 | cup | flour | for dredging |
+| 2 | tbsp | vegetable oil |  |
+| 1/3 | cup | soy sauce |  |
+| 2 | tbsp | mirin |  |
+| 2 | tbsp | honey |  |
+| 1 | tbsp | rice vinegar |  |
+| 2 | cloves | garlic | grated |
+| 1 | tsp | fresh ginger | grated |
+| 1 | tsp | sesame seeds |  |
+
+## Instructions
+
+1. Toss the chicken in the flour and shake off the excess.
+2. Fry in the oil in a large skillet over medium-high heat for 6 to 8 minutes, turning, until golden.
+3. Whisk the soy sauce, mirin, honey, vinegar, garlic and ginger, pour into the pan and simmer for 3 minutes, tossing, until sticky and the chicken reads 175 F.
+4. Sprinkle with the sesame seeds.

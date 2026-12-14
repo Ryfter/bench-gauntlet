@@ -1,0 +1,37 @@
+checks:
+- type: format
+- type: amount
+  id: less-yeast
+  terms:
+  - yeast
+  between:
+  - 1.25
+  - 2
+  unit: tsp
+- type: time
+  id: shorter-rises
+  near:
+  - rise*
+  min: 20
+  max: 60
+  mode: all
+  why: over-risen dough at altitude collapses in the oven
+- type: temperature
+  id: hotter-oven
+  near:
+  - bake*
+  min: 385
+  max: 400
+- type: amount
+  id: more-milk
+  terms:
+  - milk
+  between:
+  - 1.55
+  - 1.75
+  unit: cup
+- type: changes
+  mentions:
+  - - yeast
+  - - rise
+    - rising

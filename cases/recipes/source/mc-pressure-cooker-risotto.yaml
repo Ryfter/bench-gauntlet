@@ -1,0 +1,60 @@
+id: mc-pressure-cooker-risotto
+dimension: method-conversion
+tier: T3
+order: 4
+tight: true
+job: {method: pressure-cooker}
+original:
+  title: Lemon Pea Risotto
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 35 min}
+  ingredients:
+    - "2 | tbsp | butter | divided"
+    - "1 | | shallot | minced"
+    - "1 1/2 | cups | arborio rice | "
+    - "1/2 | cup | dry white wine | "
+    - "5 | cups | warm chicken stock | "
+    - "1 | cup | frozen peas | thawed"
+    - "1/2 | cup | grated parmesan | "
+    - "1 | | lemon | zested and juiced"
+    - "1/2 | tsp | salt | "
+  steps:
+    - "Melt 1 tbsp butter in a wide pan over medium heat and cook the shallot for 3 minutes."
+    - "Add the rice and toast, stirring, for 2 minutes."
+    - "Pour in the wine and stir until absorbed."
+    - "Add the stock one ladle at a time, stirring often and waiting until each is absorbed, for about 25 minutes, until the rice is creamy and just tender."
+    - "Stir in the peas, parmesan, remaining butter, lemon zest and juice and salt, and rest for 2 minutes."
+reference:
+  title: Pressure Cooker Lemon Pea Risotto
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 20 min}
+  ingredients:
+    - "2 | tbsp | butter | divided"
+    - "1 | | shallot | minced"
+    - "1 1/2 | cups | arborio rice | "
+    - "1/2 | cup | dry white wine | "
+    - "3 1/2 | cups | warm chicken stock | "
+    - "1 | cup | frozen peas | thawed"
+    - "1/2 | cup | grated parmesan | "
+    - "1 | | lemon | zested and juiced"
+    - "1/2 | tsp | salt | "
+  steps:
+    - "Set the pressure cooker to saute, melt 1 tbsp butter and cook the shallot for 3 minutes."
+    - "Add the rice and toast, stirring, for 2 minutes."
+    - "Pour in the wine and stir until absorbed."
+    - "Add all the stock at once, stir, lock the lid and cook at HIGH pressure for 6 minutes, then quick release."
+    - "Stir for 1 minute until creamy, then stir in the peas, parmesan, remaining butter, lemon zest and juice and salt, and rest for 2 minutes."
+  changes:
+    - "Cooked at HIGH pressure for 6 minutes with a quick release instead of adding stock a ladle at a time for 25 minutes."
+    - "Reduced the stock from 5 cups to 3 1/2 cups because nothing evaporates under pressure."
+    - "Used the saute setting for the shallot and rice."
+wrong:
+  - ["| 3 1/2 | cups | warm chicken stock |", "| 5 | cups | warm chicken stock |"]
+checks:
+  - {type: format}
+  - {type: technique, id: toast-rice, terms: ["toast*"], with: [rice]}
+  - {type: amount, id: less-stock, terms: [stock, broth], between: [3, 4.25], unit: cup, why: "5 cups under a sealed lid turns risotto to soup"}
+  - {type: time, id: pressure-time, near: [pressure], min: 4, max: 8}
+  - {type: present, id: quick-release, terms: ["quick release", "quick-release", "release the pressure quickly"], where: instructions}
+  - {type: present, id: keeps-parmesan, terms: [parmesan], where: ingredients}
+  - {type: changes, mentions: [[stock, broth, liquid], [pressure]]}

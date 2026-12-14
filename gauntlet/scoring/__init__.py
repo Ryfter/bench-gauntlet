@@ -97,6 +97,16 @@ def score_case(case: Case, output: str, base_dir: Path | str | None = None) -> C
                           tier=case.tier, dimension=case.dimension, arm=case.arm,
                           integrity_violations=result.integrity_violations,
                           constraint_violations=violations)
+    if method == "recipe-checks":
+        if case.checks_file is None:
+            raise ValueError(f"case {case.id}: recipe-checks scoring requires 'checks_file'")
+        from gauntlet.scoring.recipe import recipe_checks_match
+        checked = recipe_checks_match(output, Path(base_dir or ".") / case.checks_file)
+        return CaseResult(case_id=case.id, method=method, score=checked.score,
+                          passed=checked.passed, detail=checked.detail,
+                          failure_mode=checked.failure_mode,
+                          tier=case.tier, dimension=case.dimension, arm=case.arm,
+                          pair=case.pair)
     if method == "judge":
         return NEEDS_JUDGE
     raise ValueError(f"case {case.id}: unknown scoring method {method!r}")

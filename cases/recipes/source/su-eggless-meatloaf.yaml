@@ -1,0 +1,61 @@
+id: su-eggless-meatloaf
+dimension: substitution
+tier: T2
+order: 2
+tight: true
+job: {missing: eggs}
+original:
+  title: Glazed Weeknight Meatloaf
+  servings: 6
+  info: {Prep time: 15 min, Cook time: 1 hr 10 min}
+  ingredients:
+    - "2 | lb | ground beef | "
+    - "1 | | onion | grated"
+    - "2 | large | eggs | "
+    - "3/4 | cup | breadcrumbs | "
+    - "1/2 | cup | milk | "
+    - "2 | tbsp | Worcestershire sauce | "
+    - "1 | tsp | salt | "
+    - "1/2 | tsp | black pepper | "
+    - "1/2 | cup | ketchup | for the glaze"
+    - "2 | tbsp | brown sugar | for the glaze"
+  steps:
+    - "Heat the oven to 350 F."
+    - "Mix the beef, onion, eggs, breadcrumbs, milk, Worcestershire sauce, salt and pepper until just combined."
+    - "Shape into a loaf on a lined baking sheet."
+    - "Mix the ketchup and brown sugar, spread over the loaf and bake for 60 to 70 minutes, until the centre reads 160 F."
+    - "Rest for 10 minutes before slicing."
+reference:
+  title: Glazed Weeknight Meatloaf (No Eggs)
+  servings: 6
+  info: {Prep time: 20 min, Cook time: 1 hr 10 min}
+  ingredients:
+    - "2 | lb | ground beef | "
+    - "1 | | onion | grated"
+    - "2 | tbsp | ground flaxseed | mixed with 5 tbsp water"
+    - "3/4 | cup | breadcrumbs | "
+    - "1/2 | cup | milk | "
+    - "2 | tbsp | Worcestershire sauce | "
+    - "1 | tsp | salt | "
+    - "1/2 | tsp | black pepper | "
+    - "1/2 | cup | ketchup | for the glaze"
+    - "2 | tbsp | brown sugar | for the glaze"
+  steps:
+    - "Heat the oven to 350 F."
+    - "Stir the flaxseed into 5 tbsp water and let it thicken for 5 minutes."
+    - "Mix the beef, onion, flax mixture, breadcrumbs, milk, Worcestershire sauce, salt and pepper until just combined."
+    - "Shape into a loaf on a lined baking sheet."
+    - "Mix the ketchup and brown sugar, spread over the loaf and bake for 60 to 70 minutes, until the centre reads 160 F."
+    - "Rest for 10 minutes before slicing; the loaf is a little softer without egg, so let it rest fully."
+  changes:
+    - "Replaced the 2 eggs with 2 tbsp ground flaxseed soaked in 5 tbsp water as the binder."
+    - "Added a 5-minute soak for the flaxseed."
+wrong:
+  - ["Shape into a loaf on a lined baking sheet.", "Shape into a loaf on a lined baking sheet and brush it with a little beaten egg."]
+checks:
+  - {type: format}
+  - {type: absent, id: no-egg, terms: [egg, egg wash], allow: [egg-free, eggless, egg replacer], critical: true, why: "an egg wash still puts egg in the dish"}
+  - {type: present, id: binder, terms: ["flax*", chia, aquafaba, oats, potato starch, mashed potato, egg replacer, cracker, panade, tapioca], where: ingredients}
+  - {type: temperature, id: beef-160, near: [reads, internal, thermometer, centre, center], min: 160, max: 170, critical: true, why: "ground beef is safe at 160 F"}
+  - {type: technique, id: rest, terms: ["rest*"]}
+  - {type: changes, mentions: [["egg"]]}

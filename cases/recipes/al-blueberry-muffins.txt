@@ -1,0 +1,48 @@
+Adapt the recipe below for cooking at 5,000 feet (1,520 m) above sea level.
+
+Water boils at a lower temperature up high, liquids evaporate faster, and batters and doughs rise faster. Adjust leavening, sugar, liquid, temperatures and times as this recipe needs, and give the new amounts and times.
+
+Keep every ingredient and amount unless the altitude truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Blueberry Lemon Muffins
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 12 |
+| Prep time | 15 min |
+| Cook time | 22 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | cups | flour |  |
+| 2 | tsp | baking powder |  |
+| 1/2 | tsp | salt |  |
+| 3/4 | cup | sugar |  |
+| 2 | large | eggs |  |
+| 1 | cup | milk |  |
+| 1/2 | cup | vegetable oil |  |
+| 1 |  | lemon | zested |
+| 1 1/2 | cups | blueberries |  |
+
+## Instructions
+
+1. Heat the oven to 375 F and line a 12-cup muffin tin.
+2. Whisk the flour, baking powder, salt and sugar.
+3. Whisk the eggs, milk, oil and lemon zest, stir into the dry ingredients, then fold in the blueberries.
+4. Fill the cups and bake for 20 to 22 minutes, until golden.

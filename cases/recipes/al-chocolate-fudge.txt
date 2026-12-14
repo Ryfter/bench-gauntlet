@@ -1,0 +1,47 @@
+Adapt the recipe below for cooking at 8,000 feet (2,440 m) above sea level.
+
+Water boils at a lower temperature up high, liquids evaporate faster, and batters and doughs rise faster. Adjust leavening, sugar, liquid, temperatures and times as this recipe needs, and give the new amounts and times.
+
+Keep every ingredient and amount unless the altitude truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Old-Fashioned Chocolate Fudge
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 36 |
+| Prep time | 10 min |
+| Cook time | 30 min plus cooling |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 3 | cups | sugar |  |
+| 3 | oz | unsweetened chocolate | chopped |
+| 1 | cup | whole milk |  |
+| 2 | tbsp | light corn syrup |  |
+| 1/4 | tsp | salt |  |
+| 3 | tbsp | butter |  |
+| 1 | tsp | vanilla extract |  |
+
+## Instructions
+
+1. Butter an 8-inch square pan.
+2. Stir the sugar, chocolate, milk, corn syrup and salt in a heavy saucepan over medium heat until the sugar dissolves.
+3. Boil without stirring until a candy thermometer reads 236 F, the soft-ball stage.
+4. Take off the heat, add the butter and vanilla without stirring, and cool to 110 F.
+5. Beat until it thickens and loses its gloss, then press into the pan and cool before cutting into 36 squares.

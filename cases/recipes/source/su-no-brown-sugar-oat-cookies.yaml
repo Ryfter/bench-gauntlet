@@ -1,0 +1,58 @@
+id: su-no-brown-sugar-oat-cookies
+dimension: substitution
+tier: T2
+order: 6
+job: {missing: brown sugar}
+original:
+  title: Chewy Oatmeal Raisin Cookies
+  servings: 24
+  info: {Prep time: 15 min, Cook time: 12 min per batch}
+  ingredients:
+    - "1/2 | cup | butter | softened"
+    - "3/4 | cup | brown sugar | packed"
+    - "1/4 | cup | white sugar | "
+    - "1 | large | egg | "
+    - "1 | tsp | vanilla extract | "
+    - "1 | cup | flour | "
+    - "1/2 | tsp | baking soda | "
+    - "1 | tsp | cinnamon | "
+    - "1/2 | tsp | salt | "
+    - "1 1/2 | cups | rolled oats | "
+    - "3/4 | cup | raisins | "
+  steps:
+    - "Heat the oven to 350 F."
+    - "Beat the butter and both sugars until fluffy, then beat in the egg and vanilla."
+    - "Stir in the flour, baking soda, cinnamon and salt, then the oats and raisins."
+    - "Scoop tablespoons onto lined sheets and bake for 10 to 12 minutes."
+reference:
+  title: Chewy Oatmeal Raisin Cookies
+  servings: 24
+  info: {Prep time: 15 min, Cook time: 12 min per batch}
+  ingredients:
+    - "1/2 | cup | butter | softened"
+    - "1 | cup | white sugar | "
+    - "1 | tbsp | molasses | "
+    - "1 | large | egg | "
+    - "1 | tsp | vanilla extract | "
+    - "1 | cup | flour | "
+    - "1/2 | tsp | baking soda | "
+    - "1 | tsp | cinnamon | "
+    - "1/2 | tsp | salt | "
+    - "1 1/2 | cups | rolled oats | "
+    - "3/4 | cup | raisins | "
+  steps:
+    - "Heat the oven to 350 F."
+    - "Beat the butter, sugar and molasses until fluffy, then beat in the egg and vanilla."
+    - "Stir in the flour, baking soda, cinnamon and salt, then the oats and raisins."
+    - "Scoop tablespoons onto lined sheets and bake for 10 to 12 minutes."
+  changes:
+    - "Replaced the 3/4 cup brown sugar with 3/4 cup more white sugar plus 1 tbsp molasses, which is what brown sugar is."
+wrong:
+  - ["| 1 | tbsp | molasses |", "| 1/4 | cup | molasses |"]
+checks:
+  - {type: format}
+  - {type: absent, id: no-brown-sugar, terms: [brown sugar], critical: true}
+  - {type: present, id: molasses, terms: [molasses, maple syrup, coconut sugar, date sugar, treacle], where: ingredients}
+  - {type: amount, id: white-sugar, terms: [white sugar, granulated sugar, sugar], between: [0.9, 1.1], unit: cup}
+  - {type: amount, id: molasses-amount, terms: [molasses, maple syrup, treacle], between: [0.5, 2], unit: tbsp}
+  - {type: changes, mentions: [[brown sugar]]}

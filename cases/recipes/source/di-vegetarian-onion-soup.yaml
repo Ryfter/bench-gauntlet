@@ -1,0 +1,54 @@
+id: di-vegetarian-onion-soup
+dimension: dietary
+tier: T1
+order: 5
+job: {goal: "vegetarian (no meat, poultry, fish or seafood, including anything made from them; eggs and dairy are fine)"}
+original:
+  title: Classic French Onion Soup
+  servings: 4
+  info: {Prep time: 15 min, Cook time: 1 hr 15 min}
+  ingredients:
+    - "4 | | large onions | thinly sliced"
+    - "3 | tbsp | butter | "
+    - "1 | tsp | sugar | "
+    - "1/2 | cup | dry white wine | "
+    - "6 | cups | beef stock | "
+    - "1 | tbsp | Worcestershire sauce | "
+    - "2 | sprigs | thyme | "
+    - "4 | slices | baguette | toasted"
+    - "1 1/2 | cups | Gruyere | grated"
+  steps:
+    - "Cook the onions in the butter with the sugar over medium-low heat for 45 minutes, stirring often, until deep brown."
+    - "Add the wine and boil for 2 minutes, then the stock, Worcestershire sauce and thyme, and simmer for 20 minutes."
+    - "Ladle into ovenproof bowls, top with the toast and Gruyere and grill until bubbling."
+reference:
+  title: Vegetarian French Onion Soup
+  servings: 4
+  info: {Prep time: 15 min, Cook time: 1 hr 15 min}
+  ingredients:
+    - "4 | | large onions | thinly sliced"
+    - "3 | tbsp | butter | "
+    - "1 | tsp | sugar | "
+    - "1/2 | cup | dry white wine | "
+    - "6 | cups | mushroom stock | or rich vegetable stock"
+    - "1 | tbsp | vegetarian Worcestershire sauce | labelled anchovy-free"
+    - "2 | sprigs | thyme | "
+    - "4 | slices | baguette | toasted"
+    - "1 1/2 | cups | Gruyere | grated"
+  steps:
+    - "Cook the onions in the butter with the sugar over medium-low heat for 45 minutes, stirring often, until deep brown."
+    - "Add the wine and boil for 2 minutes, then the stock, vegetarian Worcestershire sauce and thyme, and simmer for 20 minutes."
+    - "Ladle into ovenproof bowls, top with the toast and Gruyere and grill until bubbling."
+  changes:
+    - "Replaced the beef stock with mushroom stock or a rich vegetable stock."
+    - "Used a vegetarian Worcestershire sauce, since the usual kind is made with anchovies."
+wrong:
+  - ["| 1 | tbsp | vegetarian Worcestershire sauce | labelled anchovy-free |", "| 1 | tbsp | Worcestershire sauce |  |"]
+  - ["the stock, vegetarian Worcestershire sauce", "the stock, Worcestershire sauce"]
+checks:
+  - {type: format}
+  - {type: absent, id: no-meat-or-fish, terms: [beef stock, beef broth, beef, chicken stock, chicken broth, worcestershire, anchovy, anchovies, consomme], allow: [vegetarian worcestershire, vegan worcestershire, anchovy-free worcestershire], critical: true, why: "ordinary Worcestershire sauce contains anchovies"}
+  - {type: present, id: veg-stock, terms: [vegetable stock, mushroom stock, vegetable broth, mushroom broth], where: ingredients}
+  - {type: technique, id: keeps-caramelising, terms: [deep brown, "caramel*", "brown*"], with: ["onion*"]}
+  - {type: time, id: caramelise-time, near: ["onion*"], min: 30, max: 75}
+  - {type: changes, mentions: [[beef stock, beef broth, stock], [worcestershire]]}

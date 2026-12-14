@@ -1,0 +1,45 @@
+Give the recipe below a Korean take.
+
+Keep the dish recognisable while bringing in the flavours and techniques of Korean cooking. Give amounts and times that will work, and keep it safe to eat.
+
+Keep what makes the original dish itself, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Creamy Stovetop Macaroni and Cheese
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 5 min |
+| Cook time | 20 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 8 | oz | elbow macaroni |  |
+| 2 | tbsp | butter |  |
+| 2 | tbsp | flour |  |
+| 2 | cups | milk |  |
+| 2 | cups | sharp cheddar | grated |
+| 1/2 | tsp | mustard powder |  |
+| 1/2 | tsp | salt |  |
+
+## Instructions
+
+1. Boil the macaroni until just tender and drain.
+2. Melt the butter, whisk in the flour for 1 minute, then whisk in the milk and simmer until thick.
+3. Off the heat, stir in the cheese, mustard powder and salt, then the macaroni.

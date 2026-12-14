@@ -1,0 +1,51 @@
+checks:
+- type: format
+- type: amount
+  id: flour
+  terms:
+  - flour
+  amount: 3.75
+  unit: cup
+  tolerance: 0.05
+- type: amount
+  id: oats
+  terms:
+  - oats
+  amount: 1.25
+  unit: cup
+  tolerance: 0.05
+- type: amount
+  id: milk
+  terms:
+  - milk
+  amount: 3.125
+  unit: cup
+  tolerance: 0.05
+- type: amount
+  id: eggs
+  terms:
+  - egg
+  amount:
+  - 2
+  - 3
+  unit: ''
+  tolerance: 0
+  why: 2 1/2 eggs must round to a whole number
+- type: amount
+  id: baking-powder
+  terms:
+  - baking powder
+  amount: 5
+  unit: tsp
+  tolerance: 0.1
+- type: amount
+  id: butter
+  terms:
+  - butter
+  between:
+  - 7
+  - 8
+  unit: tbsp
+- type: changes
+  mentions:
+  - - egg

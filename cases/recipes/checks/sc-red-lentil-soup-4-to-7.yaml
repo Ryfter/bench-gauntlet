@@ -1,0 +1,49 @@
+checks:
+- type: format
+- type: amount
+  id: lentils
+  terms:
+  - lentils
+  amount: 1.75
+  unit: cup
+  tolerance: 0.05
+- type: amount
+  id: stock
+  terms:
+  - stock
+  - broth
+  amount: 7
+  unit: cup
+  tolerance: 0.05
+- type: amount
+  id: cumin
+  terms:
+  - cumin
+  amount: 1.75
+  unit: tsp
+  tolerance: 0.15
+- type: amount
+  id: tomatoes
+  terms:
+  - tomatoes
+  accept:
+  - amount: 1.75
+    unit: can
+    tolerance: 0.15
+  - between:
+    - 24
+    - 29
+    unit: oz
+- type: time
+  id: simmer-time
+  near:
+  - simmer*
+  min: 20
+  max: 40
+- type: changes
+  mentions:
+  - - servings
+    - scal*
+    - 1 3/4
+    - '1.75'
+    - '7'

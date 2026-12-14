@@ -1,0 +1,23 @@
+id: fu-japanese-apple-pie
+dimension: fusion
+tier: T2
+order: 3
+job: {cuisine: Japanese}
+original:
+  title: Double-Crust Apple Pie
+  servings: 8
+  info: {Prep time: 40 min, Cook time: 1 hr}
+  ingredients:
+    - "2 | | unbaked 9-inch pie crusts | "
+    - "6 | | tart apples | peeled and sliced"
+    - "3/4 | cup | sugar | "
+    - "2 | tbsp | flour | "
+    - "1 | tsp | cinnamon | "
+    - "1 | tbsp | lemon juice | "
+    - "2 | tbsp | butter | cubed"
+    - "1 | large | egg | beaten, for brushing"
+  steps:
+    - "Heat the oven to 425 F and line a pie dish with one crust."
+    - "Toss the apples with the sugar, flour, cinnamon and lemon juice and pile into the crust; dot with the butter."
+    - "Cover with the second crust, crimp, cut vents and brush with the egg."
+    - "Bake for 15 minutes, then at 375 F for 40 to 45 minutes more, until the juices bubble."

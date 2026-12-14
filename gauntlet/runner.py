@@ -132,7 +132,7 @@ def append_cell(paths: RunPaths, cell: Cell) -> None:
 # Failures that a mid-sentence cut is a sufficient explanation for. Anything
 # else -- the code ran and was wrong, it hung, it reached for the answers --
 # happened before the budget mattered and keeps its result.
-_TRUNCATION_EXCUSES = frozenset({"no_code_emitted", "syntax_error"})
+_TRUNCATION_EXCUSES = frozenset({"no_code_emitted", "syntax_error", "no_recipe"})
 _TRUNCATION_METHODS = frozenset({
     "exact", "regex", "json-schema", "conventional-commit", "compilable-code",
 })
@@ -248,6 +248,8 @@ def append_case_rows(
         "tier": r.tier, "dimension": r.dimension, "arm": r.arm,
         "score": r.score, "passed": r.passed,
         "failure_mode": r.failure_mode,
+        # Only twin-prompt cases carry `pair`; other rows keep their old shape.
+        **({"pair": r.pair} if r.pair else {}),
     } for r in results], _case_row_key)
 
 
@@ -300,8 +302,11 @@ def run_cell(
         if on_case is not None:
             on_case(index, total_cases)
         prompt = load_prompt(case, base_dir)
-        if case.scoring == "code-exec" and case.tests_file:
-            hidden_path = Path(base_dir) / case.tests_file
+        hidden_file = (case.tests_file if case.scoring == "code-exec"
+                       else case.checks_file if case.scoring == "recipe-checks"
+                       else None)
+        if hidden_file:
+            hidden_path = Path(base_dir) / hidden_file
             try:
                 hidden_material = hidden_path.read_text(encoding="utf-8")
             except OSError:

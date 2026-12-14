@@ -1,0 +1,50 @@
+Convert the recipe below for Sous vide.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for Sous vide.
+
+Give the water bath temperature and time, bag and seal the food, finish with a sear where the original browns the food, and note target safe internal temperatures and holding times for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Pan-Seared Strip Steak with Peppercorn Sauce
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 2 |
+| Prep time | 10 min |
+| Cook time | 20 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 |  | strip steaks | 1 1/2 inches thick |
+| 1 | tsp | salt |  |
+| 1 | tbsp | black peppercorns | coarsely crushed |
+| 1 | tbsp | vegetable oil |  |
+| 1 | tbsp | butter |  |
+| 1 |  | shallot | minced |
+| 1/4 | cup | brandy |  |
+| 1/2 | cup | beef stock |  |
+| 1/4 | cup | heavy cream |  |
+
+## Instructions
+
+1. Season the steaks with the salt and press the peppercorns into both sides.
+2. Sear in the oil in a heavy skillet over high heat for 4 to 5 minutes per side for medium-rare, then rest on a plate.
+3. Lower the heat, melt the butter and soften the shallot, then deglaze with the brandy, scraping up the browned bits.
+4. Add the stock and cream and simmer until it coats a spoon, about 4 minutes.

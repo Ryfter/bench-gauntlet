@@ -1,0 +1,36 @@
+checks:
+- type: format
+- type: temperature
+  id: bath-temp
+  near:
+  - bath
+  min: 125
+  max: 140
+- type: time
+  id: bath-time
+  near:
+  - bath
+  min: 60
+  max: 240
+- type: technique
+  id: sear-after
+  terms:
+  - sear*
+  with:
+  - steak*
+  - skillet
+- type: technique
+  id: keeps-pan-sauce
+  terms:
+  - deglaz*
+  - scrap*
+- type: present
+  id: bagged
+  terms:
+  - bag*
+  - seal*
+  where: instructions
+- type: changes
+  mentions:
+  - - sous vide
+    - bath

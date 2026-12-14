@@ -1,0 +1,46 @@
+Rewrite the recipe below for a cook who has no fresh garlic.
+
+Pick a substitute that does the same job in this recipe (acid, fat, moisture, structure, binding or flavour), give its amount, and change any step that depends on it. Use only common ingredients.
+
+Keep every other ingredient and amount unless the substitute truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Garlic Lemon Roast Potatoes
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 10 min |
+| Cook time | 40 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | lb | baby potatoes | halved |
+| 3 | tbsp | olive oil |  |
+| 4 | cloves | garlic | smashed |
+| 1 |  | lemon | zested and juiced |
+| 1 | tsp | salt |  |
+| 1 | tsp | dried oregano |  |
+| 2 | tbsp | parsley | chopped |
+
+## Instructions
+
+1. Heat the oven to 425 F.
+2. Toss the potatoes with the oil, garlic, salt and oregano on a baking sheet.
+3. Roast for 35 to 40 minutes, turning once, until golden and tender.
+4. Toss with the lemon zest, juice and parsley.

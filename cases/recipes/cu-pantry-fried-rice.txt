@@ -1,0 +1,47 @@
+Rewrite the recipe below using only what is in this cupboard: cooked brown rice, eggs, frozen mixed vegetables, soy sauce, vegetable oil, onion, garlic powder, salt. Water is always available.
+
+Swap each missing ingredient for something on the list, or leave it out if nothing fits and the dish still works. Use nothing that is not on the list, and adjust amounts and steps for each swap.
+
+Keep every amount for what is on the list unless a swap truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Weeknight Egg Fried Rice
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 3 |
+| Prep time | 10 min |
+| Cook time | 10 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 3 | cups | cooked jasmine rice | cold, a day old |
+| 2 | tbsp | vegetable oil |  |
+| 2 | large | eggs | beaten |
+| 3 | cloves | garlic | minced |
+| 1 | cup | frozen peas and carrots |  |
+| 2 | tbsp | soy sauce |  |
+| 1 | tsp | sesame oil |  |
+| 3 |  | scallions | sliced |
+
+## Instructions
+
+1. Heat 1 tbsp oil in a wok over high heat, scramble the eggs until just set and set aside.
+2. Add the rest of the oil and stir-fry the garlic for 30 seconds.
+3. Add the rice and stir-fry for 3 minutes, breaking up clumps, then the peas and carrots for 2 minutes.
+4. Stir in the soy sauce, sesame oil, eggs and scallions.

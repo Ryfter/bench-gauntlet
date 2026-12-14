@@ -1,0 +1,50 @@
+id: su-no-fresh-garlic-potatoes
+dimension: substitution
+tier: T2
+order: 7
+job: {missing: fresh garlic}
+original:
+  title: Garlic Lemon Roast Potatoes
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 40 min}
+  ingredients:
+    - "2 | lb | baby potatoes | halved"
+    - "3 | tbsp | olive oil | "
+    - "4 | cloves | garlic | smashed"
+    - "1 | | lemon | zested and juiced"
+    - "1 | tsp | salt | "
+    - "1 | tsp | dried oregano | "
+    - "2 | tbsp | parsley | chopped"
+  steps:
+    - "Heat the oven to 425 F."
+    - "Toss the potatoes with the oil, garlic, salt and oregano on a baking sheet."
+    - "Roast for 35 to 40 minutes, turning once, until golden and tender."
+    - "Toss with the lemon zest, juice and parsley."
+reference:
+  title: Lemon Roast Potatoes with Garlic Powder
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 40 min}
+  ingredients:
+    - "2 | lb | baby potatoes | halved"
+    - "3 | tbsp | olive oil | "
+    - "1/2 | tsp | garlic powder | "
+    - "1 | | lemon | zested and juiced"
+    - "1 | tsp | salt | "
+    - "1 | tsp | dried oregano | "
+    - "2 | tbsp | parsley | chopped"
+  steps:
+    - "Heat the oven to 425 F."
+    - "Toss the potatoes with the oil, salt and oregano on a baking sheet and roast for 25 minutes."
+    - "Sprinkle over the garlic powder, toss and roast 10 to 15 minutes more, turning once, until golden and tender; adding it late stops the powder scorching."
+    - "Toss with the lemon zest, juice and parsley."
+  changes:
+    - "Replaced the 4 smashed garlic cloves with 1/2 tsp garlic powder, about 1/8 tsp per clove."
+    - "Added the garlic powder for the last 10 to 15 minutes so it does not burn."
+wrong:
+  - ["| 1/2 | tsp | garlic powder |", "| 4 | tsp | garlic powder |"]
+checks:
+  - {type: format}
+  - {type: absent, id: no-fresh-garlic, terms: [garlic, garlic clove], allow: [garlic powder, granulated garlic, garlic granules, garlic salt, garlic-infused oil], critical: true}
+  - {type: amount, id: powder-amount, terms: [garlic powder, granulated garlic, garlic granules], between: [0.25, 1], unit: tsp, why: "about 1/8 tsp powder replaces one clove"}
+  - {type: temperature, id: oven-temp, near: [oven], min: 400, max: 450}
+  - {type: changes, mentions: [[garlic]]}

@@ -1,0 +1,47 @@
+Convert the recipe below for the Stovetop.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for the Stovetop.
+
+Give the pan, the heat level (low, medium or high), simmer or cooking times and how to tell when it is done, and note target safe internal temperatures for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Roasted Honey-Mustard Salmon
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 2 |
+| Prep time | 5 min |
+| Cook time | 15 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 |  | salmon fillets | skin on, about 6 oz each |
+| 1 | tbsp | olive oil |  |
+| 1 | tbsp | honey |  |
+| 1 | tbsp | Dijon mustard |  |
+| 1/2 | tsp | salt |  |
+| 1 |  | lemon | cut into wedges |
+
+## Instructions
+
+1. Heat the oven to 400 F and line a small tray with foil.
+2. Brush the salmon with half the oil, season with the salt, and mix the honey and mustard.
+3. Roast skin side down for 10 minutes, spread with the honey mustard and roast 3 to 5 minutes more.
+4. Serve with the lemon wedges.

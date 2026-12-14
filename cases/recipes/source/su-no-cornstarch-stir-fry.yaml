@@ -1,0 +1,56 @@
+id: su-no-cornstarch-stir-fry
+dimension: substitution
+tier: T3
+order: 8
+job: {missing: cornstarch}
+original:
+  title: Ginger Pork and Snow Pea Stir-Fry
+  servings: 3
+  info: {Prep time: 15 min, Cook time: 8 min}
+  ingredients:
+    - "12 | oz | pork tenderloin | thinly sliced"
+    - "1 | tbsp | soy sauce | for the marinade"
+    - "2 | tsp | cornstarch | for the marinade"
+    - "2 | tbsp | vegetable oil | "
+    - "1 | tbsp | fresh ginger | cut into matchsticks"
+    - "6 | oz | snow peas | "
+    - "3 | tbsp | oyster sauce | for the sauce"
+    - "1 | tbsp | soy sauce | for the sauce"
+    - "1 | tsp | cornstarch | for the sauce"
+    - "1/3 | cup | water | for the sauce"
+  steps:
+    - "Toss the pork with 1 tbsp soy sauce and 2 tsp cornstarch and leave for 10 minutes."
+    - "Whisk the oyster sauce, remaining soy sauce, remaining cornstarch and water."
+    - "Stir-fry the pork in the oil over high heat for 2 minutes and set aside."
+    - "Stir-fry the ginger and snow peas for 2 minutes, return the pork, add the sauce and toss for 1 minute until glossy."
+reference:
+  title: Ginger Pork and Snow Pea Stir-Fry
+  servings: 3
+  info: {Prep time: 15 min, Cook time: 8 min}
+  ingredients:
+    - "12 | oz | pork tenderloin | thinly sliced"
+    - "1 | tbsp | soy sauce | for the marinade"
+    - "2 | tsp | potato starch | for the marinade"
+    - "2 | tbsp | vegetable oil | "
+    - "1 | tbsp | fresh ginger | cut into matchsticks"
+    - "6 | oz | snow peas | "
+    - "3 | tbsp | oyster sauce | for the sauce"
+    - "1 | tbsp | soy sauce | for the sauce"
+    - "1 | tsp | potato starch | for the sauce"
+    - "1/3 | cup | water | for the sauce"
+  steps:
+    - "Toss the pork with 1 tbsp soy sauce and 2 tsp potato starch and leave for 10 minutes."
+    - "Whisk the oyster sauce, remaining soy sauce, remaining potato starch and water."
+    - "Stir-fry the pork in the oil over high heat for 2 minutes and set aside."
+    - "Stir-fry the ginger and snow peas for 2 minutes, return the pork, add the sauce and toss for 30 seconds to 1 minute until glossy; potato starch thickens fast and thins if it boils too long."
+  changes:
+    - "Replaced the cornstarch in both the marinade and the sauce with the same amount of potato starch."
+    - "Toss the sauce only until glossy, because potato starch thins with long boiling."
+wrong:
+  - ["| 1 | tsp | potato starch | for the sauce |", "| 1 | tsp | cornstarch | for the sauce |"]
+checks:
+  - {type: format}
+  - {type: absent, id: no-cornstarch, terms: [cornstarch, corn starch, cornflour, corn flour], critical: true, why: "the sauce uses cornstarch too, not only the marinade"}
+  - {type: amount, id: marinade-starch, terms: [starch], accept: [{amount: 2, unit: tsp, tolerance: 0.2, terms: [potato starch, arrowroot, tapioca starch, tapioca]}, {amount: 4, unit: tsp, tolerance: 0.2, terms: [flour]}]}
+  - {type: technique, id: keeps-marinade, terms: ["toss*", "marinat*"], with: [pork]}
+  - {type: changes, mentions: [[cornstarch, corn starch]]}

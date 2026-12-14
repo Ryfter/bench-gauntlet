@@ -1,0 +1,64 @@
+You are editing ONE recipe. Your only job: scale this recipe from 12 to 5 servings. Bake it in one 6-inch round pan instead of one 9-inch round pan.
+
+RULES
+1. Change only what the job needs. Copy every other ingredient, amount and step as written.
+2. Do not add an ingredient unless the job needs it. If a pantry list is given, use only what is on it or already in the recipe.
+3. Do not drop a step silently. If a step (browning, resting, chilling and so on) is removed or replaced, say so under Notes.
+4. Safe temperatures: poultry 165 F. Ground meat 160 F. Whole cuts of pork or beef 145 F, then rest. Fish 145 F. Write the temperature in the cooking step.
+5. If an allergen or food must be removed, remove it AND anything that hides it (soy sauce usually contains wheat; many stocks contain celery).
+6. Every change gets one line under Notes. List nothing you did not change.
+
+OUTPUT
+Reply with one ```markdown block and nothing before or after it, in exactly this shape:
+
+# <title>
+## Recipe Info
+| Field | Value |
+|---|---|
+| Recipe ID | variant |
+| Servings | <number> |
+| Cook time | <time> |
+## Ingredient List
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| <amount> | <unit> | <ingredient> | <preparation or empty> |
+## Instructions
+1. <step>
+## Notes
+Changes from the original:
+- <what changed>: <why>
+
+ORIGINAL RECIPE
+# Lemon Olive Oil Cake
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 12 |
+| Prep time | 15 min |
+| Cook time | 45 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | cups | flour |  |
+| 2 | tsp | baking powder |  |
+| 1/2 | tsp | salt |  |
+| 1 1/4 | cups | sugar |  |
+| 3 | large | eggs |  |
+| 3/4 | cup | olive oil |  |
+| 3/4 | cup | milk |  |
+| 2 |  | lemons | zested, plus 3 tbsp juice |
+
+## Instructions
+
+1. Heat the oven to 350 F and line a 9-inch round pan.
+2. Whisk the flour, baking powder and salt.
+3. Whisk the sugar, eggs and lemon zest until pale, then whisk in the oil, milk and lemon juice.
+4. Fold in the dry ingredients, pour into the pan and bake for 40 to 45 minutes, until a skewer comes out clean.
+
+Now do this job: scale this recipe from 12 to 5 servings. Bake it in one 6-inch round pan instead of one 9-inch round pan.
+Before you reply, check silently that every original ingredient and step is either still there or listed under Notes.

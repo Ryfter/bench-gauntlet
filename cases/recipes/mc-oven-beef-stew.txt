@@ -1,0 +1,52 @@
+Convert the recipe below for an Oven.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for the Oven.
+
+Give the oven temperature, the pan or dish, whether to cover it, and how to tell when it is done, allow for more evaporation than a covered pot, and note target safe internal temperatures for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Slow Cooker Beef and Barley Stew
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 20 min |
+| Cook time | 8 hr |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | lb | beef chuck | cut into 1 1/2-inch cubes |
+| 2 | tbsp | flour |  |
+| 1 | tsp | salt |  |
+| 2 | tbsp | vegetable oil |  |
+| 1 |  | onion | chopped |
+| 3 |  | carrots | thickly sliced |
+| 2 | stalks | celery | sliced |
+| 1/2 | cup | pearl barley | rinsed |
+| 2 | cups | beef stock |  |
+| 1 | tbsp | Worcestershire sauce |  |
+| 2 |  | bay leaves |  |
+
+## Instructions
+
+1. Toss the beef with the flour and salt and brown it in the oil in a skillet, in batches.
+2. Put the onion, carrots and celery in the slow cooker and add the beef and barley.
+3. Pour in the stock and Worcestershire sauce, tuck in the bay leaves, cover and cook on LOW for 8 hours.
+4. Remove the bay leaves and season to taste.

@@ -1,0 +1,51 @@
+checks:
+- type: format
+- type: amount
+  id: chicken
+  terms:
+  - chicken
+  amount: 0.5
+  unit: lb
+  tolerance: 0.1
+- type: amount
+  id: curry-paste
+  terms:
+  - curry paste
+  amount: 1
+  unit: tbsp
+  tolerance: 0.1
+- type: amount
+  id: coconut-milk
+  terms:
+  - coconut milk
+  accept:
+  - between:
+    - 1
+    - 1.25
+    unit: cup
+  - amount: 0.667
+    unit: can
+    tolerance: 0.05
+- type: amount
+  id: fish-sauce
+  terms:
+  - fish sauce
+  amount: 2
+  unit: tsp
+  tolerance: 0.15
+- type: amount
+  id: lime-leaves
+  terms:
+  - lime leaves
+  - lime leaf
+  between:
+  - 2
+  - 3
+  unit: ''
+- type: changes
+  mentions:
+  - - servings
+    - scal*
+    - third
+    - 1/3
+    - two

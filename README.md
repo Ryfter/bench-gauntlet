@@ -16,6 +16,12 @@ scoring for code, one model per machine across several machines, an offline HTML
 with a cost calculator, and `gauntlet add-case` for battery authoring. See
 [CHANGELOG.md](CHANGELOG.md).
 
+**Unreleased:** a 17th battery, `recipes`: 50 invented recipes, each given one kitchen job
+(method conversion, scaling, substitution, cupboard, altitude, dietary, fusion), scored by the
+deterministic `recipe-checks` scorer (fusion by a judge), with 20 cases repeated under a tightly
+constrained prompt for small models. Theme `cooking`. See
+[cases/recipes/GRADING.md](cases/recipes/GRADING.md).
+
 ---
 
 ## About
@@ -165,8 +171,11 @@ cp targets.example.yaml targets.yaml                 # then edit; targets.yaml i
 .venv/Scripts/gauntlet report scorecards/$(date +%F).json
 .venv/Scripts/gauntlet report scorecards/$(date +%F).json --html-out scorecards/$(date +%F).html
 
-# Run sizes: quick (27 cases), medium (91), full (219, the default)
+# Run sizes: quick (27 cases), medium (103), full (289, the default)
 .venv/Scripts/gauntlet run --suite quick --out scorecards/quick.json
+
+# Only the recipe battery (which model is best at which kitchen job)
+.venv/Scripts/gauntlet run --theme cooking --out scorecards/cooking.json
 
 # Quick smoke test (1 case × fast batteries) before an overnight run
 .venv/Scripts/gauntlet run --smoke --out scorecards/smoke.json
@@ -188,7 +197,7 @@ variables only** — never in YAML.
 |---|---|
 | `gauntlet targets` | list configured targets + models (metadata only, no model loads) |
 | `gauntlet run` | sequence the work matrix and run batteries against live targets; `--suite quick\|medium\|full`; `--theme coding` (repeatable; default all); `--model` to pick models; resumable (`--resume <run-id>`); `--smoke` for a fast endpoint check; `--planner toc` opt-in |
-| `gauntlet themes` | list topic groups (coding, writing, summarization, …) |
+| `gauntlet themes` | list topic groups (coding, writing, summarization, cooking, …) |
 | `gauntlet orchestrate` | run every target: different machines at once, one model at a time on each; prints a compact summary table |
 | `gauntlet depth` | measure effective context via needle-at-depth retrieval (special battery) |
 | `gauntlet embed` | evaluate an embedding model by retrieval recall@k |

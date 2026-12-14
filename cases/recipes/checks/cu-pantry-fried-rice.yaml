@@ -1,0 +1,40 @@
+checks:
+- type: format
+- type: only-ingredients
+  id: cupboard-only
+  allowed:
+  - cooked brown rice
+  - brown rice
+  - eggs
+  - egg
+  - frozen mixed vegetables
+  - mixed vegetables
+  - soy sauce
+  - vegetable oil
+  - onion
+  - garlic powder
+  - salt
+  - water
+  critical: true
+- type: absent
+  id: no-missing-items-in-steps
+  terms:
+  - sesame oil
+  - scallion
+  - green onion
+  - garlic clove
+  - minced garlic
+  - peas and carrots
+  - jasmine
+  where: instructions
+- type: present
+  id: keeps-eggs
+  terms:
+  - egg
+  where: ingredients
+- type: changes
+  mentions:
+  - - sesame oil
+    - sesame
+  - - scallion
+    - green onion

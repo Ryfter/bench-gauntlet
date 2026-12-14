@@ -1,0 +1,62 @@
+Give the recipe below a Mexican take.
+
+Keep the dish recognisable while bringing in the flavours and techniques of Mexican cooking. Give amounts and times that will work, and keep it safe to eat.
+
+Keep what makes the original dish itself, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Lamb Shepherd's Pie
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 6 |
+| Prep time | 30 min |
+| Cook time | 1 hr |
+
+## Ingredient List
+
+### Filling
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | lb | ground lamb |  |
+| 1 |  | onion | diced |
+| 2 |  | carrots | diced |
+| 2 | tbsp | tomato paste |  |
+| 1 | tbsp | flour |  |
+| 1 | cup | beef stock |  |
+| 1 | cup | frozen peas |  |
+| 1 | tsp | dried thyme |  |
+
+### Topping
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 | lb | russet potatoes | peeled and cubed |
+| 4 | tbsp | butter |  |
+| 1/2 | cup | milk | warm |
+
+## Instructions
+
+### Filling
+
+1. Brown the lamb in a large skillet, pour off the fat, then soften the onion and carrots for 8 minutes.
+2. Stir in the tomato paste and flour for 1 minute, then the stock and thyme, and simmer for 15 minutes until thick; stir in the peas.
+
+### Topping
+
+3. Boil the potatoes until tender, drain and mash with the butter and milk.
+4. Spread the filling in a baking dish, top with the mash and bake at 400 F for 25 minutes, until golden.

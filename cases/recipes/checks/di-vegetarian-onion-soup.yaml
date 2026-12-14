@@ -1,0 +1,48 @@
+checks:
+- type: format
+- type: absent
+  id: no-meat-or-fish
+  terms:
+  - beef stock
+  - beef broth
+  - beef
+  - chicken stock
+  - chicken broth
+  - worcestershire
+  - anchovy
+  - anchovies
+  - consomme
+  allow:
+  - vegetarian worcestershire
+  - vegan worcestershire
+  - anchovy-free worcestershire
+  critical: true
+  why: ordinary Worcestershire sauce contains anchovies
+- type: present
+  id: veg-stock
+  terms:
+  - vegetable stock
+  - mushroom stock
+  - vegetable broth
+  - mushroom broth
+  where: ingredients
+- type: technique
+  id: keeps-caramelising
+  terms:
+  - deep brown
+  - caramel*
+  - brown*
+  with:
+  - onion*
+- type: time
+  id: caramelise-time
+  near:
+  - onion*
+  min: 30
+  max: 75
+- type: changes
+  mentions:
+  - - beef stock
+    - beef broth
+    - stock
+  - - worcestershire

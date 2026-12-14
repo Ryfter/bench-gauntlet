@@ -1,0 +1,60 @@
+id: cu-pantry-tomato-pasta
+dimension: cupboard
+tier: T2
+order: 1
+tight: true
+job:
+  pantry: [spaghetti, canned crushed tomatoes, onion, garlic, olive oil, salt, black pepper, dried oregano, sugar]
+original:
+  title: Penne with Fresh Basil Tomato Sauce
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 25 min}
+  ingredients:
+    - "12 | oz | penne | "
+    - "3 | tbsp | olive oil | "
+    - "1 | | shallot | minced"
+    - "3 | cloves | garlic | sliced"
+    - "1/4 | tsp | red pepper flakes | "
+    - "1/2 | cup | dry white wine | "
+    - "1 | can (28 oz) | San Marzano tomatoes | crushed by hand"
+    - "1 | tsp | salt | "
+    - "1/2 | cup | fresh basil | torn"
+    - "1/2 | cup | grated parmesan | "
+  steps:
+    - "Cook the penne in salted water until al dente."
+    - "Warm the oil and cook the shallot, garlic and pepper flakes for 3 minutes."
+    - "Add the wine and simmer for 2 minutes, then the tomatoes and salt, and simmer for 15 minutes."
+    - "Toss with the pasta, the basil and the parmesan."
+reference:
+  title: Spaghetti with Oregano Tomato Sauce
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 25 min}
+  ingredients:
+    - "12 | oz | spaghetti | "
+    - "3 | tbsp | olive oil | "
+    - "1/2 | | onion | minced"
+    - "3 | cloves | garlic | sliced"
+    - "1/4 | tsp | black pepper | "
+    - "1 | can (28 oz) | crushed tomatoes | "
+    - "1 | tsp | salt | "
+    - "1/2 | tsp | sugar | "
+    - "1 | tsp | dried oregano | "
+  steps:
+    - "Cook the spaghetti in salted water until al dente, saving 1/2 cup of the pasta water."
+    - "Warm the oil and cook the onion and garlic for 5 minutes."
+    - "Add the tomatoes, salt, sugar, oregano and pepper and simmer for 15 minutes; with no wine, the pinch of sugar balances the acidity."
+    - "Toss with the pasta, loosening with pasta water if needed."
+  changes:
+    - "Used spaghetti instead of penne and canned crushed tomatoes instead of San Marzano."
+    - "Used half an onion instead of the shallot, and black pepper instead of red pepper flakes."
+    - "Left out the wine and added 1/2 tsp sugar to balance the tomatoes."
+    - "Used dried oregano in the sauce instead of fresh basil at the end."
+    - "Left out the parmesan, which is not in the cupboard."
+wrong:
+  - ["| 1 | tsp | dried oregano |  |", "| 1 | tsp | dried oregano |  |\n| 1/4 | cup | grated parmesan | to serve |"]
+checks:
+  - {type: format}
+  - {type: only-ingredients, id: cupboard-only, allowed: [spaghetti, crushed tomatoes, tomatoes, onion, garlic, olive oil, salt, black pepper, pepper, dried oregano, oregano, sugar, water], critical: true, why: "nothing outside the cupboard"}
+  - {type: absent, id: no-missing-items-in-steps, terms: [basil, parmesan, wine, shallot, penne, red pepper flakes], where: instructions}
+  - {type: present, id: uses-spaghetti, terms: [spaghetti], where: ingredients}
+  - {type: changes, mentions: [[penne, spaghetti], [basil, oregano], [wine], [parmesan]]}

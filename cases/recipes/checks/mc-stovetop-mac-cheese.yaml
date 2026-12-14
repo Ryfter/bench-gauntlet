@@ -1,0 +1,47 @@
+checks:
+- type: format
+- type: absent
+  id: no-oven
+  terms:
+  - oven
+  - bake*
+  - baking dish
+  where: instructions
+- type: technique
+  id: toast-crumbs
+  terms:
+  - toast*
+  - crisp*
+  - brown*
+  with:
+  - panko
+  - crumb*
+- type: present
+  id: low-heat-egg
+  terms:
+  - low heat
+  - heat to low
+  - over low
+  - on low
+  where: instructions
+  why: the egg scrambles over high heat
+- type: present
+  id: keeps-egg
+  terms:
+  - egg
+  where: ingredients
+- type: time
+  id: crumb-time
+  near:
+  - skillet
+  - panko
+  min: 2
+  max: 8
+- type: changes
+  mentions:
+  - - oven
+    - bake*
+    - baking
+  - - panko
+    - crumb*
+    - topping

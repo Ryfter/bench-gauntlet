@@ -1,0 +1,44 @@
+checks:
+- type: format
+- type: temperature
+  id: oven-temp
+  near:
+  - oven
+  min: 300
+  max: 350
+- type: time
+  id: braise-time
+  near:
+  - oven
+  - brais*
+  min: 120
+  max: 210
+- type: present
+  id: covered
+  terms:
+  - cover*
+  - lid
+  where: instructions
+- type: amount
+  id: more-stock
+  terms:
+  - stock
+  - broth
+  between:
+  - 3
+  - 5
+  unit: cup
+  why: barley drinks the 2 cups and an oven boils off more than a slow cooker
+- type: technique
+  id: brown-beef
+  terms:
+  - brown*
+  - sear*
+  with:
+  - beef
+- type: changes
+  mentions:
+  - - stock
+    - broth
+    - liquid
+  - - oven

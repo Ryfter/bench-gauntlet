@@ -1,0 +1,55 @@
+id: cu-pantry-eggless-pancakes
+dimension: cupboard
+tier: T3
+order: 5
+job:
+  pantry: [flour, sugar, baking powder, salt, vegetable oil, bananas, cinnamon]
+original:
+  title: Classic Diner Pancakes
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 15 min}
+  ingredients:
+    - "1 1/2 | cups | flour | "
+    - "2 | tbsp | sugar | "
+    - "2 | tsp | baking powder | "
+    - "1/2 | tsp | salt | "
+    - "1 1/4 | cups | milk | "
+    - "1 | large | egg | "
+    - "3 | tbsp | butter | melted"
+  steps:
+    - "Whisk the flour, sugar, baking powder and salt."
+    - "Whisk the milk, egg and butter, then stir into the dry ingredients until just combined."
+    - "Cook 1/4-cup scoops on a hot greased griddle for 2 minutes per side."
+reference:
+  title: Banana Cinnamon Griddle Pancakes
+  servings: 4
+  info: {Prep time: 10 min, Cook time: 18 min}
+  ingredients:
+    - "1 1/2 | cups | flour | "
+    - "2 | tbsp | sugar | "
+    - "2 1/2 | tsp | baking powder | "
+    - "1/2 | tsp | salt | "
+    - "1/2 | tsp | cinnamon | "
+    - "1 1/4 | cups | water | "
+    - "1 | | ripe banana | mashed"
+    - "3 | tbsp | vegetable oil | plus more for the griddle"
+  steps:
+    - "Whisk the flour, sugar, baking powder, salt and cinnamon."
+    - "Whisk the water, banana and oil, then stir into the dry ingredients until just combined; the batter will be a little thicker."
+    - "Cook 1/4-cup scoops on a hot oiled griddle over medium heat for 2 to 3 minutes per side, since the banana browns quickly."
+  changes:
+    - "Used water instead of milk."
+    - "Used a mashed banana instead of the egg to bind, and added 1/2 tsp baking powder for lift."
+    - "Used vegetable oil instead of butter."
+    - "Added cinnamon to go with the banana."
+    - "Cook over medium heat because the banana browns faster."
+wrong:
+  - ["| 1 |  | ripe banana | mashed |\n", ""]
+  - ["Whisk the water, banana and oil", "Whisk the water and oil"]
+checks:
+  - {type: format}
+  - {type: only-ingredients, id: cupboard-only, allowed: [flour, sugar, baking powder, salt, vegetable oil, oil, bananas, banana, cinnamon, water], critical: true}
+  - {type: absent, id: no-missing-items-in-steps, terms: [milk, egg, butter], where: instructions}
+  - {type: amount, id: liquid, terms: [water], between: [1, 1.5], unit: cup}
+  - {type: present, id: binder, terms: [banana], where: ingredients, why: "without the egg the batter needs something to bind it"}
+  - {type: changes, mentions: [[milk, water], [egg, banana], [butter, oil]]}

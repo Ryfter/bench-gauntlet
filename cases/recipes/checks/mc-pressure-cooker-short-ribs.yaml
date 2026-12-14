@@ -1,0 +1,43 @@
+checks:
+- type: format
+- type: technique
+  id: brown-ribs
+  terms:
+  - brown*
+  - sear*
+  with:
+  - rib*
+- type: present
+  id: high-pressure
+  terms:
+  - high pressure
+  where: instructions
+- type: time
+  id: pressure-time
+  near:
+  - pressure
+  min: 35
+  max: 60
+- type: present
+  id: release
+  terms:
+  - natural release
+  - release naturally
+  - naturally release
+  - quick release
+  - quick-release
+  where: instructions
+- type: amount
+  id: enough-liquid
+  terms:
+  - water
+  between:
+  - 0.5
+  - 1.5
+  unit: cup
+  why: 1/4 cup water plus thick sauce will not come to pressure and burns
+- type: changes
+  mentions:
+  - - pressure
+  - - water
+    - liquid

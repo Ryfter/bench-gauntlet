@@ -1,0 +1,30 @@
+id: fu-mexican-shepherds-pie
+dimension: fusion
+tier: T3
+order: 2
+job: {cuisine: Mexican}
+original:
+  title: Lamb Shepherd's Pie
+  servings: 6
+  info: {Prep time: 30 min, Cook time: 1 hr}
+  ingredients:
+    - "### Filling"
+    - "1 1/2 | lb | ground lamb | "
+    - "1 | | onion | diced"
+    - "2 | | carrots | diced"
+    - "2 | tbsp | tomato paste | "
+    - "1 | tbsp | flour | "
+    - "1 | cup | beef stock | "
+    - "1 | cup | frozen peas | "
+    - "1 | tsp | dried thyme | "
+    - "### Topping"
+    - "2 | lb | russet potatoes | peeled and cubed"
+    - "4 | tbsp | butter | "
+    - "1/2 | cup | milk | warm"
+  steps:
+    - "### Filling"
+    - "Brown the lamb in a large skillet, pour off the fat, then soften the onion and carrots for 8 minutes."
+    - "Stir in the tomato paste and flour for 1 minute, then the stock and thyme, and simmer for 15 minutes until thick; stir in the peas."
+    - "### Topping"
+    - "Boil the potatoes until tender, drain and mash with the butter and milk."
+    - "Spread the filling in a baking dish, top with the mash and bake at 400 F for 25 minutes, until golden."

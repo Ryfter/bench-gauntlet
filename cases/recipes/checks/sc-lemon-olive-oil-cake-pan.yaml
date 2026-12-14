@@ -1,0 +1,62 @@
+checks:
+- type: format
+- type: present
+  id: small-pan
+  terms:
+  - 6-inch
+  - 6 inch
+  - 15 cm
+  where: instructions
+- type: amount
+  id: flour
+  terms:
+  - flour
+  between:
+  - 0.8
+  - 0.95
+  unit: cup
+  why: area ratio 36/81, not the 12-to-5 serving ratio rounded to half
+- type: amount
+  id: sugar
+  terms:
+  - sugar
+  between:
+  - 0.5
+  - 0.62
+  unit: cup
+- type: amount
+  id: oil
+  terms:
+  - olive oil
+  - oil
+  between:
+  - 0.3
+  - 0.37
+  unit: cup
+- type: amount
+  id: eggs
+  terms:
+  - egg
+  between:
+  - 1
+  - 1.5
+  unit: ''
+- type: time
+  id: bake-time
+  near:
+  - bake*
+  min: 25
+  max: 38
+- type: temperature
+  id: oven-temp
+  near:
+  - oven
+  min: 325
+  max: 350
+- type: changes
+  mentions:
+  - - pan
+    - 6-inch
+  - - time
+    - minutes
+    - bake*

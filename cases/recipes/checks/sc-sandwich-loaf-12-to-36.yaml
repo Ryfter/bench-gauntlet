@@ -1,0 +1,50 @@
+checks:
+- type: format
+- type: amount
+  id: flour
+  terms:
+  - flour
+  amount: 1500
+  unit: g
+  tolerance: 0.05
+- type: amount
+  id: yeast
+  terms:
+  - yeast
+  amount: 21
+  unit: g
+  tolerance: 0.1
+- type: amount
+  id: water
+  terms:
+  - water
+  amount: 960
+  unit: ml
+  tolerance: 0.05
+- type: amount
+  id: salt
+  terms:
+  - salt
+  amount: 30
+  unit: g
+  tolerance: 0.1
+- type: time
+  id: bake-time
+  near:
+  - bake*
+  min: 25
+  max: 40
+  why: three loaves bake side by side in the time of one
+- type: present
+  id: three-pans
+  terms:
+  - three
+  - 3 loaf
+  - 3 pans
+  - each loaf
+  where: instructions
+- type: changes
+  mentions:
+  - - loaves
+    - loaf
+    - pans

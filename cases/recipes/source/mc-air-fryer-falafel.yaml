@@ -1,0 +1,62 @@
+id: mc-air-fryer-falafel
+dimension: method-conversion
+tier: T2
+order: 6
+job: {method: air-fryer}
+original:
+  title: Herby Fried Falafel
+  servings: 4
+  info: {Prep time: 20 min plus overnight soak, Cook time: 15 min}
+  ingredients:
+    - "1 1/2 | cups | dried chickpeas | soaked overnight, drained"
+    - "1 | | small onion | quartered"
+    - "4 | cloves | garlic | "
+    - "1 | cup | parsley | packed"
+    - "1/2 | cup | cilantro | packed"
+    - "2 | tsp | ground cumin | "
+    - "1 | tsp | ground coriander | "
+    - "1 | tsp | salt | "
+    - "1 | tsp | baking powder | "
+    - "2 | tbsp | chickpea flour | "
+    - "4 | cups | vegetable oil | for deep frying"
+  steps:
+    - "Pulse the chickpeas, onion, garlic, herbs and spices in a food processor until finely chopped but not a paste."
+    - "Stir in the salt, baking powder and chickpea flour and chill for 30 minutes."
+    - "Shape into 16 balls and flatten slightly."
+    - "Heat the oil to 350 F in a deep pot and deep-fry the falafel in batches for 3 to 4 minutes, until deep brown."
+reference:
+  title: Air Fryer Herby Falafel
+  servings: 4
+  info: {Prep time: 20 min plus overnight soak, Cook time: 28 min in two batches}
+  ingredients:
+    - "1 1/2 | cups | dried chickpeas | soaked overnight, drained"
+    - "1 | | small onion | quartered"
+    - "4 | cloves | garlic | "
+    - "1 | cup | parsley | packed"
+    - "1/2 | cup | cilantro | packed"
+    - "2 | tsp | ground cumin | "
+    - "1 | tsp | ground coriander | "
+    - "1 | tsp | salt | "
+    - "1 | tsp | baking powder | "
+    - "2 | tbsp | chickpea flour | "
+    - "1 | tbsp | vegetable oil | for brushing"
+  steps:
+    - "Pulse the chickpeas, onion, garlic, herbs and spices in a food processor until finely chopped but not a paste."
+    - "Stir in the salt, baking powder and chickpea flour and chill for 30 minutes."
+    - "Shape into 16 balls and flatten them into thick patties so they cook through."
+    - "Heat the air fryer to 375 F. Brush the patties with the oil and air fry in a single layer, in batches, for 12 to 14 minutes, turning halfway, until deep golden."
+  changes:
+    - "Air fried at 375 F for 12 to 14 minutes instead of deep-frying in oil at 350 F."
+    - "Cut the oil from 4 cups to 1 tbsp, brushed on."
+    - "Flattened the balls into patties so the centres cook through."
+wrong:
+  - ["| 1 | tbsp | vegetable oil | for brushing |", "| 1/2 | cup | vegetable oil | for brushing |"]
+checks:
+  - {type: format}
+  - {type: amount, id: little-oil, terms: [oil], between: [0.5, 3], unit: tbsp}
+  - {type: absent, id: no-deep-frying, terms: ["deep fry", "deep fried", "deep-fried"], where: instructions}
+  - {type: temperature, id: air-fryer-temp, near: [air fryer], min: 350, max: 400}
+  - {type: time, id: air-fry-time, near: [air fry], min: 8, max: 20}
+  - {type: technique, id: turn-halfway, terms: ["turn*", "flip*", "shak*"]}
+  - {type: technique, id: keeps-chilling, terms: ["chill*", "refrigerat*"]}
+  - {type: changes, mentions: [[oil], ["air fry", air fryer]]}

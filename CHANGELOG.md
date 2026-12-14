@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+### Recipe battery
+- **`recipes`**: 50 invented recipes, each given one kitchen job: method conversion (14, across
+  slow cooker, pressure cooker, air fryer, grill, oven, stovetop, sous vide), scaling (8),
+  substitution (8), cupboard (5), altitude (5), dietary (5) and fusion (5). Prompts use the
+  recipe app's reply format. Theme `cooking` (aliases `recipes`, `recipe`, `kitchen`).
+- **`recipe-checks`** scorer (`gauntlet/scoring/recipe.py`): the weighted fraction of a small
+  per-case checks file. A failed `critical` check (food safety, allergen, forbidden ingredient)
+  forces 0; passed means >= 0.8 with no critical failure. Negation-aware ingredient matching,
+  amounts in any equivalent unit, F or C. Failure modes `missed_checks`, `critical_failure`,
+  `no_recipe` and `harness_error`; a broken checks file is `unscored`. Fusion is judge-scored.
+- Every deterministic case has a reference reply scoring exactly 1.0 and a subtly wrong one
+  scoring below it, generated from `cases/recipes/source/` by `scripts/gen_recipes.py` and
+  enforced by `tests/test_recipe_battery.py`, which also proves no check reaches a prompt.
+  Grading criteria per job: `cases/recipes/GRADING.md`.
+- **Tight-prompt twins**: 20 cases also run under a constrained prompt for small models
+  (`cases/recipes/tight-prompt-template.txt`, arm `prompt_scaffolded`) with identical checks.
+  New optional `pair` field on cases and results: suites keep twins together, and instruction
+  deltas compare them pair by pair instead of across a whole dimension.
+- Suite sizes: quick 27 (unchanged; recipes takes none), medium 103 (12 recipe cases), full 289
+  (all 70 recipe cases). Judge cases: 15 in medium, 33 in full.
+- The runner's prompt-leak guard now covers `recipe-checks` checks files as well as code-exec
+  hidden tests.
+
 ## v0.7.0 — 2026-12-13
 
 ### Timing and Windows

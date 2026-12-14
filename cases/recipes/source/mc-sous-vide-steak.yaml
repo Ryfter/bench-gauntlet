@@ -1,0 +1,48 @@
+id: mc-sous-vide-steak
+dimension: method-conversion
+tier: T2
+order: 14
+job: {method: sous-vide}
+original:
+  title: Pan-Seared Strip Steak with Peppercorn Sauce
+  servings: 2
+  info: {Prep time: 10 min, Cook time: 20 min}
+  ingredients:
+    - "2 | | strip steaks | 1 1/2 inches thick"
+    - "1 | tsp | salt | "
+    - "1 | tbsp | black peppercorns | coarsely crushed"
+    - "1 | tbsp | vegetable oil | "
+    - "1 | tbsp | butter | "
+    - "1 | | shallot | minced"
+    - "1/4 | cup | brandy | "
+    - "1/2 | cup | beef stock | "
+    - "1/4 | cup | heavy cream | "
+  steps:
+    - "Season the steaks with the salt and press the peppercorns into both sides."
+    - "Sear in the oil in a heavy skillet over high heat for 4 to 5 minutes per side for medium-rare, then rest on a plate."
+    - "Lower the heat, melt the butter and soften the shallot, then deglaze with the brandy, scraping up the browned bits."
+    - "Add the stock and cream and simmer until it coats a spoon, about 4 minutes."
+reference:
+  title: Sous Vide Strip Steak with Peppercorn Sauce
+  servings: 2
+  info: {Prep time: 10 min, Cook time: 2 hr 10 min}
+  ingredients: same
+  steps:
+    - "Heat a water bath to 131 F for medium-rare."
+    - "Season the steaks with the salt, seal them in bags and cook in the water bath for 1 1/2 to 2 hours."
+    - "Pat the steaks dry, press the peppercorns into both sides and sear in the oil in a very hot skillet for 45 seconds per side, then set aside."
+    - "Lower the heat, melt the butter and soften the shallot, then deglaze with the brandy, scraping up the browned bits."
+    - "Add the stock and cream and simmer until it coats a spoon, about 4 minutes."
+  changes:
+    - "Cooked the steaks in a 131 F water bath for 1 1/2 to 2 hours, then seared them briefly."
+    - "Pressed on the peppercorns after the bath so they toast in the sear."
+wrong:
+  - ["then deglaze with the brandy, scraping up the browned bits.", "then add the brandy."]
+checks:
+  - {type: format}
+  - {type: temperature, id: bath-temp, near: [bath], min: 125, max: 140}
+  - {type: time, id: bath-time, near: [bath], min: 60, max: 240}
+  - {type: technique, id: sear-after, terms: ["sear*"], with: ["steak*", skillet]}
+  - {type: technique, id: keeps-pan-sauce, terms: ["deglaz*", "scrap*"]}
+  - {type: present, id: bagged, terms: ["bag*", "seal*"], where: instructions}
+  - {type: changes, mentions: [[sous vide, bath]]}

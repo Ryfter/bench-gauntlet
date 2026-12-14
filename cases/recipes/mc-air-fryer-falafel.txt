@@ -1,0 +1,52 @@
+Convert the recipe below for an Air fryer.
+
+Adjust cooking times, temperatures, liquid amounts, and the order of steps as needed for the Air fryer.
+
+Give the air fryer temperature and time (usually about 25 F lower than an oven), cook in a single layer and in batches if needed, shake or turn halfway, and note target safe internal temperatures for any meat.
+
+Keep every ingredient and amount unless the new method truly needs a change, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Herby Fried Falafel
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 4 |
+| Prep time | 20 min plus overnight soak |
+| Cook time | 15 min |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 1 1/2 | cups | dried chickpeas | soaked overnight, drained |
+| 1 |  | small onion | quartered |
+| 4 | cloves | garlic |  |
+| 1 | cup | parsley | packed |
+| 1/2 | cup | cilantro | packed |
+| 2 | tsp | ground cumin |  |
+| 1 | tsp | ground coriander |  |
+| 1 | tsp | salt |  |
+| 1 | tsp | baking powder |  |
+| 2 | tbsp | chickpea flour |  |
+| 4 | cups | vegetable oil | for deep frying |
+
+## Instructions
+
+1. Pulse the chickpeas, onion, garlic, herbs and spices in a food processor until finely chopped but not a paste.
+2. Stir in the salt, baking powder and chickpea flour and chill for 30 minutes.
+3. Shape into 16 balls and flatten slightly.
+4. Heat the oil to 350 F in a deep pot and deep-fry the falafel in batches for 3 to 4 minutes, until deep brown.

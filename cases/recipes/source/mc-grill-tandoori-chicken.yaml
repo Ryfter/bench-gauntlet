@@ -1,0 +1,48 @@
+id: mc-grill-tandoori-chicken
+dimension: method-conversion
+tier: T2
+order: 7
+tight: true
+job: {method: grill}
+original:
+  title: Oven Tandoori Chicken Thighs
+  servings: 4
+  info: {Prep time: 15 min plus 4 hr marinating, Cook time: 35 min}
+  ingredients:
+    - "2 | lb | bone-in chicken thighs | skin removed, slashed"
+    - "1 | cup | plain yogurt | "
+    - "2 | tbsp | lemon juice | "
+    - "4 | cloves | garlic | grated"
+    - "1 | tbsp | fresh ginger | grated"
+    - "2 | tsp | garam masala | "
+    - "2 | tsp | paprika | "
+    - "1 | tsp | ground turmeric | "
+    - "1 | tsp | salt | "
+    - "1 | tbsp | vegetable oil | "
+  steps:
+    - "Mix the yogurt, lemon juice, garlic, ginger, spices and salt, coat the chicken and marinate in the fridge for at least 4 hours."
+    - "Heat the oven to 425 F and set a rack over a foil-lined baking sheet."
+    - "Lay the chicken on the rack, brush with the oil and roast for 35 minutes, until charred at the edges."
+reference:
+  title: Grilled Tandoori Chicken Thighs
+  servings: 4
+  info: {Prep time: 15 min plus 4 hr marinating, Cook time: 30 min}
+  ingredients: same
+  steps:
+    - "Mix the yogurt, lemon juice, garlic, ginger, spices and salt, coat the chicken and marinate in the fridge for at least 4 hours."
+    - "Set up the grill for two-zone cooking, one side on medium-high direct heat and the other side off, then clean and oil the grates."
+    - "Brush the chicken with the oil and sear it over direct heat for 3 to 4 minutes per side, moving it away from any flare-ups."
+    - "Move the chicken to the indirect side, close the lid and cook for 20 to 25 minutes, until the thickest part reads 165 F, ideally 175 F for thighs."
+  changes:
+    - "Grilled over two zones instead of roasting at 425 F: seared over direct heat, then finished over indirect heat with the lid closed."
+    - "Oiled the grates so the yogurt coating does not stick."
+wrong:
+  - ["reads 165 F, ideally 175 F for thighs", "reads 155 F"]
+checks:
+  - {type: format}
+  - {type: technique, id: keeps-marinade, terms: ["marinat*"], notes_ok: false}
+  - {type: present, id: heat-zones, terms: ["direct heat", "indirect heat", "indirect side", "two-zone", "indirect"], where: instructions}
+  - {type: temperature, id: chicken-165, near: [reads, internal, thermometer, thickest], min: 165, max: 185, critical: true, why: "poultry is safe at 165 F"}
+  - {type: time, id: per-side, near: [side], min: 2, max: 8}
+  - {type: technique, id: oil-grates, terms: ["oil*", "grease*"], with: ["grate*", "grill"]}
+  - {type: changes, mentions: [["grill*"], [direct, indirect, zone]]}

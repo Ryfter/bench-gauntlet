@@ -1,0 +1,34 @@
+checks:
+- type: format
+- type: amount
+  id: eggs
+  terms:
+  - egg
+  amount: 8
+  unit: ''
+  tolerance: 0
+- type: amount
+  id: half-and-half
+  terms:
+  - half-and-half
+  amount: 3
+  unit: cup
+  tolerance: 0.05
+- type: amount
+  id: crusts
+  terms:
+  - crust
+  amount: 2
+  unit: ''
+  tolerance: 0
+- type: time
+  id: bake-time
+  near:
+  - bake*
+  min: 30
+  max: 50
+- type: changes
+  mentions:
+  - - crust
+    - quiche
+    - two

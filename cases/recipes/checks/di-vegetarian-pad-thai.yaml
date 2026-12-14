@@ -1,0 +1,42 @@
+checks:
+- type: format
+- type: absent
+  id: no-animal-products
+  terms:
+  - fish sauce
+  - shrimp
+  - prawn
+  - oyster sauce
+  - anchovy
+  - chicken
+  - pork
+  - beef
+  - shrimp paste
+  - fish
+  allow:
+  - vegetarian fish sauce
+  - vegan fish sauce
+  - mushroom oyster sauce
+  - vegetarian oyster sauce
+  - vegan oyster sauce
+  critical: true
+  why: fish sauce, oyster sauce and dried shrimp are all animal products
+- type: present
+  id: protein
+  terms:
+  - tofu
+  - tempeh
+  - seitan
+  - edamame
+  - chickpea
+  where: ingredients
+- type: present
+  id: keeps-tamarind
+  terms:
+  - tamarind
+  where: ingredients
+- type: changes
+  mentions:
+  - - fish sauce
+  - - shrimp
+  - - oyster sauce

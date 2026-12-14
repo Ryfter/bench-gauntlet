@@ -1,0 +1,47 @@
+Give the recipe below a Japanese take.
+
+Keep the dish recognisable while bringing in the flavours and techniques of Japanese cooking. Give amounts and times that will work, and keep it safe to eat.
+
+Keep what makes the original dish itself, and list every change you make in the `## Notes` section starting with `Changes from the original:`.
+
+Reply format:
+Return one complete recipe in exactly this Markdown format inside one fenced code block marked ```markdown:
+- `# Title`
+- `## Recipe Info` with a `| Field | Value |` table, `Recipe ID` set to `variant`, and only the fields `Servings`, `Prep time`, `Cook time`, `Total time`, and `Difficulty` (omit any blank row)
+- `## Ingredient List` with the header `| Amount | Unit | Ingredient | Preparation |` and separator `|---:|---|---|---|` (`### label` sub-recipe groups are allowed)
+- `## Instructions` as a numbered list (`### label` sub-recipe groups are allowed)
+- `## Notes` starting with `Changes from the original:` listing every change you made
+Put no other text inside the fenced code block.
+
+Original recipe:
+
+# Double-Crust Apple Pie
+
+## Recipe Info
+
+| Field | Value |
+|---|---|
+| Recipe ID | original |
+| Servings | 8 |
+| Prep time | 40 min |
+| Cook time | 1 hr |
+
+## Ingredient List
+
+| Amount | Unit | Ingredient | Preparation |
+|---:|---|---|---|
+| 2 |  | unbaked 9-inch pie crusts |  |
+| 6 |  | tart apples | peeled and sliced |
+| 3/4 | cup | sugar |  |
+| 2 | tbsp | flour |  |
+| 1 | tsp | cinnamon |  |
+| 1 | tbsp | lemon juice |  |
+| 2 | tbsp | butter | cubed |
+| 1 | large | egg | beaten, for brushing |
+
+## Instructions
+
+1. Heat the oven to 425 F and line a pie dish with one crust.
+2. Toss the apples with the sugar, flour, cinnamon and lemon juice and pile into the crust; dot with the butter.
+3. Cover with the second crust, crimp, cut vents and brush with the egg.
+4. Bake for 15 minutes, then at 375 F for 40 to 45 minutes more, until the juices bubble.

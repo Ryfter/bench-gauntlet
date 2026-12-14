@@ -1,0 +1,60 @@
+id: cu-pantry-banana-bread
+dimension: cupboard
+tier: T4
+order: 3
+tight: true
+job:
+  pantry: [flour, baking powder, salt, vegetable oil, white sugar, eggs, bananas, cinnamon, milk]
+original:
+  title: Brown Butter Walnut Banana Bread
+  servings: 10
+  info: {Prep time: 15 min, Cook time: 1 hr}
+  ingredients:
+    - "1 3/4 | cups | flour | "
+    - "1 | tsp | baking soda | "
+    - "1/2 | tsp | salt | "
+    - "1/2 | cup | butter | melted"
+    - "3/4 | cup | brown sugar | packed"
+    - "2 | large | eggs | "
+    - "3 | | ripe bananas | mashed"
+    - "1 | tsp | vanilla extract | "
+    - "3/4 | cup | walnuts | chopped"
+  steps:
+    - "Heat the oven to 350 F and grease a 9x5-inch loaf pan."
+    - "Whisk the flour, baking soda and salt."
+    - "Whisk the butter, brown sugar, eggs, bananas and vanilla, then fold in the dry ingredients and the walnuts."
+    - "Bake for 55 to 65 minutes, until a skewer comes out clean, and cool for 15 minutes in the pan."
+reference:
+  title: Cinnamon Banana Bread
+  servings: 10
+  info: {Prep time: 15 min, Cook time: 1 hr}
+  ingredients:
+    - "1 3/4 | cups | flour | "
+    - "1 | tbsp | baking powder | "
+    - "1/2 | tsp | salt | "
+    - "1 | tsp | cinnamon | "
+    - "1/3 | cup | vegetable oil | plus a little for the pan"
+    - "3/4 | cup | white sugar | "
+    - "2 | large | eggs | "
+    - "3 | | ripe bananas | mashed"
+  steps:
+    - "Heat the oven to 350 F and grease a 9x5-inch loaf pan with a little of the oil."
+    - "Whisk the flour, baking powder, salt and cinnamon."
+    - "Whisk the oil, sugar, eggs and bananas, then fold in the dry ingredients."
+    - "Bake for 55 to 65 minutes, until a skewer comes out clean, and cool for 15 minutes in the pan."
+  changes:
+    - "Used 1 tbsp baking powder instead of 1 tsp baking soda; powder is about a third as strong, so it takes three times as much."
+    - "Used 1/3 cup vegetable oil instead of 1/2 cup butter, since butter is partly water."
+    - "Used white sugar instead of brown sugar."
+    - "Used cinnamon for flavour in place of the vanilla."
+    - "Left out the walnuts."
+wrong:
+  - ["| 1 | tbsp | baking powder |", "| 1 | tsp | baking powder |"]
+checks:
+  - {type: format}
+  - {type: only-ingredients, id: cupboard-only, allowed: [flour, baking powder, salt, vegetable oil, oil, white sugar, sugar, eggs, egg, bananas, banana, cinnamon, milk, water], critical: true}
+  - {type: amount, id: baking-powder-amount, terms: [baking powder], between: [2, 4], unit: tsp, why: "baking powder is roughly a third as strong as soda; 1 for 1 gives a dense loaf"}
+  - {type: amount, id: oil-amount, terms: [oil], between: [0.3, 0.5], unit: cup}
+  - {type: absent, id: no-missing-items-in-steps, terms: [walnut, vanilla, butter, brown sugar, baking soda], where: instructions}
+  - {type: temperature, id: oven-temp, near: [oven], min: 325, max: 350}
+  - {type: changes, mentions: [[baking soda, baking powder], [butter, oil], [walnut]]}
