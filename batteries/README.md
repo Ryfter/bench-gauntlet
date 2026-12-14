@@ -1,7 +1,7 @@
 # Batteries — authoring guide
 
 A **battery** is one capability's test suite: a `batteries/<capability>.yaml` file
-plus its prompt/schema files under `cases/<capability>/`. `gauntlet run` loads
+plus its prompt/schema files under `cases/<capability>/`. `llm-bench-local run` loads
 every `batteries/*.yaml`; a battery runs against a load profile only when the
 profile's context >= the battery's `context_floor`.
 
@@ -44,7 +44,7 @@ silently 0 — a scorecard must not overstate confidence).
 `compilable-code` only checks that output parses — garbage that compiles scores 1.0.
 `code-exec` checks **correctness**: the model's code is executed in an isolated
 subprocess (fresh process, own process group, wall-clock timeout, scratch tempdir
-cwd, minimal env — see `gauntlet/scoring/execute.py`) against a hidden,
+cwd, minimal env — see `llm_bench_local/scoring/execute.py`) against a hidden,
 maintainer-authored assert suite. Score is the fraction of hidden asserts passed;
 `passed` requires all of them.
 
@@ -160,7 +160,7 @@ easy → hard.
 
 ### Surface-form constraints
 
-`gauntlet/scoring/constraints.py` checks declared constraints against the
+`llm_bench_local/scoring/constraints.py` checks declared constraints against the
 candidate's AST (`no-imports`, `single-expression`, `must-use-generator`,
 `no-sorted`, `no-loops`, `no-recursion`, `no-global-state`, …). Violations are
 reported *separately* from correctness so "solved it but ignored the
@@ -169,7 +169,7 @@ instruction" is never conflated with "could not solve it".
 ### `recipe-checks`: deterministic scoring for recipe rewrites
 
 The `recipes` battery asks a model to do one kitchen job on an invented recipe and
-reply in a fixed Markdown shape. `gauntlet/scoring/recipe.py` reads the reply (one
+reply in a fixed Markdown shape. `llm_bench_local/scoring/recipe.py` reads the reply (one
 recipe, an ingredient table, numbered steps, `## Notes` starting with
 `Changes from the original:`) and runs the case's hidden checks file:
 
@@ -217,22 +217,22 @@ identical checks. Twins share a `pair` id, so suites keep them together and the
 scorecard's **Instruction styles** table compares them pair by pair within each job
 (cases without a twin never enter that comparison).
 
-## Special batteries (own commands, not `gauntlet run`)
+## Special batteries (own commands, not `llm-bench-local run`)
 
 These don't fit the per-case scoring flow, so each has a dedicated command that
 fills its own scorecard section:
 
-- **context-depth:** `gauntlet depth --target T --model M --max-context N` —
+- **context-depth:** `llm-bench-local depth --target T --model M --max-context N` —
   needle-at-depth retrieval across context lengths, fills `context_depth[]`
   (`advertised` vs `effective_90pct`).
-- **embed:** `gauntlet embed --target T --model M --corpus cases/embed/corpus.yaml` —
+- **embed:** `llm-bench-local embed --target T --model M --corpus cases/embed/corpus.yaml` —
   retrieval recall@k over a small corpus, emits an `embed` cell. The corpus YAML
   has keys `corpus[]`, `queries[]`, and `relevant[]` (the index of each query's
   correct doc).
 
 ## Run sizes
 
-`gauntlet run --suite quick|medium|full` (also on `orchestrate`). Default is `full`.
+`llm-bench-local run --suite quick|medium|full` (also on `orchestrate`). Default is `full`.
 
 | Suite | Cases | What it holds | Use it for |
 |---|---|---|---|
@@ -241,7 +241,7 @@ fills its own scorecard section:
 | `full` | 289 | everything | the scorecard a router should trust |
 
 Counts are per model, for the shipped batteries. Each smaller suite is a subset of
-the next, sampled evenly across tiers and dimensions (`gauntlet/suites.py`), and
+the next, sampled evenly across tiers and dimensions (`llm_bench_local/suites.py`), and
 `prompt-lab` tasks keep all three wrappers. The scorecard records its suite;
 scores from different suites are not directly comparable, and `--resume` refuses
 to change suite. `--smoke` is different: 2 cases that only prove the endpoint works.
@@ -255,7 +255,7 @@ different family on the same target; without one they are `unscored`.
 
 ## Themed runs
 
-`gauntlet run --theme coding` runs one topic instead of every battery, and
+`llm-bench-local run --theme coding` runs one topic instead of every battery, and
 combines with `--suite`.
 Repeat `--theme` to union topics; `--model` still selects models. Default is `all`.
 
@@ -271,7 +271,7 @@ Repeat `--theme` to union topics; `--model` still selects models. Default is `al
 | `cooking` | recipes |
 | `all` | every `batteries/*.yaml` |
 
-`gauntlet themes` prints the same list. The scorecard names a champion per theme.
+`llm-bench-local themes` prints the same list. The scorecard names a champion per theme.
 
 ## Prompt lab (instruction-style deltas)
 
@@ -301,7 +301,7 @@ Regenerate the files with `python scripts/gen_prompt_jobs.py`.
 
 ## Seeded set
 
-`gauntlet run` loads every `batteries/*.yaml`. The job mix:
+`llm-bench-local run` loads every `batteries/*.yaml`. The job mix:
 
 | Battery | What it measures | Scoring |
 |---|---|---|
@@ -320,4 +320,4 @@ Regenerate the files with `python scripts/gen_prompt_jobs.py`.
 | `prompt-lab` | Same task, three instruction wrappers | exact / json-schema / conventional-commit |
 | `recipes` | 50 invented recipes, seven kitchen jobs; 20 with a tight-prompt twin | `recipe-checks` / judge (fusion) |
 
-Special commands (not `gauntlet run`): **context-depth**, **embed**.
+Special commands (not `llm-bench-local run`): **context-depth**, **embed**.

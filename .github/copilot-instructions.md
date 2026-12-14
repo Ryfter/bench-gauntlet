@@ -1,4 +1,4 @@
-# bench-gauntlet — agent guide
+# llm-bench-local — agent guide
 
 This is a **standalone** app: it autonomously benchmarks local LLMs and emits a
 scorecard. Routers consume its scorecard, but it has **no
