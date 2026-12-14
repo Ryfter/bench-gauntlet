@@ -173,7 +173,7 @@ def run_overlay(status_path: str | Path = DEFAULT_STATUS_PATH) -> None:
     """Show the lamp until it is closed. Blocks; run it in its own process."""
     import tkinter as tk
 
-    # Last line of defence. `gauntlet run` checks before spawning, but a
+    # Last line of defence. `llm-bench-local run` checks before spawning, but a
     # SIGKILLed run leaves its lamp behind, so the check has to hold here too --
     # a borderless window has no title bar, and a stacked one is invisible.
     peer = existing_overlay_pid()
@@ -182,7 +182,7 @@ def run_overlay(status_path: str | Path = DEFAULT_STATUS_PATH) -> None:
 
     claim_overlay_lock()
     root = tk.Tk()
-    root.title("Gauntlet")
+    root.title("llm-bench-local")
     root.overrideredirect(True)      # no title bar — it is a lamp, not a window
     root.attributes("-topmost", True)
     try:

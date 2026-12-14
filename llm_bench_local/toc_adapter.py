@@ -1,4 +1,4 @@
-"""Map Gauntlet config/sequencer types onto the pure ToC scheduler.
+"""Map llm-bench-local config/sequencer types onto the pure ToC scheduler.
 
 Pure — no HTTP. Cells keep their configured-box affinity so placement cannot
 send a model to a target that does not host it. Cross-box reassignment waits

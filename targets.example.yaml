@@ -1,4 +1,4 @@
-# Gauntlet targets — copy to targets.yaml (gitignored) and adjust.
+# llm-bench-local targets — copy to targets.yaml (gitignored) and adjust.
 # A target only needs an OpenAI-compatible endpoint; `enrich` adapters add
 # metadata (context, quant, reasoning flag) when the server exposes them.
 #

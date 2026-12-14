@@ -143,7 +143,7 @@ def render_html(
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Gauntlet scorecard — {html.escape(run.id)}</title>
+<title>llm-bench-local scorecard — {html.escape(run.id)}</title>
 <style>
   :root {{
     --bg: #0f1419;
@@ -213,8 +213,8 @@ def render_html(
 </style>
 </head>
 <body>
-<h1>Gauntlet scorecard</h1>
-<p class="meta">run <strong>{html.escape(run.id)}</strong> · {html.escape(run.date)} · gauntlet {html.escape(run.gauntlet_version)}</p>
+<h1>llm-bench-local scorecard</h1>
+<p class="meta">run <strong>{html.escape(run.id)}</strong> · {html.escape(run.date)} · llm-bench-local {html.escape(run.gauntlet_version)}</p>
 
 <h2>My local stack — hardware winners</h2>
 <p class="hint">Best measured <code>model @ context</code> per capability on your hardware (by quality).</p>
@@ -297,10 +297,10 @@ def render_html(
   Offline report — no external network. Local inference has no per-token fee; cloud and power figures are editable estimates.
 </footer>
 
-<script type="application/json" id="gauntlet-data">{embed_json}</script>
+<script type="application/json" id="bench-data">{embed_json}</script>
 <script>
 (function () {{
-  const DATA = JSON.parse(document.getElementById('gauntlet-data').textContent);
+  const DATA = JSON.parse(document.getElementById('bench-data').textContent);
   const cells = DATA.cells || [];
   const pricing = DATA.pricing || {{}};
   const frontierSel = document.getElementById('frontier-select');

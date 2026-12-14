@@ -716,7 +716,7 @@ def _cleanup_stale_sandboxes() -> None:
     root = Path(tempfile.gettempdir())
     now = time.time()
     try:
-        entries = list(root.glob("gauntlet-codeexec-*"))
+        entries = list(root.glob("llm-bench-local-codeexec-*"))
     except OSError:
         return
     for path in entries:
@@ -767,7 +767,7 @@ def code_execution_match(output: str, tests_path: str | Path,
                                 failure_mode="no_code_emitted")
 
     _cleanup_stale_sandboxes()
-    with tempfile.TemporaryDirectory(prefix="gauntlet-codeexec-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="llm-bench-local-codeexec-") as tmp:
         tmp_path = Path(tmp)
         (tmp_path / "candidate.py").write_text(candidate_src, encoding="utf-8")
         (tmp_path / "hidden_tests.py").write_text(hidden_src, encoding="utf-8")

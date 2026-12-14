@@ -12,7 +12,7 @@ app = typer.Typer(help="A gauntlet of trials for local models.")
 
 @app.callback()
 def main() -> None:
-    """Gauntlet — empirically rate local models per job, at what resource cost."""
+    """llm-bench-local — empirically rate local models per job, at what resource cost."""
     # Reports use Unicode (em-dash for unscored cells); keep console output from
     # garbling on legacy Windows code pages. Guarded — no-op if unsupported.
     for stream in (sys.stdout, sys.stderr):
@@ -24,14 +24,14 @@ def main() -> None:
 
 @app.command("themes")
 def themes_cmd() -> None:
-    """List named benchmark suites (`gauntlet run --theme coding`)."""
+    """List named benchmark suites (`llm-bench-local run --theme coding`)."""
     from llm_bench_local.themes import format_theme_list
     typer.echo(format_theme_list())
 
 
 @app.command()
 def version() -> None:
-    """Print the Gauntlet version."""
+    """Print the llm-bench-local version."""
     from llm_bench_local import __version__
 
     typer.echo(__version__)
@@ -93,7 +93,7 @@ def report(
 
 @app.command()
 def status() -> None:
-    """Is Gauntlet using the GPU right now? Also shows what is resident in VRAM.
+    """Is llm-bench-local using the GPU right now? Also shows what is resident in VRAM.
 
     Exists so the answer to "why is my machine loud?" never requires reading a
     log file or hunting for a process.
@@ -103,16 +103,16 @@ def status() -> None:
 
     st = read_status(DEFAULT_STATUS_PATH)
     if st is None:
-        typer.echo("Gauntlet: idle — no run in progress.")
+        typer.echo("llm-bench-local: idle — no run in progress.")
     elif not st.is_alive:
-        typer.echo(f"Gauntlet: idle — run {st.run_id} left a stale marker "
+        typer.echo(f"llm-bench-local: idle — run {st.run_id} left a stale marker "
                    f"(pid {st.pid} is gone; it was killed or crashed).")
         typer.echo(f"  last seen: {st.updated_at}  "
                    f"cells: {st.cells_done}/{st.cells_total or '?'}")
-        typer.echo(f"  resume with: gauntlet run --resume {st.run_id}")
+        typer.echo(f"  resume with: llm-bench-local run --resume {st.run_id}")
     else:
         pct = "" if st.progress is None else f" ({st.progress * 100:.0f}%)"
-        typer.echo(f"Gauntlet: RUNNING — run {st.run_id} (pid {st.pid})")
+        typer.echo(f"llm-bench-local: RUNNING — run {st.run_id} (pid {st.pid})")
         typer.echo(f"  started: {st.started_at}   updated: {st.updated_at}")
         typer.echo(f"  cells:   {st.cells_done}/{st.cells_total or '?'}{pct}")
         if st.model:
@@ -150,7 +150,7 @@ def status() -> None:
             models = ", ".join(groups[device])
             note = "" if vram.is_local_device(device) else " (other box — not this run)"
             typer.echo(f"  {device}: {models}{note}")
-        typer.echo("  (Gauntlet frees only the models it loaded on this box; "
+        typer.echo("  (llm-bench-local frees only the models it loaded on this box; "
                    "remote linked instances are never touched.)")
 
 
@@ -215,7 +215,7 @@ def overlay() -> None:
         run_overlay()
     except ImportError:
         typer.echo("The overlay needs tkinter, which this Python was built "
-                   "without. `gauntlet status` gives the same information.")
+                   "without. `llm-bench-local status` gives the same information.")
         raise typer.Exit(code=1) from None
 
 
@@ -363,7 +363,7 @@ def run(
         f"Starting run {rid}: {mode}. Suite: {suite_id}. Themes: {', '.join(theme_ids)} "
         f"({', '.join(b.capability for b in bats)}). This holds the GPU at "
         f"sustained load until it finishes. Check progress from another shell "
-        f"with `gauntlet status`; the card is released at the end."
+        f"with `llm-bench-local status`; the card is released at the end."
     )
 
     lamp = _spawn_overlay() if overlay else None
@@ -527,7 +527,7 @@ def orchestrate(
     share: bool = typer.Option(False, "--share", help="Drop hostname labels in the scorecard"),
     themes: list[str] = typer.Option(
         None, "--theme",
-        help="Named suite (repeatable; default all). See `gauntlet themes`.",
+        help="Named suite (repeatable; default all). See `llm-bench-local themes`.",
     ),
     suite: str = typer.Option("full", "--suite", help="Run size: quick, medium, full"),
 ) -> None:

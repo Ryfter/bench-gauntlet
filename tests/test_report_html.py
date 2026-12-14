@@ -38,7 +38,7 @@ def test_html_includes_champions_and_calculator():
     assert "<!DOCTYPE html>" in html
     assert "hardware winners" in html.lower()
     assert "Monthly local vs cloud" in html
-    assert "gauntlet-data" in html
+    assert "bench-data" in html
     assert "gemma3:1b" in html
     assert "function recalc" in html
     assert "cdn" not in html.lower() or "no external" in html.lower()
@@ -88,7 +88,7 @@ def test_frontier_baseline_cells_are_not_local_hardware():
         "model": "frontier-x", "target": None, "box": "frontier", "quality": 1.0}))
     page = render_html(sc, share=True)
     data = json.loads(re.search(
-        r'id="gauntlet-data">(.*?)</script>', page, re.S)[1])
+        r'id="bench-data">(.*?)</script>', page, re.S)[1])
     assert [c["model"] for c in data["champions"]] == ["gemma3:1b"]
     assert [c["model"] for c in data["cells"]] == ["gemma3:1b"]
 
@@ -96,7 +96,7 @@ def test_frontier_baseline_cells_are_not_local_hardware():
 def test_compare_sets_calculator_default_tier():
     page = render_html(_sc(), share=True, compare=["gpt-5.5"])
     data = json.loads(re.search(
-        r'id="gauntlet-data">(.*?)</script>', page, re.S)[1])
+        r'id="bench-data">(.*?)</script>', page, re.S)[1])
     assert data["defaults"]["frontier"] == "gpt-5.5"
 
 

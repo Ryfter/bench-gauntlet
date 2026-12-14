@@ -5,12 +5,12 @@ from __future__ import annotations
 
 
 class LLMBenchError(Exception):
-    """Base for all Gauntlet errors."""
+    """Base for all llm-bench-local errors."""
 
 
 class ConfigNotFound(LLMBenchError):
     def __init__(self, path: str) -> None:
-        super().__init__(f"No Gauntlet config found at: {path}")
+        super().__init__(f"No llm-bench-local config found at: {path}")
         self.path = str(path)
 
 

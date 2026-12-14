@@ -275,7 +275,7 @@ def test_stale_sandbox_directories_are_removed(tmp_path, monkeypatch):
     import tempfile
 
     monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path))
-    stale = tmp_path / "gauntlet-codeexec-stale"
+    stale = tmp_path / "llm-bench-local-codeexec-stale"
     stale.mkdir()
     (stale / "leftover.py").write_text("x", encoding="utf-8")
     os.utime(stale, (0, 0))

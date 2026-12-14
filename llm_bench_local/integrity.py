@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 
-# Fields that would let a serving stack answer on the model's behalf. Gauntlet
+# Fields that would let a serving stack answer on the model's behalf. llm-bench-local
 # measures raw model capability, so a request carrying any of these is not the
 # experiment we think we are running.
 FORBIDDEN_REQUEST_FIELDS = (
@@ -57,7 +57,7 @@ def assert_request_is_tool_free(payload: dict) -> None:
     if present:
         raise IntegrityError(
             "refusing to send a request carrying "
-            f"{', '.join(present)}: Gauntlet measures the raw model, and a "
+            f"{', '.join(present)}: llm-bench-local measures the raw model, and a "
             "server-side tool or search call would be scored as if the model "
             "had produced it"
         )

@@ -2,7 +2,7 @@
 
 How big a run is belongs to `llm_bench_local.suites` (quick / medium / full).
 
-Pure — no HTTP. `gauntlet run --theme coding` filters the work matrix; the
+Pure — no HTTP. `llm-bench-local run --theme coding` filters the work matrix; the
 scorecard groups cells and names a champion per theme.
 """
 from __future__ import annotations

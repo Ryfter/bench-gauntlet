@@ -1,12 +1,12 @@
 """The run indicator.
 
-Gauntlet runs on Kevin's desktop, so a run that pegs the GPU for hours needs to
+llm-bench-local runs on Kevin's desktop, so a run that pegs the GPU for hours needs to
 announce itself. A backgrounded process writing to a log file is invisible: the
 first symptom is a loud machine and no way to tell what is causing it.
 
 One small JSON file at a well-known path, written at start, updated per cell,
-removed on exit. `gauntlet status` reads it. It deliberately carries no
-base_url, host, or IP -- the privacy invariant applies to everything Gauntlet
+removed on exit. `llm-bench-local status` reads it. It deliberately carries no
+base_url, host, or IP -- the privacy invariant applies to everything llm-bench-local
 writes, and knowing *what* is running never requires knowing *where*.
 """
 from __future__ import annotations
@@ -70,7 +70,7 @@ class RunStatus(BaseModel):
     # process is SIGKILLed, which is exactly how an interrupted run tends to
     # end -- and then VRAM stays occupied with no in-memory record of what was
     # already resident. Persisting both halves of the snapshot-diff lets
-    # `gauntlet release` finish the job from the file alone.
+    # `llm-bench-local release` finish the job from the file alone.
     vram_before: list[str] | None = None
     models_ran: list[str] = Field(default_factory=list)
 

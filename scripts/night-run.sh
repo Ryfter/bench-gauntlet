@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Finish a Gauntlet fleet run inside the quiet window (2am–6am).
+# Finish a llm-bench-local fleet run inside the quiet window (2am–6am).
 #
 # Kevin's desktop is near-silent in normal use, so long benchmarks belong at
 # night rather than being started opportunistically during the day. This resumes

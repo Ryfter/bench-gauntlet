@@ -479,9 +479,9 @@ def render_markdown(scorecard: Scorecard, share: bool = False,
     safe = to_dict(scorecard, share=share) if share else scorecard.model_dump()
     run = safe["run"]
     lines = [
-        "# Gauntlet scorecard",
+        "# llm-bench-local scorecard",
         "",
-        f"- **run:** {run['id']}  **date:** {run['date']}  **gauntlet:** {run['gauntlet_version']}",
+        f"- **run:** {run['id']}  **date:** {run['date']}  **llm-bench-local:** {run['gauntlet_version']}",
         f"- **suite:** {run.get('suite', 'full')}",
         "",
     ]

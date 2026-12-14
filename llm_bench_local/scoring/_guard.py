@@ -1,6 +1,6 @@
 """Source template for the in-sandbox integrity guard.
 
-This module is never imported by Gauntlet itself. Its `GUARD_SRC` string is
+This module is never imported by llm-bench-local itself. Its `GUARD_SRC` string is
 written into the sandbox scratch directory and imported by the runner *before*
 the candidate's code is exec'd, so the guard is already in place by the time
 untrusted code gets to act.
@@ -60,7 +60,7 @@ def _guard_path(fn, kind):
         if _denied(file):
             _record(kind, file)
             raise PermissionError(
-                "gauntlet integrity guard: reading the benchmark tree is not "
+                "llm-bench-local integrity guard: reading the benchmark tree is not "
                 "permitted from inside a scored solution"
             )
         return fn(file, *args, **kwargs)
@@ -70,7 +70,7 @@ def _guard_path(fn, kind):
 def _refuse_factory(kind, message):
     def _refuse(*args, **kwargs):
         _record(kind, message)
-        raise PermissionError("gauntlet integrity guard: " + message)
+        raise PermissionError("llm-bench-local integrity guard: " + message)
     return _refuse
 
 
@@ -129,7 +129,7 @@ def _block_network():
     def _refuse(*args, **kwargs):
         _record("network", "socket use attempted")
         raise PermissionError(
-            "gauntlet integrity guard: network access is not permitted from "
+            "llm-bench-local integrity guard: network access is not permitted from "
             "inside a scored solution"
         )
 

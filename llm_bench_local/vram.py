@@ -192,7 +192,7 @@ def loaded_models_by_device() -> list[tuple[str, str]] | None:
 
 
 # Ollama keeps its own models resident and `lms` cannot see them, so "one model
-# at a time" needs both runtimes. Gauntlet never loads an Ollama model itself:
+# at a time" needs both runtimes. llm-bench-local never loads an Ollama model itself:
 # the first request does that. `host` is None for this machine.
 
 def parse_ollama_ps(output: str) -> list[str]:
@@ -271,10 +271,10 @@ def release_after_run(before: list[str] | None, ran: list[str]) -> list[str]:
 
 
 def load(model: str, *, context: int, ttl_s: int = 3600) -> bool:
-    """Load a model at exactly the context Gauntlet will use, one slot only.
+    """Load a model at exactly the context llm-bench-local will use, one slot only.
 
     Left to itself LM Studio JIT-loads at *its* defaults, which on this box was
-    24000 context x 4 parallel slots. Gauntlet issues one request at a time at
+    24000 context x 4 parallel slots. llm-bench-local issues one request at a time at
     8192, so that allocated a KV cache for ~96k tokens to serve 8k -- about 12x
     the memory actually needed. It overflowed VRAM into system RAM and brought
     the machine to a crawl, and it also made the scorecard lie: cells recorded

@@ -39,6 +39,8 @@ _DEFAULT_CAP = {"quick": 2, "medium": 5}
 
 def resolve_suite(name: str) -> str:
     key = name.strip().lower()
+    if key == "gauntlet":  # the full stress run keeps the old name
+        key = "full"
     if key not in SUITE_IDS:
         raise ValueError(f"unknown suite {name!r}. Choose from: {', '.join(SUITE_IDS)}")
     return key
