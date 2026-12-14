@@ -21,7 +21,7 @@ that gets the most out of that model, and says whether the job can move.
 
 - Never show a quality score without how much of the test set it rests on.
 - Lose no finished answer when a run stops.
-- Tune a prompt per model and job, using a frontier model through a subscription CLI.
+- Tune a prompt per model and job, using a frontier model through a subscription CLI (Claude first).
 - Judge every tuned prompt on cases the frontier model never saw.
 - End each job with a verdict another tool can read.
 
@@ -108,12 +108,14 @@ many rounds were run.
 
 ### Calling the frontier model
 
-One adapter takes a request and returns JSON matching a schema. Two are built: `claude` (`claude -p`,
-no tools, no MCP servers, no saved session) and `codex` (`codex exec`, read-only). It runs in an
-empty temporary folder. Local model replies are untrusted text, so the frontier model gets **no
-tools** and its answer is only ever used as a template string.
+One adapter takes a request and returns JSON matching a schema. The first version builds `claude`
+only (`claude -p`, no tools, no MCP servers, no saved session), run in an empty temporary folder.
+Local model replies are untrusted text, so the frontier model gets **no tools** and its answer is
+only ever used as a template string. Codex is left out for now: `codex exec` in read-only mode can
+still read files, so a reply could talk it into copying them into a prompt. Add it once its tools
+can be switched off.
 
-`--frontier claude|codex` picks it. Before the first call, the command prints what will be sent.
+Before the first call, the command prints what will be sent.
 `--dry-run` writes the request to a file and calls nothing. If the CLI is missing, not signed in or
 out of usage, finished results are kept and `--resume` continues later.
 
