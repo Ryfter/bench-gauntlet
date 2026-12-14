@@ -14,9 +14,9 @@ import sys
 
 import pytest
 
-from gauntlet import vram
-from gauntlet.runstatus import RunStatus, clear_status, read_status, write_status
-from gauntlet.vram import models_to_unload, parse_lms_ps
+from llm_bench_local import vram
+from llm_bench_local.runstatus import RunStatus, clear_status, read_status, write_status
+from llm_bench_local.vram import models_to_unload, parse_lms_ps
 
 # --- the indicator -------------------------------------------------------------
 

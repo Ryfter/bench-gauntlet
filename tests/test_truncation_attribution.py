@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import pytest
 
-from gauntlet.models import CaseResult
-from gauntlet.runner import attribute_truncation
+from llm_bench_local.models import CaseResult
+from llm_bench_local.runner import attribute_truncation
 
 
 def _r(mode: str, score: float | None, detail: str = "") -> CaseResult:

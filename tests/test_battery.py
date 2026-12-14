@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet import errors
-from gauntlet.battery import Battery, load_batteries, load_battery
+from llm_bench_local import errors
+from llm_bench_local.battery import Battery, load_batteries, load_battery
 
 FIX = Path(__file__).parent / "fixtures" / "batteries"
 

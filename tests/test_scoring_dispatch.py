@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from gauntlet.battery import Case
-from gauntlet.scoring import NEEDS_JUDGE, score_case
+from llm_bench_local.battery import Case
+from llm_bench_local.scoring import NEEDS_JUDGE, score_case
 
 
 def test_dispatch_exact():

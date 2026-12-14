@@ -5,8 +5,8 @@ from collections import Counter
 
 import pytest
 
-from gauntlet.battery import Battery, Case, load_batteries
-from gauntlet.suites import SUITE_IDS, resolve_suite, select_suite
+from llm_bench_local.battery import Battery, Case, load_batteries
+from llm_bench_local.suites import SUITE_IDS, resolve_suite, select_suite
 
 
 def _seeded() -> list[Battery]:

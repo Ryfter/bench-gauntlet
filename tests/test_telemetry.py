@@ -6,8 +6,8 @@ day of audible fans, which is worse than having no threshold at all.
 """
 from __future__ import annotations
 
-from gauntlet.overlay import format_load
-from gauntlet.telemetry import GpuLoad, parse_nvidia_smi, system_memory
+from llm_bench_local.overlay import format_load
+from llm_bench_local.telemetry import GpuLoad, parse_nvidia_smi, system_memory
 
 
 def test_parses_a_full_reading():

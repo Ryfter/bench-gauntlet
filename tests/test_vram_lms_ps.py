@@ -1,8 +1,8 @@
 """Parsing `lms ps` output with and without the DEVICE column."""
 from __future__ import annotations
 
-from gauntlet import vram
-from gauntlet.vram import (
+from llm_bench_local import vram
+from llm_bench_local.vram import (
     is_local_device,
     local_loaded_models,
     parse_lms_ps,

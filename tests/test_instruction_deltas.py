@@ -4,8 +4,8 @@ Pairs cases that share a task (`dimension`) and differ by `arm`. Null scores
 are excluded, never coerced to 0. A negative delta is a first-class outcome
 (over-prescriptive prompts can hurt — D-2026-06-30c).
 """
-from gauntlet.models import CaseResult, Scorecard
-from gauntlet.scorecard import (
+from llm_bench_local.models import CaseResult, Scorecard
+from llm_bench_local.scorecard import (
     aggregate_cell,
     classify_instruction_read,
     compute_instruction_deltas,

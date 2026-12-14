@@ -1,5 +1,5 @@
-from gauntlet.baseline import compute_gaps
-from gauntlet.models import Cell
+from llm_bench_local.baseline import compute_gaps
+from llm_bench_local.models import Cell
 
 
 def _cell(model, capability, quality):

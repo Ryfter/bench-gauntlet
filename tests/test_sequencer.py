@@ -1,8 +1,8 @@
 import pytest
 
-from gauntlet.battery import Battery, Case
-from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
-from gauntlet.sequencer import (
+from llm_bench_local.battery import Battery, Case
+from llm_bench_local.config import Box, LLMBenchConfig, ModelProfile, Target
+from llm_bench_local.sequencer import (
     build_cells,
     estimate_footprint_gb,
     model_family,
@@ -11,7 +11,7 @@ from gauntlet.sequencer import (
 
 
 def _cfg():
-    return GauntletConfig(
+    return LLMBenchConfig(
         targets=[Target(name="box-b", base_url="http://w:1", enrich="ollama", box="box-b")],
         boxes=[Box(id="box-b", hardware="RTX 2070 Super laptop", vram_gb=8, usage_class="tight")],
         models=[
@@ -83,7 +83,7 @@ def test_estimate_footprint_weights_plus_kv():
 
 
 def test_plan_run_broad_box_one_exclusive_group_per_profile():
-    cfg = GauntletConfig(
+    cfg = LLMBenchConfig(
         targets=[Target(name="t", base_url="http://t:1", box="b")],
         boxes=[Box(id="b", hardware="RTX 5090 desktop", vram_gb=32, usage_class="broad")],
         models=[ModelProfile(target="t", id="m1", context=4096),
@@ -97,7 +97,7 @@ def test_plan_run_broad_box_one_exclusive_group_per_profile():
 
 
 def test_plan_run_busy_box_defers_all_its_cells():
-    cfg = GauntletConfig(
+    cfg = LLMBenchConfig(
         targets=[Target(name="t", base_url="http://t:1", box="b")],
         boxes=[Box(id="b", hardware="RTX 5090 desktop", vram_gb=32, busy=True)],
         models=[ModelProfile(target="t", id="m1", context=4096)],
@@ -111,7 +111,7 @@ def test_plan_run_busy_box_defers_all_its_cells():
 
 
 def test_plan_run_tight_box_packs_to_vram_budget():
-    cfg = GauntletConfig(
+    cfg = LLMBenchConfig(
         targets=[Target(name="t", base_url="http://t:1", box="b")],
         boxes=[Box(id="b", hardware="RTX 2070 Super laptop", vram_gb=24, usage_class="tight")],
         models=[ModelProfile(target="t", id="a", context=2048),
@@ -128,7 +128,7 @@ def test_plan_run_tight_box_packs_to_vram_budget():
 
 
 def test_plan_run_tight_unknown_footprint_is_exclusive():
-    cfg = GauntletConfig(
+    cfg = LLMBenchConfig(
         targets=[Target(name="t", base_url="http://t:1", box="b")],
         boxes=[Box(id="b", hardware="laptop", vram_gb=8, usage_class="tight")],
         models=[ModelProfile(target="t", id="a", context=2048),

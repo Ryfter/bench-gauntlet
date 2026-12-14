@@ -74,7 +74,7 @@ Every hidden-test file carries a deterministic `GAUNTLET-CANARY-<hex>` marker.
 New cases need one — regenerate with:
 
 ```python
-from gauntlet.scoring.execute import canary_for, CANARY_RE
+from llm_bench_local.scoring.execute import canary_for, CANARY_RE
 ```
 
 prepending `# {canary_for(case_id)}` to any tests file lacking one. See

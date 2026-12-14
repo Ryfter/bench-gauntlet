@@ -1,6 +1,6 @@
 """Unit tests for ToC placement — no live inference, box ids only."""
 
-from gauntlet.toc_scheduler import TocBox, TocCell, cell_cost, plan_placement
+from llm_bench_local.toc_scheduler import TocBox, TocCell, cell_cost, plan_placement
 
 
 def _cell(

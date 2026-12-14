@@ -49,7 +49,7 @@ def _block_lms_and_remote_network(request, monkeypatch):
         return
 
     # Whatever this computer is linked to must not decide how tests behave.
-    monkeypatch.setattr("gauntlet.vram.linked_devices", lambda: [])
+    monkeypatch.setattr("llm_bench_local.vram.linked_devices", lambda: [])
 
     real_popen = subprocess.Popen
     real_run = subprocess.run

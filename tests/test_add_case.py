@@ -3,8 +3,8 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from gauntlet.battery import load_battery
-from gauntlet.cli import app
+from llm_bench_local.battery import load_battery
+from llm_bench_local.cli import app
 
 runner = CliRunner()
 

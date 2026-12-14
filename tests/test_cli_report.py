@@ -2,7 +2,7 @@ import json
 
 from typer.testing import CliRunner
 
-from gauntlet.cli import app
+from llm_bench_local.cli import app
 
 runner = CliRunner()
 

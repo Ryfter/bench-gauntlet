@@ -1,6 +1,6 @@
 from typer.testing import CliRunner
 
-from gauntlet.cli import app
+from llm_bench_local.cli import app
 
 runner = CliRunner()
 
@@ -17,8 +17,8 @@ def test_targets_lists_models(tmp_path, monkeypatch):
     monkeypatch.setenv("GAUNTLET_CONFIG", str(cfg))
 
     # Patch the enrich registry so no network is touched in this unit test.
-    from gauntlet import enrich
-    from gauntlet.enrich import ModelMeta
+    from llm_bench_local import enrich
+    from llm_bench_local.enrich import ModelMeta
     monkeypatch.setitem(
         enrich.REGISTRY, "ollama",
         lambda base_url, transport=None: [ModelMeta(id="gemma3:1b", size_bytes=815319791)],

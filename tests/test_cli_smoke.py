@@ -3,8 +3,8 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from gauntlet import vram
-from gauntlet.cli import app
+from llm_bench_local import vram
+from llm_bench_local.cli import app
 
 runner = CliRunner()
 
@@ -59,7 +59,7 @@ class _UnreachableClient:
 
 
 def test_run_smoke_limits_batteries_and_cases(tmp_path, monkeypatch):
-    import gauntlet.client as client_mod
+    import llm_bench_local.client as client_mod
 
     monkeypatch.setattr(client_mod, "OpenAIClient", _UnreachableClient)
     monkeypatch.chdir(tmp_path)

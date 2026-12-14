@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parents[0]
 REPO = Path.cwd()
 sys.path.insert(0, str(REPO))
 
-from gauntlet.scoring.execute import code_execution_match  # noqa: E402
+from llm_bench_local.scoring.execute import code_execution_match  # noqa: E402
 
 CASES_DIR = REPO / "cases" / "code-gen"
 TESTS_DIR = CASES_DIR / "tests"

@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 import yaml
 
-from gauntlet.battery import Battery, Case
-from gauntlet.models import CaseResult
-from gauntlet.runner import attribute_truncation
-from gauntlet.scorecard import compute_instruction_deltas
-from gauntlet.scoring import score_case
-from gauntlet.scoring.recipe import (
+from llm_bench_local.battery import Battery, Case
+from llm_bench_local.models import CaseResult
+from llm_bench_local.runner import attribute_truncation
+from llm_bench_local.scorecard import compute_instruction_deltas
+from llm_bench_local.scoring import score_case
+from llm_bench_local.scoring.recipe import (
     affirmative_mentions,
     find_temperatures,
     find_times,
@@ -19,8 +19,8 @@ from gauntlet.scoring.recipe import (
     parse_recipe,
     recipe_checks_match,
 )
-from gauntlet.suites import select_suite
-from gauntlet.themes import resolve_themes, select_batteries
+from llm_bench_local.suites import select_suite
+from llm_bench_local.themes import resolve_themes, select_batteries
 
 REPLY = """Sure! Here is the converted recipe.
 

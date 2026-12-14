@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from gauntlet.scoring.execute import code_execution_match
+from llm_bench_local.scoring.execute import code_execution_match
 
 CASES_DIR = Path(__file__).resolve().parents[1] / "cases" / "code-gen"
 TESTS_DIR = CASES_DIR / "tests"

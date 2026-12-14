@@ -1,10 +1,10 @@
 import httpx
 import pytest
 
-from gauntlet import vram
-from gauntlet.battery import Battery, Case
-from gauntlet.config import Box, GauntletConfig, ModelProfile, Target
-from gauntlet.runner import RunPaths, execute_plan, read_completed
+from llm_bench_local import vram
+from llm_bench_local.battery import Battery, Case
+from llm_bench_local.config import Box, LLMBenchConfig, ModelProfile, Target
+from llm_bench_local.runner import RunPaths, execute_plan, read_completed
 from tests.helpers import sse
 
 
@@ -18,7 +18,7 @@ def _no_real_vram(monkeypatch):
 
 
 def _cfg():
-    return GauntletConfig(
+    return LLMBenchConfig(
         targets=[Target(name="box-b", base_url="http://localhost:1", box="box-b")],
         boxes=[Box(id="box-b", hardware="RTX 2070 Super laptop", vram_gb=8, usage_class="broad")],
         models=[ModelProfile(target="box-b", id="gemma3:1b", context=4096)],
@@ -35,7 +35,7 @@ def _client_factory(text):
     def make(base_url, api_key=None):
         def handler(request):
             return httpx.Response(200, text=sse(text, completion_tokens=4))
-        from gauntlet.client import OpenAIClient
+        from llm_bench_local.client import OpenAIClient
         return OpenAIClient(base_url=base_url, transport=httpx.MockTransport(handler))
     return make
 
@@ -59,7 +59,7 @@ def test_execute_plan_resume_skips_completed(tmp_path):
     def exploding_factory(base_url, api_key=None):
         def handler(request):
             raise AssertionError("should not be called on resume")
-        from gauntlet.client import OpenAIClient
+        from llm_bench_local.client import OpenAIClient
         return OpenAIClient(base_url=base_url, transport=httpx.MockTransport(handler))
     cells = execute_plan(_cfg(), _batteries(tmp_path), paths, base_dir=tmp_path,
                          client_factory=exploding_factory, resume=True)
@@ -70,7 +70,7 @@ def test_execute_plan_unreachable_target_continues(tmp_path):
     def dead_factory(base_url, api_key=None):
         def handler(request):
             raise httpx.ConnectError("refused")
-        from gauntlet.client import OpenAIClient
+        from llm_bench_local.client import OpenAIClient
         return OpenAIClient(base_url=base_url, transport=httpx.MockTransport(handler))
     paths = RunPaths(tmp_path / "run-3")
     cells = execute_plan(_cfg(), _batteries(tmp_path), paths, base_dir=tmp_path,
@@ -95,7 +95,7 @@ def test_execute_plan_resume_after_case_rows_without_cell_does_not_duplicate(
     """Crash between case rows and the cell marker must not duplicate evidence."""
     import json
 
-    import gauntlet.runner as runner_mod
+    import llm_bench_local.runner as runner_mod
 
     paths = RunPaths(tmp_path / "run-crash-window")
 

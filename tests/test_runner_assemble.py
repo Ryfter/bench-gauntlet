@@ -1,5 +1,5 @@
-from gauntlet.models import Cell, RunMeta
-from gauntlet.runner import RunPaths, append_cell, assemble_scorecard
+from llm_bench_local.models import Cell, RunMeta
+from llm_bench_local.runner import RunPaths, append_cell, assemble_scorecard
 
 
 def _cell(cap):

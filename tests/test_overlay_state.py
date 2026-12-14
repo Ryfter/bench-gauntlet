@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import os
 
-from gauntlet.overlay import FREE, IDLE, IN_USE, indicator_state
-from gauntlet.runstatus import RunStatus
+from llm_bench_local.overlay import FREE, IDLE, IN_USE, indicator_state
+from llm_bench_local.runstatus import RunStatus
 
 
 def _running(**kw) -> RunStatus:

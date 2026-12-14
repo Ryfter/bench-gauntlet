@@ -1,5 +1,5 @@
-from gauntlet.models import CaseResult
-from gauntlet.scorecard import aggregate_cell
+from llm_bench_local.models import CaseResult
+from llm_bench_local.scorecard import aggregate_cell
 
 
 def _r(score, passed, method="exact"):

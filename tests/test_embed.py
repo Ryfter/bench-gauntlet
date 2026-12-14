@@ -1,6 +1,6 @@
 import pytest
 
-from gauntlet.batteries.embed import cosine, rank_indices, recall_at_k
+from llm_bench_local.batteries.embed import cosine, rank_indices, recall_at_k
 
 
 def test_cosine_identical_and_orthogonal():
@@ -40,8 +40,8 @@ def test_recall_at_k_rejects_count_mismatch():
 def test_run_embed_cell_scores_recall():
     import httpx
 
-    from gauntlet.batteries.embed import run_embed_cell
-    from gauntlet.client import OpenAIClient
+    from llm_bench_local.batteries.embed import run_embed_cell
+    from llm_bench_local.client import OpenAIClient
 
     vectors = {
         "doc about cats": [1.0, 0.0, 0.0],
@@ -72,8 +72,8 @@ def test_run_embed_cell_scores_recall():
 def test_run_embed_cell_rejects_constant_vectors():
     import httpx
 
-    from gauntlet.batteries.embed import run_embed_cell
-    from gauntlet.client import OpenAIClient
+    from llm_bench_local.batteries.embed import run_embed_cell
+    from llm_bench_local.client import OpenAIClient
 
     def handler(request: httpx.Request) -> httpx.Response:
         payload = __import__("json").loads(request.content.decode())
@@ -93,9 +93,9 @@ def test_run_embed_cell_rejects_constant_vectors():
 def test_run_embed_cell_rejects_k_covering_the_corpus():
     import httpx
 
-    from gauntlet import errors
-    from gauntlet.batteries.embed import run_embed_cell
-    from gauntlet.client import OpenAIClient
+    from llm_bench_local import errors
+    from llm_bench_local.batteries.embed import run_embed_cell
+    from llm_bench_local.client import OpenAIClient
 
     def handler(request: httpx.Request) -> httpx.Response:
         payload = __import__("json").loads(request.content.decode())
@@ -103,7 +103,7 @@ def test_run_embed_cell_rejects_k_covering_the_corpus():
         return httpx.Response(200, json={"data": data})
 
     client = OpenAIClient(base_url="http://w:1", transport=httpx.MockTransport(handler))
-    with pytest.raises(errors.GauntletError, match="k"):
+    with pytest.raises(errors.LLMBenchError, match="k"):
         run_embed_cell(
             client, model="nomic-embed", target="box-b",
             box="RTX 2070 Super laptop", context=2048,

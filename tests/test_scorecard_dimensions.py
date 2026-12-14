@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import json
 
-from gauntlet.models import CaseResult
-from gauntlet.runner import RunPaths, append_case_rows
-from gauntlet.scorecard import aggregate_cell, quality_by_dimension
+from llm_bench_local.models import CaseResult
+from llm_bench_local.runner import RunPaths, append_case_rows
+from llm_bench_local.scorecard import aggregate_cell, quality_by_dimension
 
 
 def _r(case_id: str, score: float | None, *, dimension: str | None = None,

@@ -1,5 +1,5 @@
-from gauntlet.models import Cell, Scorecard
-from gauntlet.scorecard import render_markdown
+from llm_bench_local.models import Cell, Scorecard
+from llm_bench_local.scorecard import render_markdown
 
 
 def _sc() -> Scorecard:

@@ -1,7 +1,7 @@
 import pytest
 
-from gauntlet import errors
-from gauntlet.config import config_path, load_config
+from llm_bench_local import errors
+from llm_bench_local.config import config_path, load_config
 
 
 def test_explicit_flag_wins(tmp_path, monkeypatch):

@@ -11,7 +11,7 @@ def test_live_ollama_tags():
     base = os.environ.get("GAUNTLET_LIVE_OLLAMA")
     if not base:
         pytest.skip("set GAUNTLET_LIVE_OLLAMA to a reachable Ollama base_url")
-    from gauntlet.enrich.ollama import fetch
+    from llm_bench_local.enrich.ollama import fetch
     metas = fetch(base)
     assert metas, "expected at least one installed model"
     assert all(m.id for m in metas)

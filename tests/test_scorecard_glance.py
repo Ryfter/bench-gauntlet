@@ -1,6 +1,6 @@
 """At-a-glance model cards: quality, finishes, completeness, speed, errors."""
-from gauntlet.models import Cell, InstructionDelta, RunMeta, Scorecard
-from gauntlet.scorecard import glance_models, render_markdown
+from llm_bench_local.models import Cell, InstructionDelta, RunMeta, Scorecard
+from llm_bench_local.scorecard import glance_models, render_markdown
 
 
 def _cell(**kwargs) -> Cell:

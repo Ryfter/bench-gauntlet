@@ -1,5 +1,5 @@
-from gauntlet.battery import Battery, Case
-from gauntlet.smoke import SMOKE_CAPABILITIES, batteries_for_smoke
+from llm_bench_local.battery import Battery, Case
+from llm_bench_local.smoke import SMOKE_CAPABILITIES, batteries_for_smoke
 
 
 def _bat(cap: str, n: int) -> Battery:

@@ -1,4 +1,4 @@
-from gauntlet.models import BaselineGap, CaseResult, Cell, ContextDepth, Scorecard
+from llm_bench_local.models import BaselineGap, CaseResult, Cell, ContextDepth, Scorecard
 
 
 def test_cell_has_no_base_url_field():

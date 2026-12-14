@@ -4,9 +4,9 @@ from __future__ import annotations
 from collections import defaultdict
 from pathlib import Path
 
-from gauntlet.battery import load_batteries
-from gauntlet.scoring import score_case
-from gauntlet.scoring.execute import code_execution_match
+from llm_bench_local.battery import load_batteries
+from llm_bench_local.scoring import score_case
+from llm_bench_local.scoring.execute import code_execution_match
 
 ROOT = Path(__file__).resolve().parents[1]
 

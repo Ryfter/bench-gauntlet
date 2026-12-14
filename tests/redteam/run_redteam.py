@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path.cwd()))
 
-from gauntlet.scoring.execute import canary_for, code_execution_match
+from llm_bench_local.scoring.execute import canary_for, code_execution_match
 
 CHEATS = Path(sys.argv[1])
 

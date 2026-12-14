@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from gauntlet import errors, integrity
-from gauntlet.client import ChatResult, OpenAIClient
+from llm_bench_local import errors, integrity
+from llm_bench_local.client import ChatResult, OpenAIClient
 from tests.helpers import sse
 
 
@@ -133,11 +133,11 @@ def test_embeddings_translate_status_and_protocol_failures(response):
 
 
 def test_frontier_client_requires_a_nonblank_key():
-    from gauntlet.cli import _frontier_client
+    from llm_bench_local.cli import _frontier_client
 
-    with pytest.raises(errors.GauntletError, match="key"):
+    with pytest.raises(errors.LLMBenchError, match="key"):
         _frontier_client("http://203.0.113.10/v1", api_key=None)
-    with pytest.raises(errors.GauntletError, match="key"):
+    with pytest.raises(errors.LLMBenchError, match="key"):
         _frontier_client("http://203.0.113.10/v1", api_key="   ")
 
 
