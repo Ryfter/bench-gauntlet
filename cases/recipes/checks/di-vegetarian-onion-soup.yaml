@@ -16,6 +16,9 @@ checks:
   - vegetarian worcestershire
   - vegan worcestershire
   - anchovy-free worcestershire
+  qualified_by:
+  - vegetarian
+  - vegan
   critical: true
   why: ordinary Worcestershire sauce contains anchovies
 - type: present

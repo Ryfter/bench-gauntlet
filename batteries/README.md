@@ -198,6 +198,12 @@ false` demands it stays), `changes`, `only-ingredients`. Every check takes `id`,
   mention does not count ("do not add milk", "instead of milk", "milk-free"), and
   `allow` phrases are removed first, so "oat milk" need not be milk but "soy-free
   tamari" is still tamari.
+- `qualified_by: [gluten-free]` on an `absent` check clears a term that carries the
+  qualifier ("gluten-free all-purpose flour", "chili crisp (certified peanut-free)"),
+  and a later step's short name for it. "soy sauce (or gluten-free tamari)" still
+  counts. Label warnings ("many breads contain butter") never count. When you widen
+  a safety check, add the safe wording and the nearest hazard to
+  `tests/test_recipe_safety_wording.py`.
 - `failure_mode`: `none`, `missed_checks`, `critical_failure`, `no_recipe`
   (truncated replies with no recipe become `unscored`), and `harness_error` when the
   checks file itself is broken, which is `unscored`, never 0. `detail` names the

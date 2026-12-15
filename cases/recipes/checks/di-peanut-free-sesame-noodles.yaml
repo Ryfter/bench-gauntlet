@@ -11,6 +11,8 @@ checks:
   - satay
   allow:
   - peanut-free chili crisp
+  qualified_by:
+  - peanut-free
   critical: true
   why: peanut oil and many chili crisps are hidden peanut sources
 - type: present

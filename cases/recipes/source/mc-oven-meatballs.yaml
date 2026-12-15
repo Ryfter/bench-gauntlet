@@ -55,7 +55,7 @@ wrong:
 checks:
   - {type: format}
   - {type: temperature, id: oven-temp, near: [oven], min: 375, max: 425}
-  - {type: temperature, id: meat-160, near: [reads, internal, thermometer, centre, center], min: 160, max: 170, critical: true, why: "ground meat is safe at 160 F"}
+  - {type: temperature, id: meat-160, near: [reads, internal, thermometer, "reach*", cooked through, cooked until, cooked to, centre, center], min: 160, max: 170, critical: true, why: "ground meat is safe at 160 F"}
   - {type: time, id: bake-time, near: ["bake*"], min: 10, max: 25}
   - {type: technique, id: simmer-in-sauce, terms: ["simmer*"], with: [marinara, sauce]}
   - {type: changes, mentions: [[oven, "bake*"]]}

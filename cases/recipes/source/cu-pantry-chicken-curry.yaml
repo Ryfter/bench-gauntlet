@@ -55,7 +55,7 @@ wrong:
 checks:
   - {type: format}
   - {type: only-ingredients, id: cupboard-only, allowed: [chicken breasts, chicken breast, chicken, onion, garlic, curry powder, diced tomatoes, tomatoes, plain yogurt, yogurt, vegetable oil, salt, rice, water], critical: true}
-  - {type: temperature, id: chicken-165, near: [reads, internal, thermometer], min: 165, max: 175, critical: true}
+  - {type: temperature, id: chicken-165, near: [reads, internal, thermometer, "reach*", cooked through, cooked until, cooked to], min: 165, max: 175, critical: true}
   - {type: present, id: yogurt-off-heat, terms: [off the heat, low heat, without boiling, do not boil, "temper*"], where: instructions, why: "yogurt curdles if it boils"}
   - {type: time, id: breast-simmer, near: ["simmer*"], min: 10, max: 22}
   - {type: absent, id: no-missing-items-in-steps, terms: [coconut milk, cilantro, ginger, garam masala], where: instructions}

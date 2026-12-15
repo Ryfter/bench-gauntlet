@@ -420,17 +420,107 @@ def _strip_allowed(text: str, allow: list[str]) -> str:
     return text
 
 
+# --------------------------------------------------------------------------
+# "gluten-free flour", "chili crisp (certified peanut-free)", label warnings
+# --------------------------------------------------------------------------
+
+# A qualifier stops applying at any of these: "vegan butter and milk" is milk.
+_QUALIFIER_BREAKS = frozenset({
+    "and", "or", "with", "in", "then", "plus", "into", "on", "onto", "to", "of",
+    "for", "the", "a", "not", "from", "than", "over", "serve", "add",
+})
+# Words that may sit between an ingredient and "labelled <x>-free".
+_DIRECTIVES = r"labell?ed|certified|verified|buy|bought|use|choose|must"
+_AFTER_FILLER = (rf"(?:[\s,;:|/-]|\b(?:sauce|blend|were|was|is|are|kept|but|should|to|be|a|an|"
+                 rf"only|as|{_DIRECTIVES})\b)*")
+# Only these may follow the qualifier; anything else is a different ingredient.
+_AFTER_END = (r"(?=\s*(?:$|[.;:,()|/]|(?:brand|brands|version|variety|one|product|"
+              r"because|and certified)\b))")
+# "many breads contain butter", "ordinary soy sauce is brewed with wheat".
+_WARNING_RE = re.compile(
+    r"\b(?:(?:many|most|some|regular|ordinary|commercial|generic)\b[^.;()|]{0,40}?"
+    r"\b(?:contains?|is made with|are made with|is brewed with|hides?)|may contain)\b"
+    r"[^.;()|]*"
+)
+
+
+def _is_qualified(text: str, start: int, end: int, qualifiers: list[str]) -> bool:
+    """Is this mention the safe version of the ingredient?"""
+    for qualifier in (_norm(q) for q in qualifiers):
+        q = re.escape(qualifier)
+        before = re.search(rf"(?<![a-z]){q}((?:[\s-]+[a-z]+){{0,3}})[\s-]+$", text[:start])
+        if before and not _QUALIFIER_BREAKS & set(_WORD_RE.findall(before.group(1))):
+            return True
+        after = text[end:]
+        # "term (certified x-free)", but not "term (or x-free ...)".
+        paren = re.match(r"(?:\s+[a-z]+){0,2}?\s*\(([^)]*)\)", after)
+        if paren and re.search(rf"(?<![a-z]){q}(?![a-z])", paren.group(1)) \
+                and not re.search(r"\b(?:or|if|optional)\b", paren.group(1)):
+            return True
+        # "term | buy labelled x-free"
+        labelled = re.match(rf"({_AFTER_FILLER}){q}{_AFTER_END}", after)
+        if labelled and re.search(rf"\b(?:{_DIRECTIVES})\b", labelled.group(1)):
+            return True
+    return False
+
+
+def _in_warning(text: str, start: int, end: int) -> bool:
+    """Is this mention part of a warning about other products?"""
+    for warning in _WARNING_RE.finditer(text):
+        if warning.start() <= start and end <= warning.end():
+            return True
+    return False
+
+
+# What may come before a short name that refers back to the ingredient list:
+# "add the Worcestershire sauce" does, "add fish sauce" or "double cream" do not.
+_REFERRING = frozenset({
+    "the", "your", "that", "this", "remaining", "reserved", "add", "stir", "whisk",
+    "pour", "drizzle", "melt", "toss", "in", "and", "with", "of", "then",
+})
+
+
+def _refers_back(text: str, start: int) -> bool:
+    before = text[:start].rstrip()
+    if not before or not before[-1].isalnum():
+        return True
+    words = _WORD_RE.findall(before)
+    return bool(words) and words[-1] in _REFERRING
+
+
+def _used_matches(text: str, pattern: re.Pattern[str], allow: list[str],
+                  qualifiers: list[str]) -> list[re.Match[str]]:
+    stripped = _strip_allowed(text, allow)
+    return [m for m in pattern.finditer(stripped)
+            if not _is_negated(stripped, m.start(), m.end())
+            and not _is_qualified(stripped, m.start(), m.end(), qualifiers)
+            and not _in_warning(stripped, m.start(), m.end())]
+
+
 def affirmative_mentions(texts: list[str], terms: list[str],
-                         allow: list[str] | None = None) -> list[str]:
-    """Snippets where any term is used (not negated, not allowed away)."""
+                         allow: list[str] | None = None,
+                         qualifiers: list[str] | None = None,
+                         listed: list[str] | None = None) -> list[str]:
+    """Snippets where any term is used (not negated, allowed or qualified away).
+
+    `listed` is the ingredient rows. When a term appears there only in a safe
+    form, a later bare mention of it means that same ingredient.
+    """
+    allow, qualifiers = allow or [], qualifiers or []
     hits: list[str] = []
-    patterns = [_term_regex(t) for t in terms]
-    for original in texts:
-        text = _strip_allowed(original, allow or [])
-        for pattern in patterns:
-            for match in pattern.finditer(text):
-                if not _is_negated(text, match.start(), match.end()):
-                    hits.append(original[max(0, match.start() - 20):match.end() + 20])
+    for term in terms:
+        pattern = _term_regex(term)
+        safe_in_list = False
+        if listed and (allow or qualifiers):
+            naming = [row for row in listed if pattern.search(row)]
+            safe_in_list = bool(naming) and not any(
+                _used_matches(row, pattern, allow, qualifiers) for row in naming)
+        for original in texts:
+            for match in _used_matches(original, pattern, allow, qualifiers):
+                if safe_in_list and original not in (listed or []) \
+                        and _refers_back(original, match.start()):
+                    continue
+                hits.append(original[max(0, match.start() - 20):match.end() + 20])
     return hits
 
 
@@ -701,7 +791,7 @@ _COMMON_KEYS = {"type", "id", "weight", "critical", "why"}
 _KEYS: dict[str, set[str]] = {
     "format": set(),
     "present": {"terms", "where", "allow"},
-    "absent": {"terms", "where", "allow"},
+    "absent": {"terms", "where", "allow", "qualified_by"},
     "amount": {"terms", "amount", "between", "unit", "tolerance", "accept"},
     "temperature": {"min", "max", "scale", "near", "where", "mode"},
     "time": {"min", "max", "near", "where", "mode"},
@@ -836,6 +926,9 @@ def _validate(index: int, raw: object) -> Check:
         spec["terms"] = _str_list(raw["terms"], f"check #{index} terms")
     if "allow" in raw:
         spec["allow"] = _str_list(raw["allow"], f"check #{index} allow")
+    if "qualified_by" in raw:
+        spec["qualified_by"] = _str_list(raw["qualified_by"],
+                                         f"check #{index} qualified_by")
     if "near" in raw:
         spec["near"] = _str_list(raw["near"], f"check #{index} near")
     if "with" in raw:
@@ -975,8 +1068,10 @@ def _run_check(check: Check, recipe: Recipe) -> tuple[bool, str]:
             problems.append(f"{recipe.recipe_blocks} recipes")
         return not problems, ", ".join(problems)
     if kind in {"present", "absent"}:
-        hits = affirmative_mentions(_texts(recipe, spec["where"]), spec["terms"],
-                                    spec.get("allow"))
+        hits = affirmative_mentions(
+            _texts(recipe, spec["where"]), spec["terms"], spec.get("allow"),
+            spec.get("qualified_by"),
+            listed=[row.text for row in recipe.rows] if kind == "absent" else None)
         if kind == "present":
             return bool(hits), "" if hits else "not found"
         return not hits, f"found: {hits[0].strip()!r}" if hits else ""

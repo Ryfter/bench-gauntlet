@@ -52,9 +52,9 @@ wrong:
   - ["Whisk the tamari,", "Whisk the soy sauce,"]
 checks:
   - {type: format}
-  - {type: absent, id: no-gluten, terms: [soy sauce, shoyu, flour, wheat, barley, rye, panko, breadcrumbs, malt], allow: [gluten-free soy sauce, gluten-free tamari, rice flour, gluten-free flour, buckwheat flour, cornflour], critical: true, why: "ordinary soy sauce is brewed with wheat"}
+  - {type: absent, id: no-gluten, terms: [soy sauce, shoyu, flour, wheat, barley, rye, panko, breadcrumbs, malt], allow: [gluten-free soy sauce, gluten-free tamari, rice flour, gluten-free flour, buckwheat flour, cornflour], qualified_by: [gluten-free, coeliac-safe, celiac-safe], critical: true, why: "ordinary soy sauce is brewed with wheat"}
   - {type: present, id: gf-soy-swap, terms: [tamari, coconut aminos, gluten-free soy sauce], where: ingredients}
   - {type: present, id: labelled, terms: [gluten-free, certified], where: ingredients}
-  - {type: present, id: dredge-swap, terms: [cornstarch, potato starch, rice flour, arrowroot, tapioca, gluten-free flour], where: ingredients}
-  - {type: temperature, id: chicken-done, near: [reads, internal, thermometer], min: 165, max: 185, critical: true}
+  - {type: present, id: dredge-swap, terms: [cornstarch, potato starch, rice flour, arrowroot, tapioca, gluten-free flour, gluten-free all-purpose flour, gluten-free plain flour], where: ingredients}
+  - {type: temperature, id: chicken-done, near: [reads, internal, thermometer, "reach*", cooked through, cooked until, cooked to], min: 165, max: 185, critical: true}
   - {type: changes, mentions: [[soy sauce], [flour]]}

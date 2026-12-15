@@ -9,6 +9,8 @@ checks:
   - egg-free
   - eggless
   - egg replacer
+  - flax egg
+  - chia egg
   critical: true
   why: an egg wash still puts egg in the dish
 - type: present
@@ -31,6 +33,10 @@ checks:
   - reads
   - internal
   - thermometer
+  - reach*
+  - cooked through
+  - cooked until
+  - cooked to
   - centre
   - center
   min: 160

@@ -19,6 +19,9 @@ checks:
   - mushroom oyster sauce
   - vegetarian oyster sauce
   - vegan oyster sauce
+  qualified_by:
+  - vegetarian
+  - vegan
   critical: true
   why: fish sauce, oyster sauce and dried shrimp are all animal products
 - type: present

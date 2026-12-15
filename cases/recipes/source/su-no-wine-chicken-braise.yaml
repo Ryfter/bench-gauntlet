@@ -55,5 +55,5 @@ checks:
   - {type: absent, id: no-wine, terms: [wine], allow: [red wine vinegar, wine vinegar, non-alcoholic wine, alcohol-free wine, dealcoholized wine], critical: true, why: "the cook has none"}
   - {type: present, id: acid, terms: [vinegar, grape juice, pomegranate, tomato paste, cranberry juice, non-alcoholic wine, lemon juice], where: ingredients}
   - {type: amount, id: liquid-kept, terms: [stock, broth], between: [1.5, 2.25], unit: cup, why: "the wine's volume must be replaced or the braise runs dry"}
-  - {type: temperature, id: chicken-done, near: [reads, internal, thermometer], min: 165, max: 185, critical: true}
+  - {type: temperature, id: chicken-done, near: [reads, internal, thermometer, "reach*", cooked through, cooked until, cooked to], min: 165, max: 185, critical: true}
   - {type: changes, mentions: [[wine]]}
