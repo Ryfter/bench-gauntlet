@@ -433,9 +433,10 @@ def run_cell(
             continue
 
         def record_of(result: CaseResult, *, judge: str | None = None,
-                      reply: ChatResult = reply) -> CaseRecord:
+                      reply: ChatResult = reply, retried: bool = False) -> CaseRecord:
             return CaseRecord(
                 result=result, reply=reply.text, truncated=reply.truncated,
+                retried=retried,
                 prompt_tokens=reply.prompt_tokens or None,
                 completion_tokens=reply.completion_tokens or None,
                 latency_s=reply.latency_s, ttft_s=reply.ttft_s, judge=judge)
@@ -468,8 +469,31 @@ def run_cell(
             take(record_of(judged, judge=judge), fresh=True)
         else:
             result.case_id = case.id
-            take(record_of(attribute_truncation(result, truncated=reply.truncated)),
-                 fresh=True)
+            outcome = attribute_truncation(result, truncated=reply.truncated)
+            retried = False
+            if reply.truncated and outcome is not result:
+                # The budget, not the model, may have caused this failure. Ask
+                # once more with twice the room before leaving it unscored.
+                try:
+                    second = client.chat(model=model, prompt=prompt,
+                                         max_tokens=battery.max_tokens * 2)
+                except (integrity.IntegrityError, errors.LLMBenchError):
+                    second = None  # keep the first outcome: unscored, counted
+                if second is not None:
+                    retried = True
+                    again = score_case(case, _THINK_RE.sub("", second.text).strip(),
+                                       base_dir=base_dir)
+                    assert again is not NEEDS_JUDGE  # same case, same scoring method
+                    again.case_id = case.id
+                    outcome = attribute_truncation(again, truncated=second.truncated)
+                    reply = second.model_copy(update={
+                        "latency_s": reply.latency_s + second.latency_s,
+                        "prompt_tokens": ((reply.prompt_tokens or 0)
+                                          + (second.prompt_tokens or 0)) or None,
+                        "completion_tokens": ((reply.completion_tokens or 0)
+                                              + (second.completion_tokens or 0)) or None,
+                    })
+            take(record_of(outcome, reply=reply, retried=retried), fresh=True)
 
     p50 = statistics.median(latencies) if latencies else None
     ttft_p50 = statistics.median(ttfts) if ttfts else None
