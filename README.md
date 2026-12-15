@@ -223,7 +223,7 @@ models on the machine a target points at. For every remote machine:
   Network*, version 0.4.0 or later; Ollama: set `OLLAMA_HOST` to listen on the network);
 - the controlling computer needs the `ollama` command to stop Ollama models.
 
-Turn LM Link off first (`lms link disable`). With machines linked, one LM Studio can
+Turn LM Link off first (`llm-bench-local link off`; `link on` turns it back on, `link status` shows who is connected). With machines linked, one LM Studio can
 load and unload models on another, so llm-bench-local refuses to run LM Studio targets.
 This is checked on the computer running llm-bench-local, and only there.
 

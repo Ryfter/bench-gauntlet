@@ -2,7 +2,14 @@
 
 ## Unreleased
 
+### Added
+- **`llm-bench-local link on|off|status`** for LM Link. `off` refuses while a run is going
+  unless you add `--force`. `release` takes an optional run id.
+
 ### Fixed
+- **`status` showed idle while another run was going.** Each run now has its own marker in the
+  private run root, so `status`, `release` and the lamp see every run, whichever folder it was
+  started from. Markers written by older versions are not read.
 - **`recipe-checks` reported safety failures that were not real.** It now reads
   "gluten-free all-purpose flour", "chili crisp (certified peanut-free)", "buy labelled
   dairy-free", label warnings ("many breads contain butter"), a later step's short name for
