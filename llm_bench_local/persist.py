@@ -69,3 +69,36 @@ def upsert_jsonl(
     for row in rows:
         by_key[key_fn(row)] = row
     write_jsonl_objects(path, by_key.values())
+
+
+def append_jsonl(path: str | Path, row: dict[str, Any]) -> None:
+    """Add one row to the end of a JSONL file and force it to disk.
+
+    Unlike `upsert_jsonl` this never rewrites the file, so saving every finished
+    case costs the same however many are already saved. A killed run can leave a
+    last line cut short; the next append starts a fresh line and the reader
+    skips the torn one.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(row, ensure_ascii=False) + "\n"
+    needs_break = False
+    if path.exists() and path.stat().st_size > 0:
+        with open(path, "rb") as probe:
+            probe.seek(-1, os.SEEK_END)
+            needs_break = probe.read(1) != b"\n"
+    with open(path, "ab") as handle:
+        handle.write((b"\n" if needs_break else b"") + line.encode("utf-8"))
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def latest_by_key(
+    rows: Iterable[dict[str, Any]],
+    key_fn: Callable[[dict[str, Any]], Any],
+) -> list[dict[str, Any]]:
+    """One row per key, the last one wins, in order of first appearance."""
+    by_key: dict[Any, dict[str, Any]] = {}
+    for row in rows:
+        by_key[key_fn(row)] = row
+    return list(by_key.values())
