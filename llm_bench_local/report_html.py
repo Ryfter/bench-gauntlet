@@ -19,7 +19,12 @@ from llm_bench_local.pricing import (
     FRONTIER_DISPLAY,
     FRONTIER_PRICING,
 )
-from llm_bench_local.scorecard import _fmt, assert_no_leak, to_dict
+from llm_bench_local.scorecard import (
+    _fmt,
+    assert_no_leak,
+    quality_with_coverage,
+    to_dict,
+)
 
 
 def _cell_row_payload(c: Cell, share: bool) -> dict:
@@ -107,7 +112,7 @@ def render_html(
         cols += [
             str(c.context),
             html.escape(c.capability),
-            _fmt(c.quality),
+            html.escape(quality_with_coverage(c)),
             _fmt(c.pass_rate),
             _fmt(c.latency_p50_s, 2),
             _fmt(c.tokens_per_s, 0),
@@ -125,7 +130,7 @@ def render_html(
             f"<td>{html.escape(c.capability)}</td>"
             f"<td>{html.escape(label)}</td>"
             f"<td>{html.escape(c.box)}</td>"
-            f"<td>{_fmt(c.quality)}</td>"
+            f"<td>{html.escape(quality_with_coverage(c))}</td>"
             f"<td>{_fmt(c.pass_rate)}</td>"
             f"<td>{_fmt(c.latency_p50_s, 2)}</td>"
             f"<td>{_fmt(c.tokens_per_s, 0)}</td>"

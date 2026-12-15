@@ -291,6 +291,35 @@ def _fmt(value: float | None, places: int = 2) -> str:
     return "—" if value is None else f"{value:.{places}f}"
 
 
+# Below this share of cases scored, a quality number rests on too few answers to
+# trust without a second look (cut-off replies, load errors, no judge).
+COVERAGE_WARN = 0.8
+
+
+def scored_count(cell: Cell) -> int | None:
+    """How many of the cell's cases got a score, or None when coverage is unknown."""
+    if cell.scored_coverage is None:
+        return None
+    return round(cell.scored_coverage * cell.cases)
+
+
+def _quality_text(quality: float | None, coverage: float | None, cases: int) -> str:
+    if coverage is None:
+        return _fmt(quality)
+    text = f"{_fmt(quality)} ({round(coverage * cases)} of {cases} scored)"
+    return text + " ⚠" if coverage < COVERAGE_WARN else text
+
+
+def quality_with_coverage(cell: Cell) -> str:
+    """`0.81 (24 of 70 scored)`, marked with a warning sign below `COVERAGE_WARN`."""
+    return _quality_text(cell.quality, cell.scored_coverage, cell.cases)
+
+
+def low_coverage_cells(cells: list[Cell]) -> list[Cell]:
+    return [c for c in cells
+            if c.scored_coverage is not None and c.scored_coverage < COVERAGE_WARN]
+
+
 class ModelGlance(BaseModel):
     """One model's roll-up across every cell in the run."""
     model: str
@@ -452,7 +481,7 @@ def _render_theme_report(scorecard: Scorecard) -> list[str]:
             lines.append(
                 "| "
                 + " | ".join([
-                    c.model, c.capability, _fmt(c.quality), _fmt(c.pass_rate),
+                    c.model, c.capability, quality_with_coverage(c), _fmt(c.pass_rate),
                     _fmt(c.tokens_per_s, 0), str(c.cases),
                 ])
                 + " |"
@@ -498,7 +527,9 @@ def render_markdown(scorecard: Scorecard, share: bool = False,
         if not share:
             row.append(c.get("target") or "—")
         row += [
-            str(c["context"]), c["capability"], _fmt(c["quality"]), _fmt(c["pass_rate"]),
+            str(c["context"]), c["capability"],
+            _quality_text(c["quality"], c.get("scored_coverage"), c["cases"]),
+            _fmt(c["pass_rate"]),
             _fmt(c["tokens_per_s"], 0), _fmt(c["ttft_p50_s"], 2), str(c["cases"]), str(c["errors"]),
         ]
         lines.append("| " + " | ".join(row) + " |")

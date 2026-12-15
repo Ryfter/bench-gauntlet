@@ -353,7 +353,12 @@ def run(
     from llm_bench_local.models import RunMeta
     from llm_bench_local.runner import RunPaths, assemble_scorecard, execute_plan, write_meta
     from llm_bench_local.runstatus import marker_path
-    from llm_bench_local.scorecard import render_markdown, write_json
+    from llm_bench_local.scorecard import (
+        low_coverage_cells,
+        render_markdown,
+        scored_count,
+        write_json,
+    )
     from llm_bench_local.smoke import batteries_for_smoke
     from llm_bench_local.suites import resolve_suite, select_suite
     from llm_bench_local.themes import resolve_themes, select_batteries
@@ -448,6 +453,10 @@ def run(
     scorecard = assemble_scorecard(meta, paths)
     typer.echo(render_markdown(scorecard, share=share))
     typer.echo(f"\nRan {len(cells)} cell(s). Run dir: {paths.root}")
+    for low in low_coverage_cells(scorecard.cells):
+        typer.echo(f"warning: {low.model} {low.capability}: only {scored_count(low)} of "
+                   f"{low.cases} cases scored ({(low.scored_coverage or 0) * 100:.0f}%); "
+                   f"read its quality with care.")
     if out:
         write_json(scorecard, out, share=share)
         typer.echo(f"Scorecard written to {out}")
