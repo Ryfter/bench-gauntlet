@@ -3,6 +3,12 @@
 ## Unreleased
 
 ### Added
+- **Honest measurement.** Every finished case is saved to the run's private `cases.jsonl` the
+  moment it finishes, with the model's reply, token counts and timing, and `--resume` continues
+  at the next case instead of the next cell. A cut-off reply is asked once more with twice the
+  token budget before it is left unscored. Reports show how many cases a quality rests on
+  (`0.81 (24 of 70 scored)`) and the run warns below 80%. Replies never reach `scorecards/`,
+  `--share` output or any report.
 - **`llm-bench-local link on|off|status`** for LM Link. `off` refuses while a run is going
   unless you add `--force`. `release` takes an optional run id.
 

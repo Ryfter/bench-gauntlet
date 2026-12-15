@@ -8,6 +8,8 @@ outputs without re-implementing join logic or leaking private topology.
 - **Run directory:** `scorecards/<run-id>/` — append-only, gitignored, box-private.
 - **Required:** `cells.jsonl` (one aggregated row per model × capability × context).
 - **Optional:** `cases.jsonl` (per-case rows; needed for dimension/tier/failure-mode joins).
+  Each row is written as the case finishes and may appear more than once (an errored case that was run again): the last row for a case wins. Rows also hold the model's reply text, so this file is private to the run folder and is never part of an export.
+- **Coverage:** every cell carries `scored_coverage` (scored cases / cases) and `cases`; read `quality` together with them. Below 0.8 the number rests on too few answers.
 - **Metadata:** `meta.json` holds `id`, `date`, `gauntlet_version` only.
 - **Canonical JSON:** legacy `scorecards/<run-id>.json` may exist; prefer the directory layout for resume and analysis tools.
 

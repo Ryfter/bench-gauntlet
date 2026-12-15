@@ -88,8 +88,12 @@ config + batteries ──▶ sequencer ──▶ runner ──▶ scorecard ─�
 4. **The runner executes and checkpoints.** For each cell it fires the cases,
    scores them, and records quality, pass-rate, latency p50, tokens/sec, prompt and
    completion token counts, and errors — appending each completed cell to an
-   append-only `cells.jsonl`. A crash
-   loses at most the in-flight cell; `--resume <run-id>` skips what's done. **The
+   append-only `cells.jsonl`, and
+   saving each case (with the model's reply, which stays in the private run folder) to
+   `cases.jsonl` the moment it finishes. A crash loses at most the in-flight case;
+   `--resume <run-id>` skips what's done. A reply the token budget cut off is asked
+   once more with twice the room. Reports show how many cases each score rests on
+   (`0.81 (24 of 70 scored)`) and warn below 80%. **The
    run never aborts:** an unreachable target → its cells errored and counted; a
    busy box → deferred; an ineligible judge → the case is `unscored` (never
    silently scored 0). A scorecard must never overstate confidence.
