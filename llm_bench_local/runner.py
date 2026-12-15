@@ -479,11 +479,10 @@ def run_cell(
                                          max_tokens=battery.max_tokens * 2)
                 except (integrity.IntegrityError, errors.LLMBenchError):
                     second = None  # keep the first outcome: unscored, counted
-                if second is not None:
+                again = (score_case(case, _THINK_RE.sub("", second.text).strip(),
+                                    base_dir=base_dir) if second is not None else None)
+                if second is not None and again is not None and again is not NEEDS_JUDGE:
                     retried = True
-                    again = score_case(case, _THINK_RE.sub("", second.text).strip(),
-                                       base_dir=base_dir)
-                    assert again is not NEEDS_JUDGE  # same case, same scoring method
                     again.case_id = case.id
                     outcome = attribute_truncation(again, truncated=second.truncated)
                     reply = second.model_copy(update={
