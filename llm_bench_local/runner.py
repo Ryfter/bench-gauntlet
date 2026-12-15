@@ -552,7 +552,7 @@ def execute_plan(
             raise errors.LLMBenchError(
                 f"LM Link is connected to {', '.join(linked)}. LM Studio results could "
                 "come from another machine, and unloading could reach it. Disconnect "
-                "with `lms link disable` and run again.")
+                "with `llm-bench-local link off` and run again.")
 
     clients: dict[str, Any] = {}  # whatever client_factory returns
 

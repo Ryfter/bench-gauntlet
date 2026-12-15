@@ -221,6 +221,40 @@ def overlay() -> None:
 
 
 @app.command()
+def link(
+    action: str = typer.Argument("status", help="on, off or status"),
+    force: bool = typer.Option(False, "--force",
+                               help="Turn LM Link off even while a run is going"),
+) -> None:
+    """Turn LM Link on or off on this computer, or show who is connected.
+
+    While LM Link is on, this computer's LM Studio lists other machines' models
+    and "load here" can run on another card, so a benchmark refuses to start.
+    """
+    from llm_bench_local import vram
+    from llm_bench_local.runstatus import current_status
+
+    if action not in {"on", "off", "status"}:
+        typer.echo("Choose one of: on, off, status.")
+        raise typer.Exit(code=2)
+    if action != "status":
+        running = current_status()
+        if action == "off" and running is not None and not force:
+            typer.echo(f"Run {running.run_id} is going. Turning LM Link off in the middle "
+                       "of a run can strand models it loaded. Wait for it, or add --force.")
+            raise typer.Exit(code=1)
+        worked, message = vram.set_link(action == "on")
+        typer.echo(message)
+        if not worked:
+            raise typer.Exit(code=1)
+    devices = vram.linked_devices()
+    if devices:
+        typer.echo(f"LM Link is connected to {len(devices)} machine(s): {', '.join(devices)}")
+    else:
+        typer.echo("LM Link: no machines connected.")
+
+
+@app.command()
 def release(
     run_id: str = typer.Argument(None, help="One run to clean up; default: every dead run"),
 ) -> None:
