@@ -1,6 +1,6 @@
 # Honest measurement and prompt optimization
 
-Date: 2026-12-14. Status: draft, awaiting the owner's approval. Covers steps 1 and 2 of the order
+Date: 2026-12-14. Status: approved by the owner on 2026-12-15. Covers steps 1 and 2 of the order
 below. Request: [personal batteries handoff](2026-12-14-personal-batteries-handoff.md).
 
 ## Intent
@@ -9,6 +9,12 @@ Move as much work as possible from frontier models to the owner's own computers.
 work than a frontier budget covers, so every job a local model can do well keeps work moving.
 llm-bench-local already benchmarks models. It now also finds, for each model and job, the prompt
 that gets the most out of that model, and says whether the job can move.
+
+Also approved on 2026-12-15, small enough to need no design: one run marker per run (so `status`
+sees every run) and `llm-bench-local link on|off|status` for LM Link. Build plans:
+[run markers and link control](../plans/2026-12-15-run-markers-and-link-control.md),
+[honest measurement](../plans/2026-12-15-honest-measurement.md). The `optimize` plan is written after
+step 1 lands, so it can name the real code.
 
 ## Order (agreed)
 
