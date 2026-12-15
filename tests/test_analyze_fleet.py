@@ -67,6 +67,19 @@ def _report(tmp_path, cells, cases=None, **kw) -> str:
         capability=kw.get("capability"), top_n=kw.get("top_n", 3), run_dir=run_dir)
 
 
+def test_load_cases_counts_a_case_once_when_it_was_run_twice(tmp_path):
+    key = {"model": "m", "target": "t", "context": 8192, "capability": "code-gen"}
+    path = tmp_path / "cases.jsonl"
+    path.write_text(
+        "".join(json.dumps(row) + "\n" for row in (
+            {**key, "case_id": "a", "score": None, "finished": False},
+            {**key, "case_id": "b", "score": 1.0},
+            {**key, "case_id": "a", "score": 1.0, "finished": True})),
+        encoding="utf-8")
+    rows = analyze.load_cases(path)
+    assert [(r["case_id"], r["score"]) for r in rows] == [("a", 1.0), ("b", 1.0)]
+
+
 def test_load_jsonl_skips_a_torn_trailing_line(tmp_path):
     path = tmp_path / "cells.jsonl"
     path.write_text(json.dumps(_cell("m")) + "\n{\"model\":\"partial\"", encoding="utf-8")

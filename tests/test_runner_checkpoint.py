@@ -1,17 +1,17 @@
-import json
 import os
 from pathlib import Path
 
 import pytest
 
 from llm_bench_local import errors
-from llm_bench_local.models import CaseResult, Cell, RunMeta
+from llm_bench_local.models import CaseRecord, CaseResult, Cell, RunMeta
 from llm_bench_local.runner import (
     RunPaths,
-    append_case_rows,
+    append_case_record,
     append_cell,
     assemble_scorecard,
     cell_key,
+    read_case_records,
     read_completed,
     write_meta,
 )
@@ -133,22 +133,15 @@ def test_append_cell_is_idempotent_for_the_same_key(tmp_path):
     assert sc.cells[0].quality == 0.5
 
 
-def test_append_case_rows_is_idempotent_for_the_same_case_key(tmp_path):
+def test_the_latest_case_row_wins_for_the_same_case_key(tmp_path):
     paths = RunPaths(tmp_path / "run-upsert-cases")
     paths.ensure()
-    first = [CaseResult(case_id="c1", method="exact", score=0.0, passed=False)]
-    retry = [CaseResult(case_id="c1", method="exact", score=1.0, passed=True)]
+    first = CaseRecord(result=CaseResult(case_id="c1", method="exact", score=0.0, passed=False))
+    retry = CaseRecord(result=CaseResult(case_id="c1", method="exact", score=1.0, passed=True))
     kwargs = dict(model="gemma3:1b", target="box-b", context=4096, capability="commit-msg")
-    append_case_rows(paths, results=first, **kwargs)
-    append_case_rows(paths, results=retry, **kwargs)
-    rows = [
-        json.loads(line)
-        for line in paths.cases.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
-    assert len(rows) == 1
-    assert rows[0]["score"] == 1.0
-    assert rows[0]["case_id"] == "c1"
+    append_case_record(paths, record=first, **kwargs)
+    append_case_record(paths, record=retry, **kwargs)
+    assert read_case_records(paths, **kwargs)["c1"].result.score == 1.0
 
 
 def test_write_meta_crash_before_commit_keeps_prior_snapshot(tmp_path, monkeypatch):

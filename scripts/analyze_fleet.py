@@ -61,6 +61,17 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def load_cases(path: Path) -> list[dict[str, Any]]:
+    """Per-case rows, one per case: rows are appended as cases finish, so a case
+    that ran twice (an error, then a resume) has two rows and the last one wins."""
+    latest: dict[tuple, dict[str, Any]] = {}
+    for row in load_jsonl(path):
+        key = (row.get("model"), row.get("target"), row.get("context"),
+               row.get("capability"), row.get("case_id"))
+        latest[key] = row
+    return list(latest.values())
+
+
 # ---------------------------------------------------------------------------
 # Formatting helpers
 # ---------------------------------------------------------------------------
@@ -766,7 +777,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     cells = load_jsonl(cells_path)
     cases_path = run_dir / "cases.jsonl"
     has_cases_file = cases_path.is_file()
-    cases = load_jsonl(cases_path) if has_cases_file else []
+    cases = load_cases(cases_path) if has_cases_file else []
 
     if args.capability is not None:
         cells = [c for c in cells if c.get("capability") == args.capability]

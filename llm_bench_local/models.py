@@ -43,6 +43,24 @@ class CaseResult(BaseModel):
     pair: str | None = None
 
 
+class CaseRecord(BaseModel):
+    """One finished case as saved to disk: the score plus what the model said.
+
+    The reply text is private. It goes to the run folder's `cases.jsonl` and
+    nowhere else -- never into a `Cell`, a scorecard or a report.
+    """
+    result: CaseResult
+    reply: str = ""                 # what the model said (think-tags kept)
+    truncated: bool = False         # the token budget ended the reply
+    retried: bool = False           # a cut-off reply was asked again with more room
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    latency_s: float | None = None
+    ttft_s: float | None = None
+    judge: str | None = None        # the model that judged this case, if one did
+    finished: bool = True           # False: never reached the model; resume runs it again
+
+
 class InstructionDelta(BaseModel):
     """Same task, two instruction wrappers. `delta` = compared - baseline (raw)."""
     model: str

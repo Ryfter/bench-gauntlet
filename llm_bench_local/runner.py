@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from llm_bench_local import errors, integrity, legacy, lms_http, persist, vram
 from llm_bench_local.config import machine_of
-from llm_bench_local.models import CaseResult, Cell, RunMeta, Scorecard
+from llm_bench_local.models import CaseRecord, CaseResult, Cell, RunMeta, Scorecard
 from llm_bench_local.runstatus import RunStatus, clear_status, now_iso, write_status
 from llm_bench_local.scorecard import aggregate_cell
 from llm_bench_local.scoring import NEEDS_JUDGE, score_case
@@ -27,7 +27,7 @@ from llm_bench_local.sequencer import plan_run
 
 if TYPE_CHECKING:
     from llm_bench_local.battery import Battery, Case
-    from llm_bench_local.client import OpenAIClient
+    from llm_bench_local.client import ChatResult, OpenAIClient
     from llm_bench_local.config import LLMBenchConfig
 
 _THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
@@ -241,24 +241,26 @@ def _case_heartbeat(status_path, status: RunStatus | None):
     return tick
 
 
-def append_case_rows(
+def append_case_record(
     paths: RunPaths,
     *,
     model: str,
     target: str | None,
     context: int,
     capability: str,
-    results: list[CaseResult],
+    record: CaseRecord,
 ) -> None:
-    """Persist one row per individual case beside the aggregated cell.
+    """Save one finished case the moment it finishes.
 
     A cell is a summary, and a summary can only answer the questions it was
-    designed for. A full fleet run costs hours of GPU time, so throwing away
-    the per-case detail means the next question — "which cases did every model
-    miss?", "is this dimension too hard?" — costs another whole run. `score`
-    stays `None` for unscored cases; it must never reach disk as 0.0.
+    designed for; a full fleet run costs hours of GPU time, so the per-case
+    detail is kept, reply text included. `cases.jsonl` is private to the run
+    folder. Rows are appended, never rewritten: the latest row for a case wins
+    when read. `score` stays `None` for unscored cases; it must never reach
+    disk as 0.0.
     """
-    persist.upsert_jsonl(paths.cases, [{
+    r = record.result
+    persist.append_jsonl(paths.cases, {
         "model": model, "target": target, "context": context,
         "capability": capability, "case_id": r.case_id,
         "tier": r.tier, "dimension": r.dimension, "arm": r.arm,
@@ -266,7 +268,59 @@ def append_case_rows(
         "failure_mode": r.failure_mode,
         # Only twin-prompt cases carry `pair`; other rows keep their old shape.
         **({"pair": r.pair} if r.pair else {}),
-    } for r in results], _case_row_key)
+        "method": r.method, "detail": r.detail,
+        "integrity_violations": r.integrity_violations,
+        "constraint_violations": r.constraint_violations,
+        "reply": record.reply, "truncated": record.truncated,
+        "retried": record.retried,
+        "prompt_tokens": record.prompt_tokens,
+        "completion_tokens": record.completion_tokens,
+        "latency_s": record.latency_s, "ttft_s": record.ttft_s,
+        "judge": record.judge, "finished": record.finished,
+    })
+
+
+def read_case_records(
+    paths: RunPaths,
+    *,
+    model: str,
+    target: str | None,
+    context: int,
+    capability: str,
+) -> dict[str, CaseRecord]:
+    """The finished cases already saved for one profile and battery, by case id.
+
+    Rows from before per-case saving have no `finished` field and no reply or
+    timing, so they are ignored; a torn last line is skipped by the reader.
+    """
+    rows = [row for row in persist.read_jsonl_objects(paths.cases)
+            if (row.get("model"), row.get("target"), row.get("context"),
+                row.get("capability")) == (model, target, context, capability)]
+    out: dict[str, CaseRecord] = {}
+    for row in persist.latest_by_key(rows, lambda row: row.get("case_id")):
+        if row.get("finished") is not True:
+            continue
+        try:
+            result = CaseResult(
+                case_id=row["case_id"], method=row.get("method") or "exact",
+                score=row.get("score"), passed=bool(row.get("passed")),
+                detail=row.get("detail") or "", failure_mode=row.get("failure_mode"),
+                tier=row.get("tier"), dimension=row.get("dimension"),
+                arm=row.get("arm") or "raw", pair=row.get("pair"),
+                integrity_violations=row.get("integrity_violations") or [],
+                constraint_violations=row.get("constraint_violations") or [],
+            )
+            out[result.case_id] = CaseRecord(
+                result=result, reply=row.get("reply") or "",
+                truncated=bool(row.get("truncated")), retried=bool(row.get("retried")),
+                prompt_tokens=row.get("prompt_tokens"),
+                completion_tokens=row.get("completion_tokens"),
+                latency_s=row.get("latency_s"), ttft_s=row.get("ttft_s"),
+                judge=row.get("judge"),
+            )
+        except (KeyError, ValueError, TypeError):
+            continue
+    return out
 
 
 def read_completed(paths: RunPaths) -> set[tuple]:
@@ -299,8 +353,9 @@ def run_cell(
     battery: Battery,
     base_dir,
     judge_pool: list[tuple[str, str]] | None = None,
-    case_sink: Callable[[list[CaseResult]], None] | None = None,
+    case_sink: Callable[[CaseRecord], None] | None = None,
     on_case: Callable[[int, int], None] | None = None,
+    resumed: dict[str, CaseRecord] | None = None,
 ) -> Cell:
     """Fire every case of one battery against one loaded profile, score, and
     aggregate into a Cell. Per-case transport failures are counted as errors and
@@ -312,11 +367,38 @@ def run_cell(
     total_completion_tokens = 0
     error_count = 0
     judge_used: str | None = None
+    resumed = resumed or {}
+
+    def take(record: CaseRecord, *, fresh: bool) -> None:
+        """Count one finished case in the cell; save it if it is new."""
+        nonlocal total_prompt_tokens, total_completion_tokens, judge_used
+        results.append(record.result)
+        if record.latency_s is not None:
+            latencies.append(record.latency_s)
+        if record.ttft_s is not None:
+            ttfts.append(record.ttft_s)
+        total_prompt_tokens += record.prompt_tokens or 0
+        total_completion_tokens += record.completion_tokens or 0
+        judge_used = record.judge or judge_used
+        if fresh and case_sink is not None:
+            case_sink(record)
+
+    def unscored(case: Case, detail: str, *, method: str | None = None,
+                 failure_mode: str | None = None,
+                 integrity: list[dict] | None = None) -> CaseResult:
+        return CaseResult(
+            case_id=case.id, method=method or case.scoring, score=None, passed=False,
+            detail=detail, failure_mode=failure_mode, tier=case.tier,
+            dimension=case.dimension, arm=case.arm,
+            integrity_violations=integrity or [])
 
     total_cases = len(battery.cases)
     for index, case in enumerate(battery.cases):
         if on_case is not None:
             on_case(index, total_cases)
+        if case.id in resumed:
+            take(resumed[case.id], fresh=False)
+            continue
         prompt = load_prompt(case, base_dir)
         hidden_file = (case.tests_file if case.scoring == "code-exec"
                        else case.checks_file if case.scoring == "recipe-checks"
@@ -336,29 +418,27 @@ def run_cell(
             reply = client.chat(model=model, prompt=prompt,
                                 max_tokens=battery.max_tokens)
         except integrity.IntegrityError:
-            results.append(CaseResult(
-                case_id=case.id, method=case.scoring, score=None, passed=False,
-                detail="unscored: response used server-side tools",
-                failure_mode="integrity_violation", tier=case.tier,
-                dimension=case.dimension, arm=case.arm,
-                integrity_violations=[{"kind": "tool_use", "detail": "response"}],
-            ))
+            take(CaseRecord(result=unscored(
+                case, "unscored: response used server-side tools",
+                failure_mode="integrity_violation",
+                integrity=[{"kind": "tool_use", "detail": "response"}])), fresh=True)
             continue
         except errors.LLMBenchError as exc:
             # Transport/load failure: count the error AND record the case as an
             # unscored failure so it still counts toward `cases` (never silently 0).
+            # Not `finished`: a resume asks the model again.
             error_count += 1
-            results.append(CaseResult(case_id=case.id, method=case.scoring, score=None,
-                                      passed=False, detail=f"errored: {exc}",
-                                      tier=case.tier, dimension=case.dimension, arm=case.arm))
+            take(CaseRecord(result=unscored(case, f"errored: {exc}"),
+                            finished=False), fresh=True)
             continue
-        latencies.append(reply.latency_s)
-        if reply.ttft_s is not None:
-            ttfts.append(reply.ttft_s)
-        if reply.prompt_tokens:
-            total_prompt_tokens += reply.prompt_tokens
-        if reply.completion_tokens:
-            total_completion_tokens += reply.completion_tokens
+
+        def record_of(result: CaseResult, *, judge: str | None = None,
+                      reply: ChatResult = reply) -> CaseRecord:
+            return CaseRecord(
+                result=result, reply=reply.text, truncated=reply.truncated,
+                prompt_tokens=reply.prompt_tokens or None,
+                completion_tokens=reply.completion_tokens or None,
+                latency_s=reply.latency_s, ttft_s=reply.ttft_s, judge=judge)
 
         # Strip think-tags so deterministic scorers see only the final answer.
         # Thinking models wrap chain-of-thought in <think>…</think>; leaving it
@@ -369,40 +449,27 @@ def run_cell(
         if result is NEEDS_JUDGE:
             judge = select_judge(judge_pool or [], target_family=_model_family(model))
             if judge is None:
-                results.append(CaseResult(case_id=case.id, method="judge", score=None,
-                                          passed=False, detail="unscored: no eligible judge",
-                                          tier=case.tier, dimension=case.dimension, arm=case.arm))
+                take(record_of(unscored(case, "unscored: no eligible judge",
+                                        method="judge")), fresh=True)
                 continue
-            judge_used = judge
             try:
                 judged = score_with_judge(client, judge_model=judge,
                                           rubric=case.rubric or "", output=scored_text,
                                           case_id=case.id)
             except integrity.IntegrityError:
-                judged = CaseResult(
-                    case_id=case.id, method="judge", score=None, passed=False,
-                    detail="unscored: judge response used server-side tools",
-                    failure_mode="integrity_violation", tier=case.tier,
-                    dimension=case.dimension, arm=case.arm,
-                    integrity_violations=[{"kind": "tool_use", "detail": "judge response"}],
-                )
+                judged = unscored(
+                    case, "unscored: judge response used server-side tools",
+                    method="judge", failure_mode="integrity_violation",
+                    integrity=[{"kind": "tool_use", "detail": "judge response"}])
             except errors.LLMBenchError:
                 error_count += 1
-                judged = CaseResult(
-                    case_id=case.id, method="judge", score=None, passed=False,
-                    detail="unscored: judge transport or load failure",
-                    failure_mode="transport_error", tier=case.tier,
-                    dimension=case.dimension, arm=case.arm,
-                )
-            results.append(judged)
+                judged = unscored(case, "unscored: judge transport or load failure",
+                                  method="judge", failure_mode="transport_error")
+            take(record_of(judged, judge=judge), fresh=True)
         else:
             result.case_id = case.id
-            results.append(attribute_truncation(result, truncated=reply.truncated))
-
-    # Case rows land before the cell marker. Both files are keyed upserts, so a
-    # crash in between is retried on resume without duplicating evidence.
-    if case_sink is not None:
-        case_sink(results)
+            take(record_of(attribute_truncation(result, truncated=reply.truncated)),
+                 fresh=True)
 
     p50 = statistics.median(latencies) if latencies else None
     ttft_p50 = statistics.median(ttfts) if ttfts else None
@@ -666,10 +733,13 @@ def execute_plan(
                                     box=cell_plan.box_hardware, context=context,
                                     battery=battery_by_cap[cell_plan.capability], base_dir=base_dir,
                                     judge_pool=_judge_pool_for(config, target),
-                                    case_sink=lambda results, _t=target, _m=model, _c=context,  # type: ignore[misc]
-                                                     _cap=cell_plan.capability: append_case_rows(
+                                    case_sink=lambda record, _t=target, _m=model, _c=context,  # type: ignore[misc]
+                                                     _cap=cell_plan.capability: append_case_record(
                                         paths, model=_m, target=_t, context=_c,
-                                        capability=_cap, results=results),
+                                        capability=_cap, record=record),
+                                    resumed=(read_case_records(
+                                        paths, model=model, target=target, context=context,
+                                        capability=cell_plan.capability) if resume else None),
                                     on_case=_case_heartbeat(status_path, status))
                     append_cell(paths, cell)
                     done.add(key)
