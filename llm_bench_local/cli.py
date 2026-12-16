@@ -99,18 +99,19 @@ def status() -> None:
     log file or hunting for a process.
     """
     from llm_bench_local import vram
-    from llm_bench_local.runstatus import DEFAULT_STATUS_PATH, read_status
+    from llm_bench_local.runstatus import list_statuses
 
-    st = read_status(DEFAULT_STATUS_PATH)
-    if st is None:
+    statuses = list_statuses()
+    if not statuses:
         typer.echo("llm-bench-local: idle — no run in progress.")
-    elif not st.is_alive:
-        typer.echo(f"llm-bench-local: idle — run {st.run_id} left a stale marker "
-                   f"(pid {st.pid} is gone; it was killed or crashed).")
-        typer.echo(f"  last seen: {st.updated_at}  "
-                   f"cells: {st.cells_done}/{st.cells_total or '?'}")
-        typer.echo(f"  resume with: llm-bench-local run --resume {st.run_id}")
-    else:
+    for st in statuses:
+        if not st.is_alive:
+            typer.echo(f"llm-bench-local: run {st.run_id} left a stale marker "
+                       f"(pid {st.pid} is gone; it was killed or crashed).")
+            typer.echo(f"  last seen: {st.updated_at}  "
+                       f"cells: {st.cells_done}/{st.cells_total or '?'}")
+            typer.echo(f"  resume with: llm-bench-local run --resume {st.run_id}")
+            continue
         pct = "" if st.progress is None else f" ({st.progress * 100:.0f}%)"
         typer.echo(f"llm-bench-local: RUNNING — run {st.run_id} (pid {st.pid})")
         typer.echo(f"  started: {st.started_at}   updated: {st.updated_at}")
@@ -220,41 +221,89 @@ def overlay() -> None:
 
 
 @app.command()
-def release() -> None:
+def link(
+    action: str = typer.Argument("status", help="on, off or status"),
+    force: bool = typer.Option(False, "--force",
+                               help="Turn LM Link off even while a run is going"),
+) -> None:
+    """Turn LM Link on or off on this computer, or show who is connected.
+
+    While LM Link is on, this computer's LM Studio lists other machines' models
+    and "load here" can run on another card, so a benchmark refuses to start.
+    """
+    from llm_bench_local import vram
+    from llm_bench_local.runstatus import current_status
+
+    if action not in {"on", "off", "status"}:
+        typer.echo("Choose one of: on, off, status.")
+        raise typer.Exit(code=2)
+    if action != "status":
+        running = current_status()
+        if action == "off" and running is not None and not force:
+            typer.echo(f"Run {running.run_id} is going. Turning LM Link off in the middle "
+                       "of a run can strand models it loaded. Wait for it, or add --force.")
+            raise typer.Exit(code=1)
+        worked, message = vram.set_link(action == "on")
+        typer.echo(message)
+        if not worked:
+            raise typer.Exit(code=1)
+    devices = vram.linked_devices()
+    if devices:
+        typer.echo(f"LM Link is connected to {len(devices)} machine(s): {', '.join(devices)}")
+    else:
+        typer.echo("LM Link: no machines connected.")
+
+
+@app.command()
+def release(
+    run_id: str = typer.Argument(None, help="One run to clean up; default: every dead run"),
+) -> None:
     """Free VRAM left behind by a killed run.
 
     A run releases the GPU itself on a clean exit, but `finally` does not run
     when the process is SIGKILLed -- which is how an interrupted run usually
-    ends. This finishes the job from the status file, which records both halves
+    ends. This finishes the job from the run's marker, which records both halves
     of the snapshot-diff so a model from another session is still never touched.
+    A run that is still going is never touched.
     """
     from llm_bench_local import vram
-    from llm_bench_local.runstatus import DEFAULT_STATUS_PATH, clear_status, read_status
+    from llm_bench_local.runstatus import clear_status, list_statuses, marker_path
 
-    st = read_status(DEFAULT_STATUS_PATH)
-    if st is None:
+    statuses = list_statuses()
+    if run_id is not None:
+        statuses = [st for st in statuses if st.run_id == run_id]
+    if not statuses:
         typer.echo("Nothing to release — no run marker found.")
         raise typer.Exit(code=0)
-    if st.is_alive:
-        typer.echo(f"Run {st.run_id} is still going (pid {st.pid}). "
-                   f"Stop it first; it frees the GPU on a clean exit.")
-        raise typer.Exit(code=1)
 
-    if st.vram_before is None:
-        typer.echo("Refusing to unload: the run never recorded what was already "
-                   "loaded, so anything resident might not be ours.")
-        typer.echo("Unload by hand with `lms unload <model>` if you are sure.")
+    refused = False
+    handled = 0
+    for st in statuses:
+        if st.is_alive:
+            typer.echo(f"Run {st.run_id} is still going (pid {st.pid}). "
+                       f"Stop it first; it frees the GPU on a clean exit.")
+            refused = refused or run_id is not None
+            continue
+        if st.vram_before is None:
+            typer.echo(f"Refusing to unload for run {st.run_id}: it never recorded what "
+                       "was already loaded, so anything resident might not be ours.")
+            typer.echo("Unload by hand with `lms unload <model>` if you are sure.")
+            refused = True
+            continue
+        handled += 1
+        freed = vram.release_after_run(st.vram_before, st.models_ran)
+        if freed:
+            typer.echo(f"Released {len(freed)} model(s) from run {st.run_id}:")
+            for m in freed:
+                typer.echo(f"  - {m}")
+        else:
+            typer.echo(f"Nothing to release from run {st.run_id} — everything still "
+                       f"loaded was already there before it started.")
+        clear_status(marker_path(st.run_id))
+    if refused:
         raise typer.Exit(code=1)
-
-    freed = vram.release_after_run(st.vram_before, st.models_ran)
-    if freed:
-        typer.echo(f"Released {len(freed)} model(s) from run {st.run_id}:")
-        for m in freed:
-            typer.echo(f"  - {m}")
-    else:
-        typer.echo(f"Nothing to release from run {st.run_id} — everything still "
-                   f"loaded was already there before it started.")
-    clear_status(DEFAULT_STATUS_PATH)
+    if not handled:
+        typer.echo("Nothing to release: every run is still going.")
 
 
 @app.command()
@@ -303,8 +352,13 @@ def run(
     from llm_bench_local.config import busy_checker, load_config
     from llm_bench_local.models import RunMeta
     from llm_bench_local.runner import RunPaths, assemble_scorecard, execute_plan, write_meta
-    from llm_bench_local.runstatus import DEFAULT_STATUS_PATH
-    from llm_bench_local.scorecard import render_markdown, write_json
+    from llm_bench_local.runstatus import marker_path
+    from llm_bench_local.scorecard import (
+        low_coverage_cells,
+        render_markdown,
+        scored_count,
+        write_json,
+    )
     from llm_bench_local.smoke import batteries_for_smoke
     from llm_bench_local.suites import resolve_suite, select_suite
     from llm_bench_local.themes import resolve_themes, select_batteries
@@ -371,7 +425,7 @@ def run(
         cells = execute_plan(cfg, bats, paths, base_dir=prompts, client_factory=factory,
                              only_models=list(models) if models else None,
                              resume=bool(resume_id),
-                             status_path=DEFAULT_STATUS_PATH,
+                             status_path=marker_path(paths.root.name),
                              exclusive_vram=exclusive_vram,
                              is_busy=busy_checker(config),
                              planner=planner,
@@ -399,6 +453,10 @@ def run(
     scorecard = assemble_scorecard(meta, paths)
     typer.echo(render_markdown(scorecard, share=share))
     typer.echo(f"\nRan {len(cells)} cell(s). Run dir: {paths.root}")
+    for low in low_coverage_cells(scorecard.cells):
+        typer.echo(f"warning: {low.model} {low.capability}: only {scored_count(low)} of "
+                   f"{low.cases} cases scored ({(low.scored_coverage or 0) * 100:.0f}%); "
+                   f"read its quality with care.")
     if out:
         write_json(scorecard, out, share=share)
         typer.echo(f"Scorecard written to {out}")

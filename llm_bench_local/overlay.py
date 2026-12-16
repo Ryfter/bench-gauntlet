@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from llm_bench_local import telemetry, vram
-from llm_bench_local.runstatus import DEFAULT_STATUS_PATH, RunStatus, read_status
+from llm_bench_local.runstatus import RunStatus, current_status
 
 __all__ = [
     "FREE",
@@ -169,7 +169,7 @@ def save_position(x: int, y: int) -> None:
         pass  # a forgotten position is not worth an error
 
 
-def run_overlay(status_path: str | Path = DEFAULT_STATUS_PATH) -> None:
+def run_overlay(status_dir: str | Path | None = None) -> None:
     """Show the lamp until it is closed. Blocks; run it in its own process."""
     import tkinter as tk
 
@@ -251,7 +251,7 @@ def run_overlay(status_path: str | Path = DEFAULT_STATUS_PATH) -> None:
             cache["gpu"] = telemetry.gpu_load()
         cache["n"] += 1
 
-        state = indicator_state(read_status(status_path), cache["loaded"])
+        state = indicator_state(current_status(status_dir), cache["loaded"])
         gpu = cache["gpu"]
         dot.itemconfig(blob, fill=state.level.colour)
         label.config(text=state.level.label, fg=state.level.colour)

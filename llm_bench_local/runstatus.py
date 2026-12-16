@@ -4,8 +4,10 @@ llm-bench-local runs on Kevin's desktop, so a run that pegs the GPU for hours ne
 announce itself. A backgrounded process writing to a log file is invisible: the
 first symptom is a loud machine and no way to tell what is causing it.
 
-One small JSON file at a well-known path, written at start, updated per cell,
-removed on exit. `llm-bench-local status` reads it. It deliberately carries no
+One small JSON file per run in a fixed folder (`marker_dir()`), written at
+start, updated per cell, removed on exit. `llm-bench-local status` reads them
+all. One file per run, in one place whatever folder the run started from, so two
+runs never share a marker and neither hides the other. It deliberately carries no
 base_url, host, or IP -- the privacy invariant applies to everything llm-bench-local
 writes, and knowing *what* is running never requires knowing *where*.
 """
@@ -13,15 +15,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
 from pydantic import BaseModel, Field
-
-# Beside the run directories, not inside one, so it is findable without knowing
-# the run id -- which is the whole point when you are asking "what is running?"
-DEFAULT_STATUS_PATH = Path("scorecards") / ".running.json"
-
 
 _STILL_ACTIVE = 259  # Windows STILL_ACTIVE exit code
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
@@ -141,3 +139,42 @@ def clear_status(path: str | Path) -> None:
         Path(path).unlink(missing_ok=True)
     except OSError:
         pass
+
+
+# --- one marker per run ---------------------------------------------------------
+
+_UNSAFE = re.compile(r"[^A-Za-z0-9._-]")
+
+
+def marker_dir() -> Path:
+    """Where every run's marker lives: inside the private run root, so it is the
+    same folder whatever directory a run was started from."""
+    from llm_bench_local.runner import private_run_root  # runner imports this module
+
+    return private_run_root() / ".running"
+
+
+def marker_path(run_id: str) -> Path:
+    """The marker file for one run. The run id is user-chosen (`--run-id`), so
+    anything that is not a plain file-name character is replaced and the name
+    never starts with a dot: it cannot leave `marker_dir()`."""
+    safe = re.sub(r"\.{2,}", "_", _UNSAFE.sub("_", run_id)).lstrip(".") or "run"
+    return marker_dir() / f"{safe}.json"
+
+
+def list_statuses(directory: str | Path | None = None) -> list[RunStatus]:
+    """Every readable marker, newest first. A missing folder or an unreadable
+    file is skipped, never an error."""
+    folder = Path(directory) if directory is not None else marker_dir()
+    try:
+        files = sorted(folder.glob("*.json"))
+    except OSError:
+        return []
+    found = [st for f in files if (st := read_status(f)) is not None]
+    found.sort(key=lambda st: st.updated_at or st.started_at, reverse=True)
+    return found
+
+
+def current_status(directory: str | Path | None = None) -> RunStatus | None:
+    """The newest run that is still alive, or None when nothing is running."""
+    return next((st for st in list_statuses(directory) if st.is_alive), None)

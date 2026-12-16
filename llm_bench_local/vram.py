@@ -249,6 +249,32 @@ def linked_devices() -> list[str]:
     return parse_link_status(proc.stdout) if proc.returncode == 0 else []
 
 
+def _lms(args: list[str]) -> subprocess.CompletedProcess[str] | None:
+    """Run `lms <args>`. None when `lms` is missing or the call cannot run.
+
+    The one place link control touches the process layer, so tests replace it.
+    """
+    if not lms_available():
+        return None
+    try:
+        return subprocess.run(["lms", *args], capture_output=True, **_TEXT,
+                              timeout=_TIMEOUT_S, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def set_link(enabled: bool) -> tuple[bool, str]:
+    """Turn LM Link on or off on this computer: (worked, a line to show)."""
+    proc = _lms(["link", "enable" if enabled else "disable"])
+    if proc is None:
+        return False, "lms was not found on this computer"
+    lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
+    errs = [ln.strip() for ln in (proc.stderr or "").splitlines() if ln.strip()]
+    if proc.returncode == 0:
+        return True, lines[0] if lines else "ok"
+    return False, (errs or lines or [f"lms exited with code {proc.returncode}"])[0]
+
+
 def release_after_run(before: list[str] | None, ran: list[str]) -> list[str]:
     """Unload what this run is responsible for, and report what was released.
 

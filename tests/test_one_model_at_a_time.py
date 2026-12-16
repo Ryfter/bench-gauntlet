@@ -209,7 +209,7 @@ def test_lm_studio_run_is_refused_while_machines_are_linked(
         tmp_path, servers, monkeypatch, url):
     monkeypatch.setattr(vram, "linked_devices", lambda: ["box-b"])
     requests: list = []
-    with pytest.raises(errors.LLMBenchError, match="box-b"):
+    with pytest.raises(errors.LLMBenchError, match=r"box-b.*link off"):
         _remote_run(_config(("lms", url, "a", "lmstudio")), tmp_path, requests)
     # Refused before anything was unloaded, anywhere.
     assert requests == [] and servers == []
